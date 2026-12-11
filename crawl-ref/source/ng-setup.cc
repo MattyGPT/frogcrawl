@@ -593,9 +593,12 @@ static void _setup_generic(const newgame_def& ng,
 
     {
         const frog_personality_def &pdef = get_frog_personality_def(chosen_pers);
-        you.base_stats[STAT_STR] += pdef.str_mod;
-        you.base_stats[STAT_INT] += pdef.int_mod;
-        you.base_stats[STAT_DEX] += pdef.dex_mod;
+        you.base_stats[STAT_STR] = max<int8_t>(1,
+            static_cast<int>(you.base_stats[STAT_STR]) + pdef.str_mod);
+        you.base_stats[STAT_INT] = max<int8_t>(1,
+            static_cast<int>(you.base_stats[STAT_INT]) + pdef.int_mod);
+        you.base_stats[STAT_DEX] = max<int8_t>(1,
+            static_cast<int>(you.base_stats[STAT_DEX]) + pdef.dex_mod);
     }
 
     _unfocus_stats();

@@ -2134,12 +2134,6 @@ static bool _prompt_personality(const newgame_def& ng, newgame_def& ng_choice,
     auto popup = make_shared<ui::Popup>(vbox);
     popup->on_hotkey_event([&](const KeyEvent& ev) {
         const int lastch = ev.key();
-        if (lastch == '\r' || lastch == '\n' || lastch == ' ')
-        {
-            ng_choice.personality = PERS_ORDINARY;
-            ret = true;
-            return done = true;
-        }
         if (ui::key_exits_popup(lastch, false))
         {
             ret = false;
