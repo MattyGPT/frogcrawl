@@ -351,7 +351,7 @@ static void _setup_tutorial_miscs()
     tutorial_init_hints();
 
     // No gold to begin with.
-    you.gold = (you.char_class == JOB_NOBLE) ? 320 : 0;
+    you.gold = 0;
 
     // Give them some mana to play around with.
     you.mp_max_adj += 2;
@@ -612,6 +612,9 @@ static void _setup_generic(const newgame_def& ng,
 
     // This function depends on stats and mutations being finalised.
     give_items_skills(ng);
+
+    if (you.char_class == JOB_NOBLE)
+        you.gold = 320;
 
     roll_demonspawn_mutations();
     if (you.has_mutation(MUT_MULTILIVED))

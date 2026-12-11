@@ -470,7 +470,7 @@ const Branch branches[NUM_BRANCHES] =
       "Camelot", "Camelot", "Camelot",
       "You pass beneath the chivalric banners of Camelot.",
       YELLOW, LIGHTGREY,
-      'C', {}, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
+      'K', {}, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
       { BRANCH_DUNGEON }
     },
 
@@ -480,7 +480,7 @@ const Branch branches[NUM_BRANCHES] =
       "Witch-Wood", "the Witch-Wood", "WitchWood",
       "You step into the tangled, whispering canopy of the Witch-Wood.",
       GREEN, BROWN,
-      'W', { RUNE_BRAMBLE }, branch_noise::quiet, DEFAULT_MON_DIE_SIZE,
+      'F', { RUNE_BRAMBLE }, branch_noise::quiet, DEFAULT_MON_DIE_SIZE,
       { BRANCH_LAIR }
     },
 
@@ -490,7 +490,7 @@ const Branch branches[NUM_BRANCHES] =
       "Crystal Castle", "the Crystal Castle", "CrystalCastle",
       "Prismatic light refracts across translucent walls as you enter the Crystal Castle.",
       LIGHTCYAN, WHITE,
-      'R', { RUNE_CRYSTAL }, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
+      'B', { RUNE_CRYSTAL }, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
       { BRANCH_DEPTHS }
     },
 

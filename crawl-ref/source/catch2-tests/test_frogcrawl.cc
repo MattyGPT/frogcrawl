@@ -603,4 +603,16 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     const coord_def pos(25, 25);
     env.grid(pos) = DNGN_REFORGE_ANVIL;
     REQUIRE(frog_is_reforge_anvil(pos));
+
+    // All active connected branches have collision-free G travel hotkeys.
+    REQUIRE(branches[BRANCH_CAMELOT].travel_shortcut == 'K');
+    REQUIRE(branches[BRANCH_WITCH_WOOD].travel_shortcut == 'F');
+    REQUIRE(branches[BRANCH_CRYSTAL_CASTLE].travel_shortcut == 'B');
+    set<char> seen_shortcuts;
+    for (branch_iterator it; it; ++it)
+    {
+        if (branch_is_unfinished(it->id) || !is_connected_branch(it->id))
+            continue;
+        REQUIRE(seen_shortcuts.insert(it->travel_shortcut).second);
+    }
 }
