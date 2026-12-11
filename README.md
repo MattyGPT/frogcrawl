@@ -14,7 +14,7 @@ FrogCrawl is the sibling game to **[CrawlBand](https://crawlband.org)** ([`Matty
 - **Artwork & Custom Tiles (`CC0-1.0`):** Uses DCSS's CC0 tile library (`rltiles/`) and original `CC0-1.0` FrogCrawl sprites shared cleanly with CrawlBand.
 - **Design Inspirations (Clean-Room Implementation):**
   - **[FrogComposband](https://github.com/sulkasormi/frogcomposband)** & **[FroxComposband](https://github.com/Gliktch/froxcomposband)** — multi-floor dungeon world, personalities, iconic species & bosses (re-authored clean-room in DCSS C++/YAML/Lua; **zero** 1997 Angband C files enter this repository — see [`docs/CROSS_GAME_SYNC.md`](docs/CROSS_GAME_SYNC.md)).
-  - **[Kimchi Crawl](https://github.com/kimchi-crawl/crawl)** — Altar Smashing, non-destructive slot-pressure pressure mechanics, streamlined combat hooks.
+  - **[Kimchi Crawl](https://github.com/kimjoy2002/crawl)** — Altar Smashing, non-destructive slot-suppression mechanics, streamlined combat hooks.
   - **[BCadrenCrawl](https://github.com/Bcadren/crawl)** — Dual-wielding extensions, branded caster staves, ranged sweet-spot & ricochet mechanics, Pakellas & elemental terrain interactions.
 
 ---

@@ -65,8 +65,8 @@ COPY crawl-ref/source/webserver/requirements/base.py3.txt /tmp/base.py3.txt
 RUN pip3 install --no-cache-dir --break-system-packages -r /tmp/base.py3.txt \
   && rm -f /tmp/base.py3.txt
 
-RUN groupadd -g 1000 frogcrawl \
-  && useradd -u 1000 -g 1000 -m -s /bin/sh frogcrawl
+RUN groupadd -g 10002 frogcrawl \
+  && useradd -u 10002 -g 10002 -m -s /bin/sh frogcrawl
 
 WORKDIR /opt/frogcrawl/crawl-ref/source
 
