@@ -1,0 +1,22 @@
+name: "The Serpent of Chaos"
+enum: serpent_of_chaos
+glyph: {char: "J", colour: magenta}
+flags: [flies, see_invis, speaks, unique]
+resists: {fire: 2, cold: 2, elec: 2, poison: 3, neg: 3}
+exp: 6500
+genus: dragon
+will: invuln
+attacks:
+ - {type: bite, damage: 55}
+ - {type: constrict, damage: 38}
+ - {type: trample, damage: 42}
+hd: 27
+hp_10x: 4800
+ac: 30
+ev: 14
+spells: mnoleg
+shout: roar
+intelligence: human
+size: giant
+shape: snake
+tile: mnoleg

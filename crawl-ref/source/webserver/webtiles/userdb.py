@@ -208,6 +208,7 @@ DGLACCT_EMAIL_LOCK = 8  # used by webtiles only for account holds
 DGLACCT_ACCOUNT_HOLD = 16
 DGLACCT_WIZARD = 32 # may not be in use
 DGLACCT_BOT = 64 # may not be in use
+DGLACCT_GUEST = 256 # FrogCrawl ephemeral guest account (wanderer_xxxxxx)
 
 
 def flag_description(flags):
@@ -228,7 +229,13 @@ def flag_description(flags):
         s.append("wizard")
     if (flags & DGLACCT_BOT):
         s.append("bot")
+    if (flags & DGLACCT_GUEST):
+        s.append("guest")
     return "|".join(s)
+
+
+def dgl_is_guest(flags):  # type: (int) -> bool
+    return bool(flags & DGLACCT_GUEST)
 
 
 def dgl_is_admin(flags):  # type: (int) -> bool
@@ -362,6 +369,66 @@ def register_user(username, passwd, email):  # type: (str, str, str) -> Optional
         db.execute(query, (username, email, crypted_pw, flags))
 
     return None
+
+
+def register_guest_user(username, passwd):  # type: (str, str) -> Optional[str]
+    """Create an ephemeral FrogCrawl guest account with DGLACCT_GUEST set."""
+    username = username.strip()
+    if not username.startswith("wanderer_") or not config.check_name(username):
+        return "Invalid guest username."
+    if get_user_info(username):
+        return "Guest username collision."
+    crypted_pw = encrypt_pw(passwd)
+    query = """
+        INSERT INTO dglusers
+            (username, email, password, flags, env)
+        VALUES
+            (?, '', ?, ?, '')
+    """
+    with user_db as db:
+        db.execute(query, (username, crypted_pw, DGLACCT_GUEST))
+    return None
+
+
+def claim_guest_account(old_username, new_username, passwd):
+    # type: (str, str, str) -> Optional[str]
+    """Promote a DGLACCT_GUEST account to a permanent username/password."""
+    if not passwd:
+        return "The password can't be empty!"
+    new_username = new_username.strip()
+    if not config.check_name(new_username):
+        return "Invalid username."
+    info = get_user_info(old_username)
+    if not info or not dgl_is_guest(info.flags):
+        return "Only active guest sessions can be claimed."
+    if get_user_info(new_username):
+        return "User already exists!"
+    crypted_pw = encrypt_pw(passwd)
+    new_flags = info.flags & ~DGLACCT_GUEST
+    with user_db as db:
+        db.execute(
+            "UPDATE dglusers SET username=?, password=?, flags=? WHERE id=?",
+            (new_username, crypted_pw, new_flags, info.id),
+        )
+    return None
+
+
+def list_guest_usernames():
+    """Return all currently registered DGLACCT_GUEST usernames."""
+    with user_db.execute(
+        "SELECT username FROM dglusers WHERE (flags & ?) != 0",
+        (DGLACCT_GUEST,),
+    ) as c:
+        return [row[0] for row in c.fetchall()]
+
+
+def delete_guest_user(username):  # type: (str) -> None
+    """Delete an unclaimed DGLACCT_GUEST account from dglusers."""
+    with user_db as db:
+        db.execute(
+            "DELETE FROM dglusers WHERE username=? COLLATE NOCASE AND (flags & ?) != 0",
+            (username, DGLACCT_GUEST),
+        )
 
 def change_password(user_id, passwd):
     if passwd == "":

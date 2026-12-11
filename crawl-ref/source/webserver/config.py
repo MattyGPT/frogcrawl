@@ -269,6 +269,32 @@ init_player_program = "./util/webtiles-init-player.sh"
 # intervals determined by `connection_timout`, so values will essentially be
 # rounded up to that setting
 # max_idle_time = 5 * 60 * 60
+import os as _fc_os
+if _fc_os.environ.get("FROGCRAWL_IDLE_TIMEOUT_SEC"):
+    try:
+        max_idle_time = int(_fc_os.environ["FROGCRAWL_IDLE_TIMEOUT_SEC"])
+    except ValueError:
+        max_idle_time = 900
+if _fc_os.environ.get("FROGCRAWL_HTTP_XHEADERS", "").lower() in ("1", "true", "yes"):
+    http_xheaders = True
+_fc_data = (
+    _fc_os.environ.get("FROGCRAWL_STATE_DIR")
+    or _fc_os.environ.get("FROGCRAWL_DATA_DIR")
+)
+if _fc_data:
+    for _fc_sub in (
+        "db",
+        _fc_os.path.join("rcs", "running"),
+        _fc_os.path.join("rcs", "ttyrecs"),
+        "morgues",
+        _fc_os.path.join("saves", "frogcrawl-0.1"),
+        _fc_os.path.join("saves", "frogcrawl-sprint"),
+        _fc_os.path.join("saves", "frogcrawl-dev"),
+    ):
+        _fc_os.makedirs(_fc_os.path.join(_fc_data, _fc_sub), exist_ok=True)
+    password_db = _fc_os.path.join(_fc_data, "db", "passwd.db3")
+    settings_db = _fc_os.path.join(_fc_data, "db", "user_settings.db3")
+    dgl_status_file = _fc_os.path.join(_fc_data, "rcs", "status")
 
 # the maximum allowed idle time in the lobby. Negative values will disable the
 # lobby idle timer. This timer is rounded up to the value of the
@@ -312,6 +338,7 @@ init_player_program = "./util/webtiles-init-player.sh"
 # this unless you really know what you're doing, and this default should not
 # ever be modified to something less restrictive for official servers.
 # nick_regex = r"^[a-zA-Z0-9]{3,20}$"
+nick_regex = r"^[a-zA-Z0-9_]{3,20}$"
 #
 # 2. `nick_check_fun` if defined, is a function that returns true on valid
 # nicknames. You can use this for arbitrary custom nick checks in a server

@@ -35,7 +35,15 @@ def log_in_as_user(request, username):
     login_tokens[(token, username)] = expires
     cookie = username + "%20" + str(token)
     if not isinstance(request, tornado.websocket.WebSocketHandler):
-        request.set_cookie("login", cookie)
+        is_https = bool(config.get('ssl_options')) or (
+            getattr(getattr(request, 'request', None), 'protocol', '') == 'https'
+        )
+        request.set_cookie(
+            "login",
+            cookie,
+            samesite="Lax",
+            secure=is_https,
+        )
     return cookie
 
 

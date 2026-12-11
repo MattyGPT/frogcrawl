@@ -1,7 +1,7 @@
 <!DOCTYPE HTML>
 <html>
   <head>
-    <title>WebTiles - Dungeon Crawl Stone Soup</title>
+    <title>FrogCrawl WebTiles — DCSS 0.35 + FrogComposband Worlds</title>
     <link rel="icon" href="/static/stone_soup_icon-32x32.png" type="image/png">
     <script type="text/javascript">
       {% set fail_safe_game_version = globals().get('game_version', '') %}
@@ -11,9 +11,11 @@
     <script src="{{ static_url("scripts/contrib/require.js") }}" data-main="/static/scripts/app"></script>
     <link rel="stylesheet" type="text/css" href="{{ static_url("style.css") }}">
     <link rel="stylesheet" type="text/css" href="{{ static_url("fonts/fonts.css") }}">
+    <link rel="stylesheet" type="text/css" href="{{ static_url("frogcrawl-webtiles.css") }}">
+    <script src="{{ static_url("scripts/frogcrawl-controls.js") }}" defer></script>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="viewport" content="width=860, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   </head>
   <body>
     <noscript>Please enable javascript!</noscript>

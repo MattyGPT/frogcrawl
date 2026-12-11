@@ -1,0 +1,71 @@
+###############################################################################
+# serpents_spire.des: FrogCrawl Sprint XI -- "Serpent's Spire"
+#
+# Compressed 10-zone vertical FrogCrawl run in 20-30 minutes:
+#   Start & Mini-Temple
+#     -> Zone 1: Early Dungeon & Icky Oozes
+#     -> Zone 2: Lair & Witch Wood Glade (Bramble Rune + Gertrude/Shelob)
+#     -> Zone 3: Camelot Gate & Reforge Anvil (Arthur Pendragon)
+#     -> Zone 4: Vaults & Anti-Magic Hall (Golem Forgemaster)
+#     -> Zone 5: Crystal Castle Sanctum (Crystal Rune + Diamond Dragon)
+#     -> Zone 6: Depths & Zot Antechamber (Orbs of Fire + Ancient Wyrms)
+#     -> Zone 7: Throne of Chaos (Oberon -> The Serpent of Chaos + Orb of Zot!)
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function serpents_spire_setup(e)
+  crawl.set_max_runes(2)
+  e.tags("sprint no_rotate no_hmirror no_vmirror no_trap_gen no_pool_fixup")
+  e.kfeat("x = permarock_wall")
+  e.kfeat("c = stone_wall")
+  e.kfeat("m = clear_rock_wall")
+  e.kfeat("t = tree")
+  e.kfeat("W = shallow_water")
+  e.kfeat("l = lava")
+  e.kfeat("& = closed_door")
+  e.marker("& = lua:restrict_door()")
+  e.kfeat("V = reforge_anvil")
+  e.kfeat("_ = altar_okawaru / altar_vehumet / altar_pakellas / altar_makhleb / " ..
+               "altar_gozag / altar_trog / altar_xom / altar_hepliaklqana")
+  e.kitem("! = potion of heal wounds pre_id q:2 / potion of curing pre_id q:2 / " ..
+               "potion of haste pre_id / potion of might pre_id / " ..
+               "potion of experience pre_id w:3 / potion of resistance pre_id")
+  e.kitem("? = scroll of blinking pre_id / scroll of teleportation pre_id / " ..
+               "scroll of acquirement pre_id w:3 / scroll of enchant weapon pre_id / " ..
+               "scroll of enchant armour pre_id / scroll of brand weapon pre_id")
+  e.kitem("* = star_item pre_id")
+  e.kitem("| = superb_item pre_id")
+  e.kitem("$ = gold q:500")
+  e.kitem("R = bramble rune of Zot")
+  e.kitem("C = crystal rune of Zot")
+  e.kitem("Z = orb of Zot")
+end
+}}
+
+NAME:   sprint_serpents_spire
+TAGS:   sprint
+DESC:   Sprint XI: "Serpent's Spire"
+ORDER:  11
+ORIENT: encompass
+MONS:   goblin / kobold / jelly / acid blob w:2
+MONS:   thorn spriggan / bramble spider / bog hag
+MONS:   knight errant / paladin of the round / grail cleric
+MONS:   vault warden / ironbound thunderhulk / crystal guardian
+MONS:   prism golem / glass stalker / refraction weaver
+MONS:   orb of fire / ancient lich / golden dragon
+KMONS:  G = Gertrude / Shelob
+KMONS:  A = Arthur Pendragon
+KMONS:  D = The Diamond Dragon
+KMONS:  O = Oberon / pandemonium lord
+KMONS:  S = The Serpent of Chaos / royal jelly
+: serpents_spire_setup(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x.._..x..1..1..xtt.2..2.ttx..3....3..x..4..4..xmm.5..5.mmx..6..l..6..x..Zx
+x.{._.&...1....&t..2..G..R&....A..V..&..4..*..&m..5..D..C&..6..O..S..&..|x
+x.._..x..1..!..xtt.2..2.ttx..3..*.$..x..4..|..xmm.5..5.mmx..6..l..6..x..*x
+x..*..x..?..$..xtttt..ttttx..!.?...*.x..!.?...xmm..|..*mmx..!..?..|..x..$x
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP

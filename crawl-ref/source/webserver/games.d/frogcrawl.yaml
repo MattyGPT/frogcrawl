@@ -14,7 +14,7 @@ templates:
     crawl_binary: ./crawl
     rcfile_path: ./rcs/
     macro_path: ./rcs/
-    morgue_path: ./rcs/%n
+    morgue_path: ./morgues/%n
     socket_path: ./rcs
     inprogress_path: ./rcs/running
     ttyrec_path: ./rcs/ttyrecs/%n

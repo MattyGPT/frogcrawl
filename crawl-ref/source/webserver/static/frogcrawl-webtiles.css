@@ -1,0 +1,402 @@
+/* ==========================================================================
+   FrogCrawl WebTiles Theme Overlay (frogcrawl-webtiles.css)
+   Matches crawlband.org's Obsidian Slate + Frog Emerald (#4d8b66 / #79bf95)
+   & Arcane Zot Violet (#9b7be8 / #bda4f5) aesthetic.
+   Drop into: crawl-ref/source/webserver/static/frogcrawl-webtiles.css
+   ========================================================================== */
+
+:root {
+  --fc-abyss: #0b0a0d;
+  --fc-stone: #131117;
+  --fc-elevated: #1a1720;
+  --fc-inset: #0e0d12;
+  --fc-parchment: #f2eadc;
+  --fc-body: #c9c1b6;
+  --fc-ash: #938b81;
+  --fc-emerald: #4d8b66;
+  --fc-emerald-bright: #79bf95;
+  --fc-emerald-glow: rgba(121, 191, 149, 0.16);
+  --fc-emerald-line: rgba(121, 191, 149, 0.34);
+  --fc-zot: #9b7be8;
+  --fc-zot-bright: #bda4f5;
+  --fc-zot-glow: rgba(155, 123, 232, 0.16);
+  --fc-zot-line: rgba(155, 123, 232, 0.34);
+  --fc-hairline: rgba(242, 234, 220, 0.12);
+  --fc-mono: "JetBrains Mono", "Liberation Mono", ui-monospace, SFMono-Regular, monospace;
+  --fc-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+}
+
+/* Global Dark Slate Base */
+html, body {
+  background-color: var(--fc-abyss) !important;
+  color: var(--fc-body) !important;
+  font-family: var(--fc-sans);
+}
+
+/* Collapsible 40px FrogCrawl Top Workstation Bar */
+#fc-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  background: rgba(11, 10, 13, 0.94);
+  border-bottom: 1px solid var(--fc-emerald-line);
+  font-family: var(--fc-mono);
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+body.fc-has-topbar #lobby {
+  padding-top: 52px;
+}
+
+.fc-bar-left,
+.fc-bar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fc-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fc-parchment) !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.fc-brand-sigil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--fc-emerald-glow);
+  border: 1px solid var(--fc-emerald-line);
+  color: var(--fc-emerald-bright);
+  font-weight: 800;
+}
+
+.fc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--fc-hairline);
+  background: var(--fc-stone);
+  color: var(--fc-parchment);
+  font-family: var(--fc-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.fc-btn:hover {
+  border-color: var(--fc-emerald-line);
+  background: var(--fc-elevated);
+}
+
+.fc-btn-emerald {
+  background: linear-gradient(180deg, #69b587 0%, #3d7353 100%);
+  border-color: var(--fc-emerald-bright);
+  color: #08120c !important;
+  font-weight: 700;
+}
+
+.fc-btn-zot {
+  background: var(--fc-zot-glow);
+  border-color: var(--fc-zot-line);
+  color: var(--fc-zot-bright) !important;
+}
+
+/* Lobby Shell Reskin */
+#lobby {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 20px 40px;
+  background: transparent !important;
+}
+
+#lobby a {
+  color: var(--fc-emerald-bright);
+}
+
+#lobby a:hover {
+  color: #a4dfc0;
+}
+
+#login {
+  background: var(--fc-stone) !important;
+  border: 1px solid var(--fc-emerald-line) !important;
+  border-radius: 8px;
+  padding: 10px 14px !important;
+  color: var(--fc-parchment);
+}
+
+#login input.text,
+.floating_dialog input.text,
+#rc_edit textarea.text {
+  background: var(--fc-inset) !important;
+  color: var(--fc-parchment) !important;
+  border: 1px solid var(--fc-hairline) !important;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-family: var(--fc-mono);
+}
+
+#login input.button,
+.floating_dialog input.button {
+  background: var(--fc-emerald-glow) !important;
+  color: var(--fc-emerald-bright) !important;
+  border: 1px solid var(--fc-emerald-line) !important;
+  border-radius: 5px;
+  padding: 5px 12px;
+  font-family: var(--fc-mono);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#login input.button:hover,
+.floating_dialog input.button:hover {
+  background: var(--fc-emerald) !important;
+  color: #08120c !important;
+}
+
+/* 1-Click Guest Play & Claim Account Strip */
+#fc-guest-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(77, 139, 102, 0.14), rgba(155, 123, 232, 0.12)), var(--fc-stone);
+  border: 1px solid var(--fc-emerald-line);
+}
+
+#fc-guest-bar strong {
+  color: var(--fc-parchment);
+}
+
+/* Game Launcher Links (#play_now) */
+#play_now {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+#play_now .game_link,
+#play_now a {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--fc-stone);
+  border: 1px solid var(--fc-hairline);
+  color: var(--fc-parchment) !important;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+#play_now a:hover {
+  border-color: var(--fc-emerald-bright);
+  background: var(--fc-elevated);
+}
+
+/* Live Games Table (#player_list) */
+#player_list {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  background: var(--fc-stone) !important;
+  border: 1px solid var(--fc-hairline) !important;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: var(--fc-mono);
+  font-size: 12px;
+}
+
+#player_list th {
+  background: var(--fc-inset) !important;
+  color: var(--fc-emerald-bright) !important;
+  border-bottom: 1px solid var(--fc-emerald-line) !important;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+#player_list td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--fc-hairline);
+  color: var(--fc-body);
+}
+
+#player_list tbody tr:hover {
+  background: var(--fc-elevated) !important;
+}
+
+/* Floating Dialogs (Register, RC Editor, Exit, Controls Cheatsheet) */
+.floating_dialog,
+.fc-modal-card {
+  background: var(--fc-stone) !important;
+  color: var(--fc-body) !important;
+  border: 1px solid var(--fc-emerald-line) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72) !important;
+}
+
+.fc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 5, 8, 0.78);
+}
+
+.fc-modal-backdrop.fc-hidden {
+  display: none !important;
+}
+
+.fc-modal-card {
+  width: min(720px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 18px 20px;
+}
+
+.fc-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--fc-hairline);
+  padding-bottom: 8px;
+}
+
+.fc-key-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--fc-mono);
+  font-size: 12px;
+}
+
+.fc-key-table th,
+.fc-key-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--fc-hairline);
+  text-align: left;
+}
+
+.fc-key-table th {
+  color: var(--fc-emerald-bright);
+}
+
+/* Mobile & Tablet Touch HUD Overlay (port of CrawlBand site/play.html ergonomics) */
+#fc-touch-hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1050;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+#fc-touch-hud.fc-hidden {
+  display: none !important;
+}
+
+.fc-touch-compass,
+.fc-touch-actions {
+  pointer-events: auto;
+}
+
+.fc-touch-compass {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 46px);
+  gap: 4px;
+}
+
+.fc-touch-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--fc-emerald-line);
+  background: rgba(19, 17, 23, 0.86);
+  color: var(--fc-parchment);
+  font-family: var(--fc-mono);
+  font-size: 12px;
+  font-weight: 700;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.fc-touch-btn:active {
+  background: var(--fc-emerald-glow);
+  border-color: var(--fc-emerald-bright);
+}
+
+.fc-touch-sub {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--fc-emerald-bright);
+}
+
+.fc-touch-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.fc-touch-row {
+  display: flex;
+  gap: 5px;
+}
+
+.fc-touch-drawer {
+  display: grid;
+  grid-template-columns: repeat(4, 54px);
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.fc-touch-drawer.fc-hidden {
+  display: none !important;
+}
+
+.fc-touch-primary {
+  min-width: 78px;
+  background: rgba(77, 139, 102, 0.28);
+  border-color: var(--fc-emerald-bright);
+}
+
+@media (max-width: 640px) {
+  #fc-topbar .fc-hide-sm {
+    display: none;
+  }
+}

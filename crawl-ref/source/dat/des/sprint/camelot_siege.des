@@ -1,0 +1,68 @@
+###############################################################################
+# camelot_siege.des: FrogCrawl Sprint X -- "Camelot Siege"
+#
+# Compact 15-minute fortress assault showcasing FrogCrawl's Camelot branch:
+#   Start Courtyard + Mini-Temple + Armoury
+#     -> Outer Bailey (Squires & Archers)
+#     -> Moat Jousting Bridge (Knights Errant & War Banners)
+#     -> Grail Chapel (Clerics, Paladins & Reforge Anvil + Loot Cache)
+#     -> Round Table Antechamber (Champions)
+#     -> Arthur Pendragon's Throne (Arthur + Mirror Shield + Orb of Zot!)
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function camelot_siege_setup(e)
+  e.tags("sprint no_rotate no_hmirror no_vmirror no_trap_gen no_pool_fixup")
+  e.kfeat("x = permarock_wall")
+  e.kfeat("c = stone_wall")
+  e.tile("x = wall_vault")
+  e.tile("c = wall_marble")
+  e.ftile(".1234567890+$*|%@<>ABV{!?'_ = floor_limestone")
+  e.kfeat("& = closed_door")
+  e.marker("& = lua:restrict_door()")
+  e.kfeat("W = shallow_water")
+  e.kfeat("w = deep_water")
+  e.kfeat("G = granite_statue")
+  e.kfeat("V = reforge_anvil")
+  e.kfeat("_ = altar_okawaru / altar_trog / altar_vehumet / altar_pakellas / " ..
+               "altar_gozag / altar_the_shining_one / altar_wu_jian / altar_xom")
+  e.kitem("! = potion of heal wounds pre_id q:2 / potion of curing pre_id q:2 / " ..
+               "potion of might pre_id / potion of haste pre_id / " ..
+               "potion of brilliance pre_id / potion of resistance pre_id")
+  e.kitem("? = scroll of blinking pre_id / scroll of teleportation pre_id / " ..
+               "scroll of fog pre_id / scroll of enchant weapon pre_id / " ..
+               "scroll of enchant armour pre_id / scroll of brand weapon pre_id")
+  e.kitem("* = star_item pre_id")
+  e.kitem("| = superb_item pre_id")
+  e.kitem("$ = gold q:450")
+  e.kitem("M = mirror shield of camelot / kite shield good_item ego:reflection")
+  e.kitem("Z = orb of Zot")
+end
+}}
+
+NAME:   sprint_camelot_siege
+TAGS:   sprint
+DESC:   Sprint X: "Camelot Siege"
+ORDER:  10
+ORIENT: encompass
+MONS:   squire of camelot, knight errant, grail cleric
+MONS:   paladin of the round, round table champion
+KMONS:  B = camelot war banner
+KMONS:  A = Arthur Pendragon
+KFEAT:  B = floor
+: camelot_siege_setup(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+xccccccccccxccccccccccccxwwwwwwWWwwwwwwxcccccccccccccxcccccccccccccccx
+xc._.x!*..cx..1......1..xwwWccccccccWwwx..3..$*$..3..xc..|..M.Z..|..cx
+xc_{.c..*.&......1......+..+2..B...2+..&.....4.4.....&..5....A....5..x
+xc._.c..?.cx..1..G...1..xwwWcc....ccWwwx..3..G.V..3..xc..4...B...4..cx
+xc...c....cx............xwwW..2..2..Wwwx.....!.?.....xc..3.......3..cx
+xcccc+cccc+xccccccccccccxwwWccccccccWwwxcccccccccccccxcccccccccccccccx
+x...!...*..x....2..2....xwwwwwwWWwwwwwwx..*..4.B.4..*x...............x
+x...?...|..&..1......1..+..............+.............+..5....G....5..x
+x....$.....x....1..1....xwwwwwwWWwwwwwwx..|..3...3..|x...............x
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP
