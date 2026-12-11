@@ -3630,9 +3630,18 @@ level_id level_id::parse_level_id(const string &s)
     }
 
     // Branch:$ uses static data -- it never comes from the current game.
-    const int dep = (brlev.empty() ? 1 :
-                     brlev == "$"  ? branches[br].numlevels
-                                   : atoi(brlev.c_str()));
+    int dep = (brlev.empty() ? 1 :
+               brlev == "$"  ? branches[br].numlevels
+                             : atoi(brlev.c_str()));
+
+    // FrogCrawl condensed vanilla spine (D:15->12, Lair:5->4, Vaults:5->4):
+    // clamp legacy vanilla vault/sprint place specs (D:13..15, Lair:5, Vaults:5)
+    // cleanly to the condensed branch end while still rejecting invalid depths.
+    const int legacy_max = (br == BRANCH_DUNGEON) ? 15
+                         : (br == BRANCH_LAIR || br == BRANCH_VAULTS) ? 5
+                         : branches[br].numlevels;
+    if (dep > branches[br].numlevels && dep <= legacy_max)
+        dep = branches[br].numlevels;
 
     // The branch might have been longer when the save has been created.
     if (dep < 0 || dep > brdepth[br] && dep > branches[br].numlevels)
