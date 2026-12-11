@@ -24,6 +24,7 @@
 #include "exercise.h"
 #include "fight.h"
 #include "fineff.h"
+#include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-conduct.h"
 #include "god-passive.h" // passive_t::no_haste
@@ -1439,6 +1440,9 @@ int attack::player_stab_weapon_bonus(int damage)
     // point of weapon + stealth skill, divided by stab_bonus - that is,
     // quartered again if the target isn't sleeping, paralysed, or petrified.
     damage += random2(div_rand_round(stab_skill, 200 * stab_bonus));
+
+    if (frog_personality() == PERS_SNEAKY)
+        damage = div_rand_round(damage * 115, 100);
 
     return damage;
 }

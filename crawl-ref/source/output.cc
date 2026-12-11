@@ -22,6 +22,7 @@
 #include "english.h"
 #include "env.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-passive.h"
 #include "initfile.h"
@@ -2257,6 +2258,13 @@ static string _overview_screen_title(int sw)
 
     text += time_turns;
     text += "</yellow>\n";
+    text += make_stringf("Personality: %s [%s]   World: %s",
+                         frog_personality_name(frog_personality()).c_str(),
+                         frog_personality_tag(frog_personality()).c_str(),
+                         frog_world_preset_name(frog_world_preset()).c_str());
+    if (frog_coffee_break())
+        text += " [Coffee-Break]";
+    text += "\n";
 
     return text;
 }

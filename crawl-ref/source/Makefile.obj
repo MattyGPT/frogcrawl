@@ -70,6 +70,7 @@ files.o \
 fineff.o \
 format.o \
 fprop.o \
+frogcrawl.o \
 game-options.o \
 geom2d.o \
 ghost.o \
@@ -313,6 +314,7 @@ catch2-tests/test_coordit.o \
 catch2-tests/test_describe.o \
 catch2-tests/test_english.o \
 catch2-tests/test_files.o \
+catch2-tests/test_frogcrawl.o \
 catch2-tests/test_items.o \
 catch2-tests/test_mon-util.o \
 catch2-tests/test_ng-init-branches.o \

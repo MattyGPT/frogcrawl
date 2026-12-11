@@ -27,6 +27,7 @@
 #include "dungeon.h"
 #include "fight.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "god-companions.h"
 #include "god-conduct.h"
 #include "god-prayer.h"
@@ -224,7 +225,8 @@ static void _sdump_header(dump_params &par)
 #else
     par.text += " (console)";
 #endif
-    par.text += " character file.\n\n";
+    par.text += " character file.\n";
+    par.text += " " + frog_morgue_settings_line() + "\n\n";
 
     if (you.fully_seeded && crawl_state.seed_is_known())
         par.text += seed_description() + "\n\n";

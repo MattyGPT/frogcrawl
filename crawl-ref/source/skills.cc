@@ -20,6 +20,7 @@
 #include "describe-god.h"
 #include "evoke.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-conduct.h"
 #include "god-passive.h"
@@ -2886,7 +2887,14 @@ int species_apt(skill_type skill, species_type species)
         spec_skills_initialised = true;
     }
 
+    if (_spec_skills[species][skill] == UNUSABLE_SKILL)
+        return UNUSABLE_SKILL;
+
+    const int pers_mod = (species == you.species)
+                         ? frog_personality_skill_apt(frog_personality(), skill)
+                         : 0;
     return max(UNUSABLE_SKILL, _spec_skills[species][skill]
+                               + pers_mod
                                - you.get_mutation_level(MUT_UNSKILLED));
 }
 

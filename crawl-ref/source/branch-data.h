@@ -16,7 +16,7 @@ const Branch branches[NUM_BRANCHES] =
     //  travel shortcut, runes, ambient noise level, mon_die_size
     //  descent mode parent branches
 
-    { BRANCH_DUNGEON, NUM_BRANCHES, 0, 0, 15, 0,
+    { BRANCH_DUNGEON, NUM_BRANCHES, 0, 0, 12, 0,
       brflag::none,
       NUM_FEATURES, DNGN_EXIT_DUNGEON, NUM_FEATURES,
       "Dungeon", "the Dungeon", "D",
@@ -34,7 +34,7 @@ const Branch branches[NUM_BRANCHES] =
       'T', {}, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
       {} },
 
-    { BRANCH_ORC, BRANCH_DUNGEON, 9, 12, 2, 10,
+    { BRANCH_ORC, BRANCH_DUNGEON, 8, 10, 2, 10,
       brflag::spotty,
       DNGN_ENTER_ORC, DNGN_EXIT_ORC, NUM_FEATURES,
       "Orcish Mines", "the Orcish Mines", "Orc",
@@ -63,7 +63,7 @@ const Branch branches[NUM_BRANCHES] =
       {}},
 #endif
 
-    { BRANCH_LAIR, BRANCH_DUNGEON, 8, 11, 5, 10,
+    { BRANCH_LAIR, BRANCH_DUNGEON, 7, 9, 4, 10,
       brflag::none,
       DNGN_ENTER_LAIR, DNGN_EXIT_LAIR, NUM_FEATURES,
       "Lair", "the Lair of Beasts", "Lair",
@@ -108,7 +108,7 @@ const Branch branches[NUM_BRANCHES] =
       'N', { RUNE_SPIDER }, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
       {BRANCH_ORC} },
 
-    { BRANCH_SLIME, BRANCH_LAIR, 4, 5, 5, 17,
+    { BRANCH_SLIME, BRANCH_LAIR, 3, 4, 5, 17,
       brflag::no_items | brflag::dangerous_end | brflag::spotty | brflag::no_shafts,
       DNGN_ENTER_SLIME, DNGN_EXIT_SLIME, NUM_FEATURES,
       "Slime Pits", "the Pits of Slime", "Slime",
@@ -117,7 +117,7 @@ const Branch branches[NUM_BRANCHES] =
       'M', { RUNE_SLIME }, branch_noise::quiet, 7,
       {BRANCH_LAIR, BRANCH_VAULTS } },
 
-    { BRANCH_VAULTS, BRANCH_DUNGEON, 13, 14, 5, 19,
+    { BRANCH_VAULTS, BRANCH_DUNGEON, 11, 12, 4, 19,
       brflag::dangerous_end,
       DNGN_ENTER_VAULTS, DNGN_EXIT_VAULTS, NUM_FEATURES,
       "Vaults", "the Vaults", "Vaults",
@@ -156,7 +156,7 @@ const Branch branches[NUM_BRANCHES] =
       {} },
 #if TAG_MAJOR_VERSION > 34
 
-    { BRANCH_DEPTHS, BRANCH_DUNGEON, 15, 15, 4, 22,
+    { BRANCH_DEPTHS, BRANCH_DUNGEON, 12, 12, 4, 22,
       brflag::none,
       DNGN_ENTER_DEPTHS, DNGN_EXIT_DEPTHS, NUM_FEATURES,
       "Depths", "the Depths", "Depths",
@@ -374,7 +374,7 @@ const Branch branches[NUM_BRANCHES] =
 #endif
 #if TAG_MAJOR_VERSION == 34
 
-    { BRANCH_DEPTHS, BRANCH_DUNGEON, 15, 15, 4, 22,
+    { BRANCH_DEPTHS, BRANCH_DUNGEON, 12, 12, 4, 22,
       brflag::none,
       DNGN_ENTER_DEPTHS, DNGN_EXIT_DEPTHS, NUM_FEATURES,
       "Depths", "the Depths", "Depths",

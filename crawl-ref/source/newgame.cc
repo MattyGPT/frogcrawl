@@ -13,6 +13,7 @@
 #include "end.h"
 #include "english.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "hints.h"
 #include "initfile.h"
 #include "item-name.h" // make_name
@@ -48,6 +49,8 @@ using namespace ui;
 
 static void _choose_gamemode_map(newgame_def& ng, newgame_def& ng_choice,
                                  const newgame_def& defaults);
+static bool _choose_personality(newgame_def& ng, newgame_def& ng_choice,
+                                const newgame_def& defaults);
 static bool _choose_weapon(newgame_def& ng, newgame_def& ng_choice,
                           const newgame_def& defaults);
 static void _mark_fully_random(newgame_def& ng, newgame_def& ng_choice,
@@ -74,15 +77,18 @@ newgame_def::newgame_def()
       seed(0), pregenerate(false),
       species(SP_UNKNOWN), job(JOB_UNKNOWN),
       weapon(WPN_UNKNOWN),
+      personality(PERS_UNKNOWN),
+      world_preset(FROG_WORLD_CURATED),
       fully_random(false)
 {
 }
 
 void newgame_def::clear_character()
 {
-    species  = SP_UNKNOWN;
-    job      = JOB_UNKNOWN;
-    weapon   = WPN_UNKNOWN;
+    species     = SP_UNKNOWN;
+    job         = JOB_UNKNOWN;
+    weapon      = WPN_UNKNOWN;
+    personality = PERS_UNKNOWN;
 }
 
 enum MenuOptions
@@ -514,6 +520,14 @@ static void _choose_char(newgame_def& ng, newgame_def& choice,
         if (choice.fully_random && _reroll_random(ng))
         {
             ng = ng_reset;
+            continue;
+        }
+
+        if (!_choose_personality(ng, choice, defaults))
+        {
+            defaults = choice;
+            ng = ng_reset;
+            choice = ng_reset;
             continue;
         }
 
@@ -2000,6 +2014,191 @@ static void _resolve_weapon(newgame_def& ng, newgame_def& ng_choice,
         ng.weapon = _fixup_weapon(ng_choice.weapon, weapons);
         return;
     }
+}
+
+static void _resolve_personality(newgame_def& ng, newgame_def& ng_choice)
+{
+    if (ng_choice.personality == PERS_UNKNOWN && !Options.frog_personality.empty())
+        ng_choice.personality = str_to_frog_personality(Options.frog_personality);
+
+    if (ng_choice.personality == PERS_RANDOM)
+    {
+        ng.personality = static_cast<frog_personality_type>(
+            random2(NUM_FROG_PERSONALITIES));
+        return;
+    }
+
+    if (ng_choice.personality >= 0
+        && ng_choice.personality < NUM_FROG_PERSONALITIES)
+    {
+        ng.personality = ng_choice.personality;
+        return;
+    }
+
+    ng.personality = PERS_UNKNOWN;
+}
+
+static bool _prompt_personality(const newgame_def& ng, newgame_def& ng_choice,
+                                const newgame_def& defaults)
+{
+    const frog_personality_type defpers =
+        (defaults.personality >= 0 && defaults.personality < NUM_FROG_PERSONALITIES)
+            ? defaults.personality
+            : PERS_ORDINARY;
+
+    auto title_hbox = make_shared<Box>(Widget::HORZ);
+#ifdef USE_TILE
+    dolls_data doll;
+    fill_doll_for_newgame(doll, ng);
+#ifdef USE_TILE_LOCAL
+    auto tile = make_shared<ui::PlayerDoll>(doll);
+    tile->set_margin_for_sdl(0, 10, 0, 0);
+    title_hbox->add_child(std::move(tile));
+#endif
+#endif
+    auto title = make_shared<Text>(formatted_string(_welcome(ng), BROWN));
+    title_hbox->add_child(title);
+    title_hbox->set_cross_alignment(Widget::CENTER);
+    title_hbox->set_margin_for_sdl(0, 0, 20, 0);
+    title_hbox->set_margin_for_crt(0, 0, 1, 0);
+
+    auto vbox = make_shared<Box>(Box::VERT);
+    vbox->set_cross_alignment(Widget::Align::STRETCH);
+    vbox->add_child(title_hbox);
+    auto prompt = make_shared<Text>(formatted_string(
+        "Choose a FrogCrawl personality (Enter for Ordinary):", CYAN));
+    vbox->add_child(prompt);
+
+    const auto personalities = all_frog_personalities();
+    auto main_items = make_shared<OuterMenu>(true, 1, personalities.size());
+    main_items->menu_id = "personality-main";
+    main_items->set_margin_for_sdl(15, 0);
+    main_items->set_margin_for_crt(1, 0);
+    vbox->add_child(main_items);
+
+    auto sub_items = make_shared<OuterMenu>(false, 2, 2);
+    sub_items->menu_id = "personality-sub";
+    vbox->add_child(sub_items);
+
+    main_items->linked_menus[2] = sub_items;
+    sub_items->linked_menus[0] = main_items;
+
+    for (size_t i = 0; i < personalities.size(); ++i)
+    {
+        const frog_personality_def &pdef = get_frog_personality_def(personalities[i]);
+        const char letter = 'a' + i;
+        string text = make_stringf(" %c - %-9s [%-9s] %s",
+                                   letter, pdef.name, pdef.tag, pdef.summary);
+        auto label = make_shared<Text>(formatted_string(text, LIGHTGREY));
+        label->set_margin_for_sdl(2, 6);
+        auto btn = make_shared<MenuButton>();
+        btn->set_child(std::move(label));
+        btn->id = pdef.id;
+        btn->hotkey = letter;
+        btn->description = pdef.summary;
+        btn->highlight_colour = STARTUP_HIGHLIGHT_NORMAL;
+        main_items->add_button(std::move(btn), 0, i);
+    }
+
+    _add_menu_sub_item(sub_items, 0, 0, " * - Random personality",
+                       "Picks a random FrogCrawl personality", '*', M_RANDOM);
+    _add_menu_sub_item(sub_items, 0, 1,
+                       make_stringf("Tab - %s", frog_personality_name(defpers).c_str()),
+                       "Select previous or default personality", '\t', M_DEFAULT_CHOICE);
+    _add_menu_sub_item(sub_items, 1, 0, "Esc - Back to species/background",
+                       "Return to character selection", ESCAPE, M_ABORT);
+
+    bool done = false, ret = false;
+
+    vbox->on_activate_event([&](const ActivateEvent& event) {
+        const auto button = static_pointer_cast<MenuButton>(event.target());
+        const auto id = button->id;
+        switch (id)
+        {
+            case M_ABORT:
+                ret = false;
+                return done = true;
+            case M_DEFAULT_CHOICE:
+                ng_choice.personality = defpers;
+                break;
+            case M_RANDOM:
+                ng_choice.personality = PERS_RANDOM;
+                break;
+            default:
+                ng_choice.personality = static_cast<frog_personality_type>(id);
+                break;
+        }
+        return ret = done = true;
+    });
+
+    auto popup = make_shared<ui::Popup>(vbox);
+    popup->on_hotkey_event([&](const KeyEvent& ev) {
+        const int lastch = ev.key();
+        if (lastch == '\r' || lastch == '\n' || lastch == ' ')
+        {
+            ng_choice.personality = PERS_ORDINARY;
+            ret = true;
+            return done = true;
+        }
+        if (ui::key_exits_popup(lastch, false))
+        {
+            ret = false;
+            return done = true;
+        }
+        if (lastch == 'X' || lastch == CONTROL('Q'))
+        {
+#ifdef USE_TILE_WEB
+            tiles.send_exit_reason("cancel");
+#endif
+            end(0);
+        }
+        return false;
+    });
+
+#ifdef USE_TILE_WEB
+    tiles.json_open_object();
+    tiles.json_write_string("title", title->get_text().to_colour_string(LIGHTGREY));
+    tiles.json_write_string("prompt", prompt->get_text().to_colour_string(LIGHTGREY));
+    main_items->serialize("main-items");
+    sub_items->serialize("sub-items");
+    tiles.send_doll(doll, false, false);
+    tiles.push_ui_layout("newgame-choice", 1);
+    popup->on_layout_pop([](){ tiles.pop_ui_layout(); });
+#endif
+    ui::run_layout(std::move(popup), done);
+
+    return ret;
+}
+
+static bool _choose_personality(newgame_def& ng, newgame_def& ng_choice,
+                                const newgame_def& defaults)
+{
+    ng.world_preset = str_to_frog_world_preset(Options.frog_world_preset);
+    ng_choice.world_preset = ng.world_preset;
+
+    if (crawl_state.game_is_tutorial() || crawl_state.game_is_arena())
+    {
+        ng.personality = ng_choice.personality = PERS_ORDINARY;
+        return true;
+    }
+
+    _resolve_personality(ng, ng_choice);
+    if (ng.personality != PERS_UNKNOWN)
+        return true;
+
+    if (ng_choice.fully_random)
+    {
+        ng.personality = PERS_ORDINARY;
+        return true;
+    }
+
+    if (!_prompt_personality(ng, ng_choice, defaults))
+        return false;
+
+    _resolve_personality(ng, ng_choice);
+    if (ng.personality == PERS_UNKNOWN)
+        ng.personality = PERS_ORDINARY;
+    return true;
 }
 
 // Returns false if aborted, else an actual weapon choice
