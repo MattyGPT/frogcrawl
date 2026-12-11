@@ -24,6 +24,7 @@
 #include "env.h"
 #include "fineff.h"
 #include "fprop.h"
+#include "frog-systems.h"
 #include "god-passive.h" // passive_t::shadow_attacks
 #include "hints.h"
 #include "invent.h"
@@ -1882,6 +1883,8 @@ int unarmed_base_damage(bool random)
         damage += random ? div_rand_round(you.experience_level, 3)
                          : you.experience_level / 3;
     }
+
+    damage += frog_possessor_uc_bonus();
 
     return damage;
 }

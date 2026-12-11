@@ -1,0 +1,90 @@
+enum: SP_POSSESSOR
+create_enum: false
+monster: MONS_PHANTOM
+name: Possessor
+short_name: Ps
+adjective: Possessing
+genus: Soul
+difficulty: Advanced
+difficulty_priority: 15
+species_flags:
+  - no_blood
+  - no_bones
+  - no_feet
+  - no_hair
+  - no_ears
+aptitudes:
+  xp: -1
+  hp: -2
+  mp_mod: 2
+  wl: 6
+  fighting: 0
+  short_blades: 0
+  long_blades: 0
+  axes: 0
+  maces_and_flails: 0
+  polearms: 0
+  staves: 0
+  ranged weapons: -1
+  throwing: -1
+  armour: -2
+  dodging: 2
+  stealth: 4
+  shields: -1
+  unarmed_combat: 2
+  spellcasting: 1
+  conjurations: 0
+  hexes: 2
+  summoning: -1
+  forgecraft: -1
+  necromancy: 3
+  translocations: 2
+  shapeshifting: 4
+  fire_magic: 0
+  ice_magic: 1
+  air_magic: 0
+  earth_magic: 0
+  alchemy: 0
+  invocations: 0
+  evocations: 1
+undead_type: undead
+size: medium
+str: 6
+int: 10
+dex: 9
+levelup_stat_frequency: 4
+levelup_stats:
+  - int
+  - dex
+mutations:
+  1:
+    MUT_FLOAT: 1
+    MUT_NEGATIVE_ENERGY_RESISTANCE: 3
+    MUT_COLD_RESISTANCE: 1
+    MUT_TORMENT_RESISTANCE: 2
+fake_mutations:
+  - long: You are a fragile disembodied soul who can inhabit recently slain foes via Possess Corpse (a), adopting a bounded host body profile without mutating your core species.
+    short: corpse possession
+  - long: While inhabiting a host body, you gain its size, natural AC/HP bonus, melee/unarmed power, and signature innate breath or gaze, scaled safely to your XL and Shapeshifting skill.
+    short: host body traits
+  - long: Taking lethal damage inside a host shatters the vessel and ejects your soul at 15% HP (with a brief 12-turn re-possession cooldown), or you may Leave Body at will.
+    short: soul ejection safety
+recommended_jobs:
+  - shapeshifter
+  - mystic
+  - stalker
+  - necromancer
+  - monk
+  - warper
+  - fighter
+  - noble
+recommended_weapons:
+  - unarmed combat
+  - short blades
+  - long blades
+  - axes
+  - maces and flails
+
+walking_verb: Drift
+altar_action: hover before
+orc_name: Spirit-Orc

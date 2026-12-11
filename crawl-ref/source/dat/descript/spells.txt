@@ -2527,3 +2527,28 @@ Summoned creatures are particularly vulnerable, as the enchantments binding
 them to this plane will unravel and cause them to be dismissed immediately.
 Casting this spell causes some magical contamination for the caster, enough to
 be dangerous after a few castings.
+%%%%
+Place Arcane Mirror spell
+
+Conjures a stationary, floating sheet of arcane crystal on a visible open floor
+tile. Up to three mirrors may exist at once; placing a fourth shatters the
+oldest. Arcane mirrors reflect Mirror Shard Beams and serve as anchors for
+Refracted Blink and Shatter Mirrors.
+%%%%
+Mirror Shard Beam spell
+
+Fires a piercing lance of refracted crystal light that halves target armour. If
+the beam strikes a friendly arcane mirror or translucent crystal wall, it
+automatically ricochets toward the nearest visible foe with +35% bonus damage,
+up to two bounces per cast.
+%%%%
+Refracted Blink spell
+
+Instantly swaps positions with a visible friendly arcane mirror, shattering it
+in a blinding flash of light that dazzles nearby enemies around your new tile.
+%%%%
+Shatter Mirrors spell
+
+Simultaneously detonates all visible friendly arcane mirrors in 3x3 bursts of
+piercing crystalline shrapnel. Foes caught in overlapping blasts from two or
+more mirrors are left weakened by the shockwave.

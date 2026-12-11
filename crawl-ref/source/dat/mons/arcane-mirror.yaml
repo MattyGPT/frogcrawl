@@ -1,0 +1,17 @@
+name: "arcane mirror"
+enum: arcane_mirror
+glyph: {char: "|", colour: lightcyan}
+flags: [flies, stationary, no_exp_gain, no_skeleton, unblindable, no_poly_to, peripheral]
+resists: {fire: 1, cold: 1, elec: 1, poison: 3, neg: 3}
+exp: 0
+holiness: [nonliving]
+will: invuln
+attacks: []
+hd: 6
+hp_10x: 240
+ac: 8
+ev: 0
+intelligence: brainless
+size: medium
+shape: misc
+tile: mirror_crystal

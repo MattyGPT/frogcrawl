@@ -10,24 +10,38 @@
 #include "act-iter.h"
 #include "art-enum.h"
 #include "artefact.h"
+#include "beam.h"
 #include "coordit.h"
 #include "env.h"
 #include "frogcrawl.h"
+#include "god-companions.h"
+#include "god-item.h"
 #include "item-prop.h"
 #include "items.h"
+#include "los.h"
+#include "losglobal.h"
 #include "makeitem.h"
 #include "message.h"
+#include "mgen-data.h"
+#include "mon-death.h"
+#include "mon-ench.h"
+#include "mon-place.h"
+#include "mon-util.h"
 #include "monster.h"
 #include "notes.h"
 #include "player.h"
 #include "player-equip.h"
 #include "prompt.h"
 #include "random.h"
+#include "ray.h"
 #include "religion.h"
 #include "shout.h"
 #include "skills.h"
+#include "species.h"
+#include "state.h"
 #include "stringutil.h"
 #include "terrain.h"
+#include "viewchar.h"
 
 // ============================================================================
 // 1. Generalized Dual-Wielding & Retaliation Cap
@@ -173,6 +187,8 @@ bool frog_smash_altar(const coord_def &pos, bool interactive)
                    make_stringf("Smashed the altar of %s.",
                                 god_name(altar_god).c_str())));
     you.redraw_stats.init(true);
+    frog_emit_web_fx("altar_smash", pos, frog_altars_smashed(),
+                     "ALTAR SMASHED!");
     return true;
 }
 
@@ -844,6 +860,7 @@ bool frog_reforge_item(item_def &item, int gold_cost, int new_brand)
     item.props[FROG_REFORGED_KEY] = true;
     mprf("Sparks fly! %s emerges reforged and empowered.",
          item.name(DESC_THE).c_str());
+    frog_emit_web_fx("reforge", you.pos(), 0, "REFORGED!");
     return true;
 }
 
@@ -854,6 +871,7 @@ bool frog_reforge_item(item_def &item, int gold_cost, int new_brand)
 void frog_start_windup(monster &mon, const coord_def &target)
 {
     mon.props[FROG_WINDUP_TARGET_KEY] = target;
+    frog_emit_web_fx("windup", mon.pos(), 0, "WIND-UP!");
 }
 
 bool frog_is_winding_up(const monster &mon)
@@ -902,4 +920,1140 @@ void frog_tick_jewellery_suppression()
     }
     else
         you.props[FROG_SLOT_SUPPRESS_KEY] = cur - 1;
+}
+
+// ============================================================================
+// 13. v0.3 Invariant-Safe Possessor (SP_POSSESSOR)
+// ============================================================================
+
+static bool _is_valid_possess_host(monster_type mtype)
+{
+    return mtype >= MONS_0 && mtype < NUM_MONSTERS
+           && mtype != MONS_ARCANE_MIRROR
+           && !mons_class_is_stationary(mtype);
+}
+
+monster_type frog_possessor_host()
+{
+    if (you.species != SP_POSSESSOR)
+        return MONS_NO_MONSTER;
+    if (!you.props.exists(FROG_POSSESS_HOST_KEY))
+        return MONS_NO_MONSTER;
+    const int raw = you.props[FROG_POSSESS_HOST_KEY].get_int();
+    if (raw < 0 || raw >= NUM_MONSTERS)
+        return MONS_NO_MONSTER;
+    const monster_type mt = static_cast<monster_type>(raw);
+    return _is_valid_possess_host(mt) ? mt : MONS_NO_MONSTER;
+}
+
+int frog_possessor_cooldown()
+{
+    if (!you.props.exists(FROG_POSSESS_COOLDOWN_KEY))
+        return 0;
+    return max(0, you.props[FROG_POSSESS_COOLDOWN_KEY].get_int());
+}
+
+void frog_tick_possessor_cooldown()
+{
+    const int cur = frog_possessor_cooldown();
+    if (cur <= 0)
+        return;
+    if (cur == 1)
+    {
+        you.props.erase(FROG_POSSESS_COOLDOWN_KEY);
+        if (you.species == SP_POSSESSOR)
+            mpr("Your soul steadies; you can inhabit a vessel again.");
+    }
+    else
+        you.props[FROG_POSSESS_COOLDOWN_KEY] = cur - 1;
+}
+
+void frog_record_possessable_corpse(const monster &mons)
+{
+    if (mons.is_summoned() || mons.is_firewood()
+        || !in_bounds(mons.pos())
+        || !_is_valid_possess_host(mons.type)
+        || (mons.holiness() & MH_NONLIVING))
+    {
+        return;
+    }
+
+    CrawlVector &vec = env.properties[FROG_POSSESS_CORPSES_KEY].get_vector();
+    const int now = you.elapsed_time;
+
+    // Prune stale entries (>25 turns = 250 auts) and replace same-tile entry.
+    for (int i = static_cast<int>(vec.size()) - 1; i >= 0; --i)
+    {
+        CrawlHashTable &e = vec[i].get_table();
+        const int ts = e["t"].get_int();
+        const coord_def p = e["p"].get_coord();
+        if (now - ts > 250 || p == mons.pos())
+            vec.erase(i);
+    }
+
+    // Keep bounded history size per level.
+    while (vec.size() >= 64)
+        vec.erase(0);
+
+    CrawlHashTable entry;
+    entry["p"] = mons.pos();
+    entry["m"] = static_cast<int>(mons.type);
+    entry["t"] = now;
+    vec.push_back(entry);
+}
+
+monster_type frog_possessable_corpse_at(const coord_def &pos)
+{
+    if (!in_bounds(pos) || !env.properties.exists(FROG_POSSESS_CORPSES_KEY))
+        return MONS_NO_MONSTER;
+
+    const CrawlVector &vec = env.properties[FROG_POSSESS_CORPSES_KEY].get_vector();
+    const int now = you.elapsed_time;
+    for (int i = static_cast<int>(vec.size()) - 1; i >= 0; --i)
+    {
+        const CrawlHashTable &e = vec[i].get_table();
+        if (e["p"].get_coord() != pos)
+            continue;
+        if (now - e["t"].get_int() > 250)
+            continue;
+        const int raw = e["m"].get_int();
+        if (raw >= 0 && raw < NUM_MONSTERS)
+            return static_cast<monster_type>(raw);
+    }
+    return MONS_NO_MONSTER;
+}
+
+int frog_possessor_ac_bonus()
+{
+    const monster_type host = frog_possessor_host();
+    if (host == MONS_NO_MONSTER)
+        return 0;
+    const int host_ac = max(0, get_mons_class_ac(host));
+    const int cap = 12 + you.experience_level / 3;
+    return min(cap, max(0, host_ac / 2));
+}
+
+int frog_possessor_hp_bonus()
+{
+    const monster_type host = frog_possessor_host();
+    if (host == MONS_NO_MONSTER)
+        return 0;
+    const int host_hd = max(1, mons_class_hit_dice(host));
+    const int cap = max(5, you.experience_level * 5);
+    return min(cap, max(0, host_hd * 4));
+}
+
+int frog_possessor_uc_bonus()
+{
+    const monster_type host = frog_possessor_host();
+    if (host == MONS_NO_MONSTER)
+        return 0;
+    const int host_hd = max(1, mons_class_hit_dice(host));
+    const int cap = 10 + you.skill(SK_SHAPESHIFTING) / 3;
+    return min(cap, max(0, host_hd / 2));
+}
+
+size_type frog_possessor_size()
+{
+    const monster_type host = frog_possessor_host();
+    if (host == MONS_NO_MONSTER)
+        return SIZE_MEDIUM;
+    return mons_class_body_size(host);
+}
+
+static int _possessor_primary_res(mon_resist_flags flag)
+{
+    const monster_type host = frog_possessor_host();
+    if (host == MONS_NO_MONSTER)
+        return 0;
+    const resists_t res = get_mons_class_resists(host);
+    // Inherit up to 1 pip of the host's primary resistance.
+    const mon_resist_flags order[4] = {
+        MR_RES_FIRE, MR_RES_COLD, MR_RES_ELEC, MR_RES_POISON
+    };
+    for (mon_resist_flags f : order)
+    {
+        if (get_resist(res, f) > 0)
+            return (f == flag) ? 1 : 0;
+    }
+    return 0;
+}
+
+int frog_possessor_res_fire()
+{
+    return _possessor_primary_res(MR_RES_FIRE);
+}
+
+int frog_possessor_res_cold()
+{
+    return _possessor_primary_res(MR_RES_COLD);
+}
+
+int frog_possessor_res_elec()
+{
+    return _possessor_primary_res(MR_RES_ELEC);
+}
+
+int frog_possessor_res_poison()
+{
+    return _possessor_primary_res(MR_RES_POISON);
+}
+
+bool frog_possess_monster_type(monster_type mtype, bool quiet)
+{
+    if (you.species != SP_POSSESSOR)
+    {
+        if (!quiet)
+            mpr("Only a disembodied Possessor can inhabit another vessel.");
+        return false;
+    }
+    if (frog_possessor_cooldown() > 0)
+    {
+        if (!quiet)
+        {
+            mprf("Your soul is still recovering from ejection (%d turns left).",
+                 frog_possessor_cooldown());
+        }
+        return false;
+    }
+    if (!_is_valid_possess_host(mtype))
+    {
+        if (!quiet)
+            mpr("That vessel cannot be possessed.");
+        return false;
+    }
+
+    const int old_max = max(1, you.hp_max);
+    you.props[FROG_POSSESS_HOST_KEY] = static_cast<int>(mtype);
+    calc_hp(true);
+    const int hp_gain = max(0, you.hp_max - old_max);
+    if (hp_gain > 0)
+        you.hp = min(you.hp_max, you.hp + hp_gain);
+    you.redraw_armour_class = true;
+    you.redraw_hit_points = true;
+
+    if (!quiet)
+    {
+        mprf("Your soul slips into the vessel of %s! (+%d AC, +%d max HP)",
+             mons_type_name(mtype, DESC_A).c_str(),
+             frog_possessor_ac_bonus(), frog_possessor_hp_bonus());
+    }
+    return true;
+}
+
+bool frog_possess_corpse(const coord_def &target)
+{
+    if (you.species != SP_POSSESSOR)
+    {
+        mpr("Only a Possessor can inhabit slain vessels.");
+        return false;
+    }
+    if (grid_distance(you.pos(), target) > 1)
+    {
+        mpr("You must stand on or adjacent to a fresh vessel to possess it.");
+        return false;
+    }
+    const monster_type mt = frog_possessable_corpse_at(target);
+    if (mt == MONS_NO_MONSTER)
+    {
+        mpr("There is no fresh corporeal vessel there to possess.");
+        return false;
+    }
+    return frog_possess_monster_type(mt, false);
+}
+
+bool frog_leave_possessed_body(bool quiet)
+{
+    const monster_type host = frog_possessor_host();
+    if (host == MONS_NO_MONSTER)
+    {
+        if (!quiet)
+            mpr("You are already in your disembodied soul form.");
+        return false;
+    }
+
+    you.props[FROG_POSSESS_HOST_KEY] = static_cast<int>(MONS_NO_MONSTER);
+    calc_hp(true);
+    you.hp = min(you.hp, you.hp_max);
+    you.redraw_armour_class = true;
+    you.redraw_hit_points = true;
+
+    if (!quiet)
+    {
+        mprf("You drift free from %s, returning to your disembodied soul form.",
+             mons_type_name(host, DESC_THE).c_str());
+    }
+    return true;
+}
+
+bool frog_possessor_try_lethal_eject()
+{
+    if (you.species != SP_POSSESSOR)
+        return false;
+    const monster_type host = frog_possessor_host();
+    if (host == MONS_NO_MONSTER)
+        return false;
+
+    you.props[FROG_POSSESS_HOST_KEY] = static_cast<int>(MONS_NO_MONSTER);
+    you.props[FROG_POSSESS_COOLDOWN_KEY] = 12;
+    calc_hp(true);
+    you.hp = max(1, you.hp_max * 15 / 100);
+    you.redraw_armour_class = true;
+    you.redraw_hit_points = true;
+
+    mpr("Your host vessel shatters! Your disembodied soul is violently ejected!");
+    return true;
+}
+
+bool frog_possessor_host_special(const coord_def &target)
+{
+    const monster_type host = frog_possessor_host();
+    if (host == MONS_NO_MONSTER)
+    {
+        mpr("You must inhabit a host vessel to channel its Host Special.");
+        return false;
+    }
+
+    const int pow = you.experience_level * 3 + you.skill(SK_SHAPESHIFTING) * 5;
+    const monster_type genus = mons_genus(host);
+
+    bolt beam;
+    beam.source = you.pos();
+    beam.target = target;
+    beam.set_agent(&you);
+    beam.source_name = mons_type_name(host, DESC_PLAIN);
+    beam.range = 6;
+    beam.hit = 14 + pow / 10;
+    beam.damage = dice_def(3, 5 + pow / 14);
+    beam.thrower = KILL_YOU;
+
+    if (genus == MONS_DRAGON || genus == MONS_DRAKE)
+    {
+        beam.name = "host breath";
+        beam.flavour = frog_possessor_res_cold() ? BEAM_COLD : BEAM_FIRE;
+        beam.colour = (beam.flavour == BEAM_COLD) ? LIGHTCYAN : LIGHTRED;
+        beam.glyph = dchar_glyph(DCHAR_FIRED_ZAP);
+        beam.pierce = true;
+        mpr("You channel your draconic vessel's innate breath!");
+        beam.fire();
+        return true;
+    }
+    if (genus == MONS_GIANT || genus == MONS_OGRE || genus == MONS_TROLL
+        || genus == MONS_ELEPHANT)
+    {
+        mpr("You slam the ground with your massive vessel's trample!");
+        for (adjacent_iterator ai(you.pos()); ai; ++ai)
+        {
+            monster *mon = monster_at(*ai);
+            if (!mon || !mon->alive() || mon->friendly())
+                continue;
+            const int dam = max(1, roll_dice(2, 6 + pow / 12));
+            mon->hurt(&you, dam, BEAM_MMISSILE);
+            if (mon->alive())
+                mon->knockback(you, 2, 0, "trample");
+        }
+        noisy(10, you.pos());
+        return true;
+    }
+
+    beam.name = "spectral gaze";
+    beam.flavour = BEAM_MMISSILE;
+    beam.colour = LIGHTMAGENTA;
+    beam.glyph = dchar_glyph(DCHAR_FIRED_ZAP);
+    mpr("You project a searing spectral gaze from your host vessel!");
+    beam.fire();
+    return true;
+}
+
+// ============================================================================
+// 14. v0.3 4 Bespoke Mirror-Master Spells
+// ============================================================================
+
+static vector<monster*> _get_player_mirrors(bool visible_only)
+{
+    vector<monster*> mirrors;
+    for (monster_iterator mi; mi; ++mi)
+    {
+        if (mi->type != MONS_ARCANE_MIRROR || !mi->alive() || !mi->friendly())
+            continue;
+        if (visible_only && !you.can_see(**mi))
+            continue;
+        mirrors.push_back(*mi);
+    }
+    return mirrors;
+}
+
+int frog_count_player_mirrors()
+{
+    return static_cast<int>(_get_player_mirrors(false).size());
+}
+
+int frog_mirror_shard_damage(int pow, int bounces)
+{
+    const int base = 2 * (4 + max(0, pow) / 14);
+    int scaled = base;
+    const int clamped_bounces = min(2, max(0, bounces));
+    for (int i = 0; i < clamped_bounces; ++i)
+        scaled = (scaled * 135 + 50) / 100;
+    return max(1, scaled);
+}
+
+spret frog_cast_place_mirror(const coord_def &target, int pow, bool fail)
+{
+    UNUSED(pow);
+    if (!in_bounds(target) || grid_distance(you.pos(), target) > 4
+        || !you.see_cell(target) || target == you.pos())
+    {
+        mpr("Choose a visible open tile within range 4.");
+        return spret::abort;
+    }
+    if (!feat_has_solid_floor(env.grid(target)) || actor_at(target))
+    {
+        mpr("You need an unoccupied floor tile to place an arcane mirror.");
+        return spret::abort;
+    }
+
+    fail_check();
+
+    // Enforce max 3 active friendly mirrors: evict oldest mirror first.
+    vector<monster*> existing = _get_player_mirrors(false);
+    while (existing.size() >= 3)
+    {
+        monster *oldest = existing[0];
+        int oldest_seq = oldest->props.exists(FROG_MIRROR_SEQ_KEY)
+                         ? oldest->props[FROG_MIRROR_SEQ_KEY].get_int() : 0;
+        for (monster *m : existing)
+        {
+            const int seq = m->props.exists(FROG_MIRROR_SEQ_KEY)
+                            ? m->props[FROG_MIRROR_SEQ_KEY].get_int() : 0;
+            if (seq < oldest_seq)
+            {
+                oldest = m;
+                oldest_seq = seq;
+            }
+        }
+        monster_die(*oldest, KILL_RESET, NON_MONSTER, true);
+        existing = _get_player_mirrors(false);
+    }
+
+    mgen_data mg(MONS_ARCANE_MIRROR, BEH_FRIENDLY, target, MHITNOT,
+                 MG_FORCE_PLACE);
+    mg.set_summoned(&you, SPELL_PLACE_MIRROR, summ_dur(3), false, false);
+    monster *mirror = create_monster(mg);
+    if (!mirror)
+    {
+        mpr("The arcane mirror fizzles out.");
+        return spret::success;
+    }
+
+    mirror->add_ench(mon_enchant(ENCH_SUMMON_TIMER, &you, 350));
+    const int next_seq = you.props.exists(FROG_MIRROR_SEQ_KEY)
+                         ? you.props[FROG_MIRROR_SEQ_KEY].get_int() + 1 : 1;
+    you.props[FROG_MIRROR_SEQ_KEY] = next_seq;
+    mirror->props[FROG_MIRROR_SEQ_KEY] = next_seq;
+    noisy(2, target);
+    mpr("A shimmering arcane mirror crystallises in mid-air!");
+    return spret::success;
+}
+
+spret frog_cast_mirror_shard(const coord_def &target, int pow, bool fail)
+{
+    if (!in_bounds(target) || target == you.pos())
+    {
+        mpr("Choose a target for Mirror Shard Beam.");
+        return spret::abort;
+    }
+
+    fail_check();
+
+    coord_def seg_src = you.pos();
+    coord_def seg_dst = target;
+    vector<coord_def> visited_bounces;
+
+    for (int bounce = 0; bounce <= 2; ++bounce)
+    {
+        ray_def ray;
+        if (!find_ray(seg_src, seg_dst, ray, opc_solid_see))
+            break;
+
+        const int base_die = 4 + max(0, pow) / 14;
+        const int mult_pct = (bounce == 0) ? 100
+                             : (bounce == 1 ? 135 : 182);
+        coord_def bounce_tile(-1, -1);
+
+        for (int step = 0; step < 6; ++step)
+        {
+            ray.advance();
+            const coord_def p = ray.pos();
+            if (!in_bounds(p))
+                break;
+
+            if (env.grid(p) == DNGN_CRYSTAL_WALL)
+            {
+                if (find(visited_bounces.begin(), visited_bounces.end(), p)
+                    == visited_bounces.end())
+                {
+                    bounce_tile = p;
+                }
+                break;
+            }
+            if (cell_is_solid(p))
+                break;
+
+            monster *mon = monster_at(p);
+            if (!mon || !mon->alive())
+                continue;
+
+            if (mon->type == MONS_ARCANE_MIRROR && mon->friendly())
+            {
+                if (find(visited_bounces.begin(), visited_bounces.end(), p)
+                    == visited_bounces.end())
+                {
+                    bounce_tile = p;
+                    break;
+                }
+                continue;
+            }
+
+            if (mon->friendly())
+                continue;
+
+            const int raw_dam = roll_dice(2, base_die) * mult_pct / 100;
+            const int ac_half = mon->armour_class() / 2;
+            const int final_dam = max(1, raw_dam - random2(ac_half + 1));
+            mon->hurt(&you, final_dam, BEAM_MMISSILE);
+            if (bounce > 0 && mon->alive())
+            {
+                mprf("The refracted shard pierces %s for +%d%% power!",
+                     mon->name(DESC_THE).c_str(), mult_pct - 100);
+            }
+        }
+
+        if (!in_bounds(bounce_tile) || bounce == 2)
+            break;
+
+        visited_bounces.push_back(bounce_tile);
+
+        // Find nearest visible hostile within range 6 of bounce_tile.
+        monster *best_foe = nullptr;
+        int best_dist = 999;
+        for (monster_iterator mi; mi; ++mi)
+        {
+            if (!mi->alive() || mi->friendly() || !you.can_see(**mi))
+                continue;
+            if (mi->pos() == bounce_tile)
+                continue;
+            const int d = grid_distance(bounce_tile, mi->pos());
+            if (d <= 6 && d < best_dist && cell_see_cell(bounce_tile, mi->pos(), LOS_NO_TRANS))
+            {
+                best_dist = d;
+                best_foe = *mi;
+            }
+        }
+        if (!best_foe)
+            break;
+
+        mprf("Your Mirror Shard Beam refracts toward %s!",
+             best_foe->name(DESC_THE).c_str());
+        seg_src = bounce_tile;
+        seg_dst = best_foe->pos();
+    }
+
+    return spret::success;
+}
+
+spret frog_cast_refracted_blink(const coord_def &target, int pow, bool fail)
+{
+    monster *mirror = in_bounds(target) ? monster_at(target) : nullptr;
+    if (!mirror || mirror->type != MONS_ARCANE_MIRROR || !mirror->friendly()
+        || !you.can_see(*mirror))
+    {
+        mpr("You must target a visible friendly arcane mirror.");
+        return spret::abort;
+    }
+
+    fail_check();
+
+    const coord_def dest = mirror->pos();
+    monster_die(*mirror, KILL_RESET, NON_MONSTER, true);
+    you.move_to(dest, crawl_state.io_inited ? MV_TRANSLOCATION : MV_INTERNAL);
+    mpr("You flash into the mirror and shatter it in a blinding burst!");
+
+    const int blind_dur = (2 + random2(3)) * BASELINE_DELAY;
+    for (adjacent_iterator ai(dest); ai; ++ai)
+    {
+        monster *foe = monster_at(*ai);
+        if (!foe || !foe->alive() || foe->friendly())
+            continue;
+        if (!foe->check_willpower(&you, 40 + pow))
+            foe->add_ench(mon_enchant(ENCH_BLIND, &you, blind_dur));
+    }
+    return spret::success;
+}
+
+spret frog_cast_shatter_mirrors(int pow, bool fail)
+{
+    vector<monster*> mirrors = _get_player_mirrors(true);
+    if (mirrors.empty())
+    {
+        mpr("There are no visible arcane mirrors to shatter!");
+        return spret::abort;
+    }
+
+    fail_check();
+
+    vector<coord_def> centers;
+    for (monster *m : mirrors)
+    {
+        centers.push_back(m->pos());
+        monster_die(*m, KILL_RESET, NON_MONSTER, true);
+    }
+
+    mprf("You detonate %d arcane mirror%s in a storm of crystal shrapnel!",
+         static_cast<int>(centers.size()), centers.size() == 1 ? "" : "s");
+
+    map<mid_t, int> hit_counts;
+    const int die_size = 6 + max(0, pow) / 12;
+
+    for (const coord_def &c : centers)
+    {
+        noisy(10, c);
+        for (adjacent_iterator ai(c, false); ai; ++ai)
+        {
+            monster *foe = monster_at(*ai);
+            if (!foe || !foe->alive() || foe->friendly())
+                continue;
+            const int dam = max(1, roll_dice(3, die_size));
+            hit_counts[foe->mid]++;
+            foe->hurt(&you, dam, BEAM_MMISSILE);
+            if (foe->alive() && hit_counts[foe->mid] >= 2)
+                foe->add_ench(mon_enchant(ENCH_WEAK, &you, 5 * BASELINE_DELAY));
+        }
+    }
+
+    return spret::success;
+}
+
+// ============================================================================
+// 15. v0.3 Bahamut & Tiamat (GOD_BAHAMUT_TIAMAT)
+// ============================================================================
+
+bool frog_bt_is_draconic()
+{
+    return species::is_draconian(you.species)
+           || you.species == SP_FROG_DRAGON;
+}
+
+frog_bt_aspect_type frog_bt_aspect()
+{
+    if (!you.props.exists(FROG_BT_ASPECT_KEY))
+        return FROG_BT_PLATINUM;
+    return you.props[FROG_BT_ASPECT_KEY].get_int() == FROG_BT_CHROMATIC
+           ? FROG_BT_CHROMATIC : FROG_BT_PLATINUM;
+}
+
+int frog_bt_ac_bonus()
+{
+    if (!you_worship(GOD_BAHAMUT_TIAMAT) || you.piety() < piety_breakpoint(0))
+        return 0;
+    // +2 to +8 AC scaling linearly with piety.
+    const int raw = 2 + min(6, (you.piety() - piety_breakpoint(0)) * 6
+                               / max(1, MAX_PIETY - piety_breakpoint(0)));
+    if (!frog_bt_is_draconic() && you.body_armour()
+        && property(*you.body_armour(), PARM_EVASION) <= -50)
+    {
+        return max(1, raw / 2);
+    }
+    return raw;
+}
+
+int frog_bt_rf_bonus()
+{
+    if (!you_worship(GOD_BAHAMUT_TIAMAT))
+        return 0;
+    int bonus = 0;
+    if (you.piety() >= piety_breakpoint(1)
+        && frog_bt_aspect() == FROG_BT_CHROMATIC && frog_bt_is_draconic())
+    {
+        bonus += 1;
+    }
+    if (you.piety() >= piety_breakpoint(5)
+        && frog_bt_aspect() == FROG_BT_CHROMATIC)
+    {
+        bonus += 1;
+    }
+    return min(1, bonus);
+}
+
+int frog_bt_rc_bonus()
+{
+    if (!you_worship(GOD_BAHAMUT_TIAMAT))
+        return 0;
+    int bonus = 0;
+    if (you.piety() >= piety_breakpoint(1)
+        && frog_bt_aspect() == FROG_BT_PLATINUM)
+    {
+        bonus += 1;
+    }
+    if (you.piety() >= piety_breakpoint(5)
+        && frog_bt_aspect() == FROG_BT_PLATINUM)
+    {
+        bonus += 1;
+    }
+    return min(1, bonus);
+}
+
+int frog_bt_will_bonus()
+{
+    if (!you_worship(GOD_BAHAMUT_TIAMAT) || you.piety() < piety_breakpoint(1))
+        return 0;
+    return frog_bt_aspect() == FROG_BT_PLATINUM ? WL_PIP : 0;
+}
+
+int frog_bt_breath_mult_pct()
+{
+    int mult = frog_bt_is_draconic() ? 100 : 80;
+    if (you_worship(GOD_BAHAMUT_TIAMAT) && you.piety() >= piety_breakpoint(1)
+        && frog_bt_aspect() == FROG_BT_CHROMATIC)
+    {
+        mult = mult * 125 / 100;
+    }
+    return mult;
+}
+
+void frog_tick_bt_cooldowns()
+{
+    for (const char *key : { FROG_BT_ATTUNE_CD_KEY, FROG_BT_SURGE_CD_KEY })
+    {
+        if (!you.props.exists(key))
+            continue;
+        const int v = you.props[key].get_int();
+        if (v <= 1)
+            you.props.erase(key);
+        else
+            you.props[key] = v - 1;
+    }
+}
+
+bool frog_bt_attune_breath()
+{
+    if (!you_worship(GOD_BAHAMUT_TIAMAT))
+        return false;
+    if (you.props.exists(FROG_BT_ATTUNE_CD_KEY)
+        && you.props[FROG_BT_ATTUNE_CD_KEY].get_int() > 0)
+    {
+        mprf("Breath Attunement is recharging (%d turns left).",
+             you.props[FROG_BT_ATTUNE_CD_KEY].get_int());
+        return false;
+    }
+
+    const frog_bt_aspect_type next = (frog_bt_aspect() == FROG_BT_PLATINUM)
+                                     ? FROG_BT_CHROMATIC : FROG_BT_PLATINUM;
+    you.props[FROG_BT_ASPECT_KEY] = static_cast<int>(next);
+    you.props[FROG_BT_ATTUNE_CD_KEY] = 15;
+    you.redraw_armour_class = true;
+
+    if (next == FROG_BT_PLATINUM)
+        mpr("Bahamut's Platinum radiance suffuses you (rC+, Will+).");
+    else
+    {
+        mprf("Tiamat's Chromatic fury ignites your breath (+25%% breath power%s)!",
+             frog_bt_is_draconic() ? ", rF+" : " - Mortal Aspect");
+    }
+    return true;
+}
+
+bool frog_bt_summon_drake()
+{
+    if (!you_worship(GOD_BAHAMUT_TIAMAT))
+        return false;
+
+    int active = 0;
+    for (monster_iterator mi; mi; ++mi)
+    {
+        if (mi->alive() && mi->friendly()
+            && mi->props.exists("frog_bt_dragonkin"))
+        {
+            active++;
+        }
+    }
+    if (active >= 2)
+    {
+        mpr("Bahamut & Tiamat already lend you two allied dragonkin.");
+        return false;
+    }
+
+    const int invo = you.skill(SK_INVOCATIONS);
+    monster_type kind = MONS_RIME_DRAKE;
+    if (invo >= 16)
+    {
+        kind = one_chance_in(3) ? MONS_STORM_DRAGON
+                                : (coinflip() ? MONS_FIRE_DRAGON : MONS_ICE_DRAGON);
+    }
+    else if (invo >= 9)
+        kind = coinflip() ? MONS_LINDWURM : MONS_SWAMP_DRAKE;
+    else
+        kind = coinflip() ? MONS_RIME_DRAKE : MONS_SWAMP_DRAKE;
+
+    const int to_spawn = min(2 - active, (invo >= 12 && coinflip()) ? 2 : 1);
+    int spawned = 0;
+    for (int i = 0; i < to_spawn; ++i)
+    {
+        coord_def spawn_pos(-1, -1);
+        for (adjacent_iterator ai(you.pos()); ai; ++ai)
+        {
+            if (in_bounds(*ai) && feat_has_solid_floor(env.grid(*ai))
+                && !actor_at(*ai))
+            {
+                spawn_pos = *ai;
+                break;
+            }
+        }
+        if (!in_bounds(spawn_pos))
+            break;
+        mgen_data mg(kind, BEH_FRIENDLY, spawn_pos, MHITYOU, MG_FORCE_PLACE);
+        mg.set_summoned(&you, 0, summ_dur(4), false, false);
+        mg.god = GOD_BAHAMUT_TIAMAT;
+        if (monster *drake = create_monster(mg))
+        {
+            drake->props["frog_bt_dragonkin"] = true;
+            spawned++;
+        }
+    }
+    if (spawned == 0)
+    {
+        mpr("There is no room to call dragonkin here.");
+        return false;
+    }
+    mprf("Twin dragon roars answer your call! (%d dragonkin summoned)", spawned);
+    return true;
+}
+
+bool frog_bt_wing_surge(const coord_def &target)
+{
+    if (!you_worship(GOD_BAHAMUT_TIAMAT))
+        return false;
+    if (you.props.exists(FROG_BT_SURGE_CD_KEY)
+        && you.props[FROG_BT_SURGE_CD_KEY].get_int() > 0)
+    {
+        mprf("Wing Surge is recharging (%d turns left).",
+             you.props[FROG_BT_SURGE_CD_KEY].get_int());
+        return false;
+    }
+    if (!in_bounds(target) || grid_distance(you.pos(), target) > 3
+        || grid_distance(you.pos(), target) < 1
+        || !you.see_cell(target) || actor_at(target)
+        || cell_is_solid(target))
+    {
+        mpr("Choose an open visible tile within 3 spaces for Wing Surge.");
+        return false;
+    }
+
+    you.increase_duration(DUR_FLIGHT, 5);
+    you.move_to(target, crawl_state.io_inited ? MV_TRANSLOCATION : MV_INTERNAL);
+    you.props[FROG_BT_SURGE_CD_KEY] = 10;
+    mpr("Spectral draconic wings propel you forward in a thunderous gust!");
+
+    for (adjacent_iterator ai(target); ai; ++ai)
+    {
+        monster *foe = monster_at(*ai);
+        if (!foe || !foe->alive() || foe->friendly())
+            continue;
+        foe->knockback(you, 2, 0, "wing surge");
+    }
+    return true;
+}
+
+bool frog_bt_twin_nova(const coord_def &target)
+{
+    if (!you_worship(GOD_BAHAMUT_TIAMAT))
+        return false;
+    if (!in_bounds(target) || target == you.pos())
+    {
+        mpr("Choose a direction for Twin Breath Nova.");
+        return false;
+    }
+
+    const int pow = (you.skill(SK_INVOCATIONS) * 2 + you.experience_level)
+                    * frog_bt_breath_mult_pct() / 100;
+
+    bolt frost;
+    frost.name = "platinum frost breath";
+    frost.flavour = BEAM_COLD;
+    frost.colour = LIGHTCYAN;
+    frost.glyph = dchar_glyph(DCHAR_FIRED_ZAP);
+    frost.source = you.pos();
+    frost.target = target;
+    frost.set_agent(&you);
+    frost.range = 6;
+    frost.hit = AUTOMATIC_HIT;
+    frost.pierce = true;
+    frost.damage = dice_def(3, max(4, 6 + pow / 4));
+    frost.thrower = KILL_YOU;
+
+    bolt fire = frost;
+    fire.name = "chromatic fire-lightning breath";
+    fire.flavour = BEAM_FIRE;
+    fire.colour = LIGHTRED;
+
+    mpr("Platinum frost and chromatic lightning erupt in a Twin Breath Nova!");
+    frost.fire();
+    fire.fire();
+
+    // Freeze shallow water / cool lava along the ray.
+    ray_def ray;
+    if (find_ray(you.pos(), target, ray, opc_solid_see))
+    {
+        for (int step = 0; step < 6; ++step)
+        {
+            ray.advance();
+            const coord_def p = ray.pos();
+            if (!in_bounds(p) || cell_is_solid(p))
+                break;
+            if (env.grid(p) == DNGN_LAVA || env.grid(p) == DNGN_SHALLOW_WATER
+                || env.grid(p) == DNGN_DEEP_WATER)
+            {
+                frog_try_terrain_bridge(p, BEAM_COLD);
+            }
+        }
+    }
+    return true;
+}
+
+void frog_bt_on_ancalagon_kill()
+{
+    if (!you_worship(GOD_BAHAMUT_TIAMAT) || you.piety() < piety_breakpoint(5))
+        return;
+    if (you.props.exists("frog_bt_ancalagon_gift"))
+        return;
+
+    you.props["frog_bt_ancalagon_gift"] = true;
+    int item_slot = items(true, OBJ_SCROLLS, SCR_ACQUIREMENT, 0);
+    if (item_slot != NON_ITEM)
+        move_item_to_grid(&item_slot, you.pos(), true);
+    simple_god_message(" roars in triumph over Ancalagon the Black and bestows "
+                       "a Scroll of Acquirement!");
+}
+
+god_type frog_altar_god_at(const coord_def &pos)
+{
+    if (!in_bounds(pos))
+        return GOD_NO_GOD;
+    const dungeon_feature_type feat = env.grid(pos);
+    if (feat == DNGN_ALTAR_ECUMENICAL)
+    {
+        const string tag = env.markers.property_at(pos, MAT_ANY,
+                                                   FROG_ALTAR_GOD_KEY);
+        if (tag == "bahamut_tiamat")
+            return GOD_BAHAMUT_TIAMAT;
+    }
+    return feat_altar_god(feat);
+}
+
+// ============================================================================
+// 16. v0.3 Ritual Kikubaaqudgha
+// ============================================================================
+
+bool frog_kiku_blood_sublimation()
+{
+    if (!you_worship(GOD_KIKUBAAQUDGHA))
+        return false;
+    if (you.hp <= 20)
+    {
+        mpr("Your vitality is too low (<= 20 HP) for Blood Sublimation!");
+        return false;
+    }
+    if (you.magic_points >= you.max_magic_points)
+    {
+        mpr("Your magical reserves are already full.");
+        return false;
+    }
+
+    const int hp_cost = random_range(12, 18);
+    const int mp_gain = random_range(8, 14);
+    you.hp = max(1, you.hp - hp_cost);
+    inc_mp(mp_gain);
+    you.redraw_hit_points = true;
+    you.redraw_magic_points = true;
+    mprf("You sublimate %d vitality into %d MP in Kikubaaqudgha's name!",
+         hp_cost, mp_gain);
+    return true;
+}
+
+bool frog_kiku_corpse_ritual_enabled()
+{
+    if (!you_worship(GOD_KIKUBAAQUDGHA))
+        return false;
+    return you.props.exists(FROG_KIKU_CORPSE_RITUAL_KEY)
+           && you.props[FROG_KIKU_CORPSE_RITUAL_KEY].get_bool();
+}
+
+bool frog_kiku_toggle_corpse_ritual()
+{
+    if (!you_worship(GOD_KIKUBAAQUDGHA))
+        return false;
+    const bool next = !frog_kiku_corpse_ritual_enabled();
+    you.props[FROG_KIKU_CORPSE_RITUAL_KEY] = next;
+    mprf("Kikubaaqudgha's Corpse Ritual aura is now %s.",
+         next ? "ACTIVE" : "inactive");
+    return true;
+}
+
+void frog_kiku_on_necro_kill(const coord_def &pos)
+{
+    if (!frog_kiku_corpse_ritual_enabled() || !in_bounds(pos))
+        return;
+    if (you.piety() < 60)
+        return;
+
+    lose_piety(1);
+
+    const int bonus = you.skill(SK_INVOCATIONS) / 2;
+    for (adjacent_iterator ai(pos, false); ai; ++ai)
+    {
+        monster *foe = monster_at(*ai);
+        if (!foe || !foe->alive() || foe->friendly())
+            continue;
+        foe->hurt(&you, max(1, roll_dice(2, 8) + bonus), BEAM_MMISSILE);
+    }
+
+    // Cap active ritual allies at 2.
+    int active = 0;
+    for (monster_iterator mi; mi; ++mi)
+    {
+        if (mi->alive() && mi->friendly()
+            && mi->props.exists("frog_kiku_ritual_ally"))
+        {
+            active++;
+        }
+    }
+    if (active < 2)
+    {
+        mgen_data mg(MONS_DRAUGR, BEH_FRIENDLY, pos, MHITYOU);
+        mg.set_summoned(&you, 0, summ_dur(3), false, false);
+        mg.god = GOD_KIKUBAAQUDGHA;
+        if (monster *ally = create_monster(mg))
+        {
+            ally->props["frog_kiku_ritual_ally"] = true;
+            mpr("Bone shrapnel erupts and raises a transient draugr!");
+        }
+    }
+}
+
+// ============================================================================
+// 17. v0.3 Twisted Yredelemnul
+// ============================================================================
+
+monster *frog_yred_find_abomination()
+{
+    for (monster_iterator mi; mi; ++mi)
+    {
+        if (mi->alive() && mi->friendly()
+            && mi->props.exists(FROG_YRED_TWISTED_PET_KEY))
+        {
+            return *mi;
+        }
+    }
+    return nullptr;
+}
+
+int frog_yred_abomination_traits(const monster &mon)
+{
+    if (!mon.props.exists(FROG_YRED_TWISTED_TRAITS_KEY))
+        return FROG_YRED_TRAIT_NONE;
+    return mon.props[FROG_YRED_TWISTED_TRAITS_KEY].get_int();
+}
+
+static int _count_bits(int mask)
+{
+    int n = 0;
+    while (mask)
+    {
+        n += (mask & 1);
+        mask >>= 1;
+    }
+    return n;
+}
+
+bool frog_yred_twisted_abomination()
+{
+    if (!you_worship(GOD_YREDELEMNUL))
+        return false;
+
+    const int invo = you.skill(SK_INVOCATIONS);
+    const int max_traits = you.piety() >= piety_breakpoint(4) ? 2 : 1;
+
+    if (monster *existing = frog_yred_find_abomination())
+    {
+        int mask = frog_yred_abomination_traits(*existing);
+        const int traits[4] = {
+            FROG_YRED_TRAIT_VAMPIRIC,
+            FROG_YRED_TRAIT_ACIDIC,
+            FROG_YRED_TRAIT_REACHING,
+            FROG_YRED_TRAIT_BONE_PLATE,
+        };
+        const char *names[4] = {
+            "Vampiric Claws",
+            "Acidic Hide",
+            "Reaching Tentacles",
+            "Bone Plating",
+        };
+        int chosen_idx = 0;
+        for (int i = 0; i < 4; ++i)
+        {
+            if (!(mask & traits[i]))
+            {
+                chosen_idx = i;
+                break;
+            }
+        }
+        if (_count_bits(mask) >= max_traits)
+            mask = traits[chosen_idx];
+        else
+            mask |= traits[chosen_idx];
+
+        existing->props[FROG_YRED_TWISTED_TRAITS_KEY] = mask;
+        if (traits[chosen_idx] == FROG_YRED_TRAIT_BONE_PLATE)
+            existing->max_hit_points += 18 + invo;
+        existing->hit_points = min(existing->max_hit_points,
+                                   existing->hit_points + 25 + invo * 2);
+        mprf("You graft %s onto your Twisted Abomination!", names[chosen_idx]);
+        return true;
+    }
+
+    coord_def spawn_pos(-1, -1);
+    for (adjacent_iterator ai(you.pos()); ai; ++ai)
+    {
+        if (in_bounds(*ai) && feat_has_solid_floor(env.grid(*ai))
+            && !actor_at(*ai))
+        {
+            spawn_pos = *ai;
+            break;
+        }
+    }
+    if (!in_bounds(spawn_pos))
+    {
+        mpr("There is no space to stitch together a Twisted Abomination.");
+        return false;
+    }
+
+    mgen_data mg(MONS_ABOMINATION_LARGE, BEH_FRIENDLY, spawn_pos, MHITYOU,
+                 MG_FORCE_PLACE);
+    mg.god = GOD_YREDELEMNUL;
+    mg.hd = max(8, 8 + invo / 2 + you.piety() / 35);
+    monster *pet = create_monster(mg);
+    if (!pet)
+    {
+        mpr("There is no space to stitch together a Twisted Abomination.");
+        return false;
+    }
+
+    pet->props[FROG_YRED_TWISTED_PET_KEY] = true;
+    pet->props[FROG_YRED_TWISTED_TRAITS_KEY] = static_cast<int>(FROG_YRED_TRAIT_VAMPIRIC);
+    pet->max_hit_points = max(pet->max_hit_points,
+                              65 + invo * 5 + you.piety() / 3);
+    pet->hit_points = pet->max_hit_points;
+    add_companion(pet);
+    mpr("Flesh and shadow knit together into your Twisted Abomination!");
+    return true;
 }

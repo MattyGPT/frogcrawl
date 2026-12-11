@@ -4794,6 +4794,50 @@ static const struct spell_desc spelldata[] =
     TILEG_SANDBLAST,
 },
 
+{
+    SPELL_PLACE_MIRROR, "Place Arcane Mirror",
+    spschool::translocation | spschool::forgecraft,
+    spflag::target | spflag::not_self,
+    1,
+    50,
+    4, 4,
+    0,
+    TILEG_FULMINANT_PRISM,
+},
+
+{
+    SPELL_MIRROR_SHARD, "Mirror Shard Beam",
+    spschool::conjuration,
+    spflag::dir_or_target | spflag::needs_tracer | spflag::destructive,
+    2,
+    75,
+    6, 6,
+    0,
+    TILEG_SEARING_RAY,
+},
+
+{
+    SPELL_REFRACTED_BLINK, "Refracted Blink",
+    spschool::translocation,
+    spflag::target | spflag::not_self | spflag::escape,
+    3,
+    100,
+    LOS_RADIUS, LOS_RADIUS,
+    0,
+    TILEG_BLINK,
+},
+
+{
+    SPELL_SHATTER_MIRRORS, "Shatter Mirrors",
+    spschool::conjuration | spschool::alchemy,
+    spflag::destructive,
+    4,
+    150,
+    LOS_RADIUS, LOS_RADIUS,
+    10,
+    TILEG_SHATTER,
+},
+
 #if TAG_MAJOR_VERSION == 34
 #define AXED_SPELL(tag, name) \
     { tag, name, spschool::none, spflag::none, 7, 0, -1, -1, 0, TILEG_ERROR },

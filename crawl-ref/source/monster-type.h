@@ -1501,6 +1501,9 @@ enum monster_type                      // env.mons[].type
     MONS_ODIN,
     MONS_AMUN,
     MONS_INDRA,
+    MONS_LUCIFER,
+    MONS_METATRON,
+    MONS_ARCANE_MIRROR,
 
     NUM_MONSTERS,               // used for polymorph
 

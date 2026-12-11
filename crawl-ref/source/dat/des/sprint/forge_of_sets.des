@@ -1,0 +1,57 @@
+###############################################################################
+# forge_of_sets.des: FrogCrawl Sprint XV -- "Forge of Sets"
+#
+# 4-Wing Artifact Set & Reforge Anvil Heist:
+#   Central Forge Hub (Temple + Reforge Anvil + Gold Vault) branches into
+#   4 themed treasure wings (Golem Foundry, Archmage Sanctum, Olympian Court,
+#   Shadow Crypt) leading to the Master Forge Vault guarding the Orb of Zot!
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function forge_of_sets_setup(e)
+  e.tags("sprint no_rotate no_hmirror no_vmirror no_trap_gen no_pool_fixup")
+  e.kfeat("x = permarock_wall")
+  e.kfeat("c = stone_wall")
+  e.kfeat("& = closed_door")
+  e.marker("& = lua:restrict_door()")
+  e.kfeat("V = reforge_anvil")
+  e.kfeat("_ = altar_okawaru / altar_vehumet / altar_pakellas / altar_gozag / " ..
+               "altar_makhleb / altar_trog / altar_xom / altar_hepliaklqana")
+  e.tile("x = wall_vaults_metal")
+  e.tile("c = wall_marble")
+  e.ftile(".1234567890+$*|%@<>AFGNOSV{!?'_Z = floor_iron")
+  e.kitem("G = plate armour good_item / helmet good_item / pair of gloves good_item")
+  e.kitem("A = any magical staff good_item / robe good_item / hat good_item")
+  e.kitem("O = trishula good_item / kite shield good_item ego:reflection / cloak good_item")
+  e.kitem("S = dagger good_item / leather armour good_item / pair of boots good_item")
+  e.kitem("! = potion of heal wounds pre_id q:2 / potion of experience pre_id / " ..
+               "potion of haste pre_id / potion of might pre_id / potion of resistance pre_id")
+  e.kitem("? = scroll of blinking pre_id / scroll of acquirement pre_id w:4 / " ..
+               "scroll of enchant weapon pre_id / scroll of enchant armour pre_id")
+  e.kitem("$ = gold q:600")
+  e.kitem("| = superb_item pre_id")
+  e.kitem("Z = orb of Zot")
+end
+}}
+
+NAME:   sprint_forge_of_sets
+TAGS:   sprint
+DESC:   Sprint XV: "Forge of Sets"
+ORDER:  15
+ORIENT: encompass
+MONS:   ironbound mechanist / war gargoyle / iron golem
+MONS:   deep elf sorcerer / crystal guardian / prism golem
+MONS:   knight errant / paladin of the round / storm dragon
+MONS:   shadow wraith / shadow demon / lich
+KMONS:  F = Golem Forgemaster
+KMONS:  N = Null the Living Void
+: forge_of_sets_setup(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x..G..|..x..1..1..x.._..$.._..x..2..2..x..A..|..x..4..N..4..x..|..Zx
+x..F..G..&...1....&..{..V..!..&...2....&..A..?..&..3..F..3..&..|..|x
+x..G..$..x..1..!..x.._..?.._..x..2..$..x..O..S..x..3..O..S..x..$..|x
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP

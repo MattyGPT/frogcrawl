@@ -427,6 +427,14 @@ static vector<ability_def> &_get_ability_list()
         { ABIL_BREATHE_RUST, "Breathe Rust",
                 0, scaling_cost(100, 12), 0, 4, {}, abflag::none },
 
+        // FrogCrawl Possessor species abilities
+        { ABIL_FROG_POSSESS_CORPSE, "Possess Corpse",
+            0, 0, 0, 1, {}, abflag::target },
+        { ABIL_FROG_LEAVE_BODY, "Leave Body",
+            0, 0, 0, -1, {}, abflag::none },
+        { ABIL_FROG_HOST_SPECIAL, "Host Special",
+            3, 0, 0, 6, {}, abflag::dir_or_target | abflag::not_self },
+
         // EVOKE abilities use Evocations and come from items.
         { ABIL_EVOKE_BLINK, "Evoke Blink",
             0, 0, 0, -1, {fail_basis::evo, 40, 2}, abflag::none },
@@ -471,6 +479,10 @@ static vector<ability_def> &_get_ability_list()
             0, 0, 0, -1, {fail_basis::invo}, abflag::none },
         { ABIL_KIKU_BLESS_WEAPON, "Brand Weapon With Pain",
             0, 0, 0, -1, {fail_basis::invo}, abflag::torment },
+        { ABIL_KIKU_BLOOD_SUBLIMATION, "Blood Sublimation",
+            0, 0, 1, -1, {fail_basis::invo}, abflag::none },
+        { ABIL_KIKU_CORPSE_RITUAL, "Corpse Ritual",
+            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
 
         // Yredelemnul
         { ABIL_YRED_LIGHT_THE_TORCH, "Light the Black Torch",
@@ -479,6 +491,8 @@ static vector<ability_def> &_get_ability_list()
             2, 0, 0, -1, {fail_basis::invo, 20, 4, 25}, abflag::none },
         { ABIL_YRED_HURL_TORCHLIGHT, "Hurl Torchlight",
             4, 0, 2, 4, {fail_basis::invo, 30, 5, 25}, abflag::torchlight },
+        { ABIL_YRED_TWISTED_ABOMINATION, "Twisted Abomination",
+            5, 0, 6, -1, {fail_basis::invo, 40, 5, 25}, abflag::none },
         { ABIL_YRED_BIND_SOUL, "Bind Soul",
             6, 0, 8, LOS_MAX_RANGE, {fail_basis::invo, 50, 5, 25},
             abflag::target | abflag::injury },
@@ -658,6 +672,18 @@ static vector<ability_def> &_get_ability_list()
         { ABIL_PAKELLAS_SUPERCHARGE, "Supercharge",
             4, 0, 0, -1, {fail_basis::evo}, abflag::exhaustion },
 #endif
+
+        // Bahamut & Tiamat
+        { ABIL_BT_ATTUNE_BREATH, "Breath Attunement",
+            4, 0, 4, -1, {fail_basis::invo, 25, 5, 25}, abflag::none },
+        { ABIL_BT_SUMMON_DRAKE, "Call Dragonkin",
+            5, 0, 5, -1, {fail_basis::invo, 40, 5, 25}, abflag::none },
+        { ABIL_BT_WING_SURGE, "Wing Surge",
+            4, 0, 4, 3, {fail_basis::invo, 35, 5, 25},
+            abflag::target | abflag::not_self },
+        { ABIL_BT_TWIN_NOVA, "Twin Breath Nova",
+            7, 0, 8, 6, {fail_basis::invo, 55, 4, 25},
+            abflag::dir_or_target | abflag::not_self },
 
         { ABIL_RU_SACRIFICE_PURITY, "Sacrifice Purity",
             0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
@@ -3538,6 +3564,21 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
     case ABIL_BREATHE_RUST:
         return your_spells(SPELL_RUST_BREATH, get_form()->get_effect_size(), false, nullptr, target);
 
+    case ABIL_FROG_POSSESS_CORPSE:
+        if (!frog_possess_corpse(beam.target))
+            return spret::abort;
+        break;
+
+    case ABIL_FROG_LEAVE_BODY:
+        if (!frog_leave_possessed_body())
+            return spret::abort;
+        break;
+
+    case ABIL_FROG_HOST_SPECIAL:
+        if (!frog_possessor_host_special(beam.target))
+            return spret::abort;
+        break;
+
     case ABIL_EVOKE_BLINK:      // randarts
         return cast_blink(min(50, 1 + you.skill(SK_EVOCATIONS, 3)), fail);
 
@@ -4183,6 +4224,41 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         break;
 #endif
 
+    case ABIL_BT_ATTUNE_BREATH:
+        if (!frog_bt_attune_breath())
+            return spret::abort;
+        break;
+
+    case ABIL_BT_SUMMON_DRAKE:
+        if (!frog_bt_summon_drake())
+            return spret::abort;
+        break;
+
+    case ABIL_BT_WING_SURGE:
+        if (!frog_bt_wing_surge(beam.target))
+            return spret::abort;
+        break;
+
+    case ABIL_BT_TWIN_NOVA:
+        if (!frog_bt_twin_nova(beam.target))
+            return spret::abort;
+        break;
+
+    case ABIL_KIKU_BLOOD_SUBLIMATION:
+        if (!frog_kiku_blood_sublimation())
+            return spret::abort;
+        break;
+
+    case ABIL_KIKU_CORPSE_RITUAL:
+        if (!frog_kiku_toggle_corpse_ritual())
+            return spret::abort;
+        break;
+
+    case ABIL_YRED_TWISTED_ABOMINATION:
+        if (!frog_yred_twisted_abomination())
+            return spret::abort;
+        break;
+
     case ABIL_USKAYAW_STOMP:
         if (!uskayaw_stomp())
             return spret::abort;
@@ -4559,6 +4635,12 @@ bool player_has_ability(ability_type abil, bool include_unusable)
         return you.form == transformation::werewolf;
     case ABIL_BREATHE_RUST:
         return you.form == transformation::fortress_crab;
+    case ABIL_FROG_POSSESS_CORPSE:
+        return you.species == SP_POSSESSOR;
+    case ABIL_FROG_LEAVE_BODY:
+    case ABIL_FROG_HOST_SPECIAL:
+        return you.species == SP_POSSESSOR
+               && frog_possessor_host() != MONS_NO_MONSTER;
     case ABIL_BLINKBOLT:
         return you.form == transformation::storm;
     case ABIL_SIPHON_ESSENCE:
@@ -4659,6 +4741,9 @@ vector<talent> your_talents(bool include_unusable, bool ignore_piety)
             ABIL_WATERY_GRAVE,
             ABIL_BESTIAL_TAKEDOWN,
             ABIL_BREATHE_RUST,
+            ABIL_FROG_POSSESS_CORPSE,
+            ABIL_FROG_LEAVE_BODY,
+            ABIL_FROG_HOST_SPECIAL,
             ABIL_BLINKBOLT,
             ABIL_SIPHON_ESSENCE,
             ABIL_IMBUE_SERVITOR,

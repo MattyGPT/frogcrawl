@@ -134,9 +134,11 @@ const vector<vector<god_power>> & get_all_god_powers()
         // Kikubaaqudgha
         {
             { 1, ABIL_KIKU_UNEARTH_WRETCHES, "bring forth the wretched and dying" },
+            { 2, ABIL_KIKU_BLOOD_SUBLIMATION, "sublimate vitality into magical energy" },
             { 2, "Kikubaaqudgha is now protecting you from necromantic miscasts and death curses.",
                  "Kikubaaqudgha will no longer protect you from necromantic miscasts or death curses.",
                  "Kikubaaqudgha protects you from necromantic miscasts and death curses." },
+            { 3, ABIL_KIKU_CORPSE_RITUAL, "toggle Kikubaaqudgha's bone-shrapnel corpse ritual" },
             { 4, "Kikubaaqudgha is now protecting you from unholy torment.",
                  "Kikubaaqudgha will no longer protect you from unholy torment.",
                  "Kikubaaqudgha protects you from unholy torment." },
@@ -156,6 +158,7 @@ const vector<vector<god_power>> & get_all_god_powers()
                  "Yredelemnul will no longer gift you temporary undead servants when you light the torch.",
                  "Yredelemnul will gift you temporary undead servants when you light the torch." },
             { 2, ABIL_YRED_HURL_TORCHLIGHT, "hurl gouts of umbral torchlight" },
+            { 3, ABIL_YRED_TWISTED_ABOMINATION, "stitch together or mutate a Twisted Abomination" },
             { 4, ABIL_YRED_BIND_SOUL, "bind living souls" },
             { 5, ABIL_YRED_FATHOMLESS_SHACKLES, "engulf your surroundings in Yredelemnul's grip" },
         },
@@ -457,6 +460,20 @@ const vector<vector<god_power>> & get_all_god_powers()
             { 1, ABIL_IGNIS_FIERY_ARMOUR, "armour yourself in flame" },
             { 1, ABIL_IGNIS_FOXFIRE, "call a swarm of foxfires against your foes" },
             { 7, ABIL_IGNIS_RISING_FLAME, "rocket upward and away, once" },
+        },
+
+        // Bahamut & Tiamat
+        {
+            { 1, "Bahamut & Tiamat thicken your natural scales with piety.",
+                 "Bahamut & Tiamat no longer thicken your scales.",
+                 "Bahamut & Tiamat thicken your natural scales with piety." },
+            { 2, ABIL_BT_ATTUNE_BREATH, "attune between Platinum and Chromatic breath aspects" },
+            { 3, ABIL_BT_SUMMON_DRAKE, "call allied dragonkin to battle" },
+            { 4, ABIL_BT_WING_SURGE, "surge through the air on gusting draconic wings" },
+            { 5, ABIL_BT_TWIN_NOVA, "unleash a dual-element Twin Breath Nova" },
+            { 6, "Bahamut & Tiamat bestow their Dragon's Lair Blessing upon you.",
+                 "Bahamut & Tiamat withdraw their Dragon's Lair Blessing.",
+                 "Bahamut & Tiamat bestow their Dragon's Lair Blessing upon you." },
         },
     };
     static bool god_powers_init = false;
@@ -2185,6 +2202,7 @@ string god_name(god_type which_god, bool long_name)
     case GOD_HEPLIAKLQANA:  return "Hepliaklqana";
     case GOD_WU_JIAN:       return "Wu Jian";
     case GOD_IGNIS:         return "Ignis";
+    case GOD_BAHAMUT_TIAMAT: return "Bahamut & Tiamat";
     case GOD_JIYVA: // This is handled at the beginning of the function
     case GOD_ECUMENICAL:    return "an unknown god";
     case NUM_GODS:          return "Buggy";
@@ -3201,6 +3219,13 @@ void excommunication(bool voluntary, god_type new_god)
             you.duration[DUR_RISING_FLAME] = 0;
             mpr("Your rising flame fizzles out.");
         }
+        break;
+
+    case GOD_BAHAMUT_TIAMAT:
+        you.props.erase(FROG_BT_ASPECT_KEY);
+        you.redraw_armour_class = true;
+        simple_god_message(" strips away your draconic aspect!", false,
+                           old_god);
         break;
 
     case GOD_RU:
@@ -4353,6 +4378,9 @@ int god_colour(god_type god) // mv - added
         return LIGHTGREEN;
 #endif
 
+    case GOD_BAHAMUT_TIAMAT:
+        return LIGHTCYAN;
+
     case GOD_NO_GOD:
     case NUM_GODS:
     case GOD_RANDOM:
@@ -4451,6 +4479,9 @@ colour_t god_message_altar_colour(god_type god)
 
     case GOD_IGNIS:
         return random_choose(WHITE, YELLOW);
+
+    case GOD_BAHAMUT_TIAMAT:
+        return random_choose(LIGHTCYAN, LIGHTRED);
 
     default:
         return YELLOW;
@@ -4884,6 +4915,7 @@ static bool _is_temple_god(god_type god)
     case GOD_BEOGH:
     case GOD_JIYVA:
     case GOD_IGNIS:
+    case GOD_BAHAMUT_TIAMAT:
         return false;
 
     default:

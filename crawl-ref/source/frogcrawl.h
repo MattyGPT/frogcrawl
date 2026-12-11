@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "branch-type.h"
+#include "coord-def.h"
 #include "size-type.h"
 #include "skill-type.h"
 
@@ -157,3 +158,7 @@ string frog_branch_entry_warning(branch_type br);
 bool frog_can_enter_throne_of_chaos();
 bool frog_is_serpent_slayer();
 void frog_mark_serpent_slayer();
+
+// v0.3 Structured WebTiles combat juice & procedural SFX emitter.
+void frog_emit_web_fx(const char *kind, const coord_def &pos,
+                      int val = 0, const char *detail = nullptr);

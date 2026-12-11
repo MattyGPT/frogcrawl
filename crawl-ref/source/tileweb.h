@@ -142,6 +142,8 @@ public:
     void draw_doll_edit();
 
     // Webtiles-specific
+    void send_frog_fx(const char *kind, const coord_def &pos,
+                      int val = 0, const char *detail = nullptr);
     void textcolour(int col);
     void textbackground(int col);
     void put_ucs_string(char32_t *str);

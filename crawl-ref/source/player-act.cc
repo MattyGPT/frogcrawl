@@ -163,6 +163,9 @@ size_type player::body_size(size_part_type psize, bool base) const
 {
     const auto charsize = (species == SP_FROG_DRAGON)
                           ? frog_dragon_size(experience_level)
+                          : (species == SP_POSSESSOR
+                             && frog_possessor_host() != MONS_NO_MONSTER)
+                          ? frog_possessor_size()
                           : species::size(species, psize);
     if (base)
         return charsize;

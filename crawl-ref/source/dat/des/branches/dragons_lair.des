@@ -15,7 +15,7 @@ crawl_require('dlua/vault.lua')
 function dragons_lair_theme(e)
   e.tile("x = wall_volcanic_red")
   e.tile("c = wall_volcanic")
-  e.ftile(".1234567890+$*|%@<>OA = floor_volcanic")
+  e.ftile(".1234567890+$*|%@<>OA_ = floor_volcanic")
   e.ftile("' = floor_metal_infernal")
 end
 
@@ -66,15 +66,29 @@ PLACE:  DragonsLair:1
 ORIENT: float
 MONS:   fire dragon / ice dragon, storm dragon
 KFEAT:  l = lava
+KFEAT:  _ = altar_ecumenical
+MARKER: _ = lua:props_marker { frog_altar_god = 'bahamut_tiamat' }
 : dragons_lair_theme(_G)
 MAP
 xxxxxxxxxxxxx
 x..1..l..1..x
-x....'''....x
+x....'_'....x
 x..l..{..l..x
 x....2.2....x
 xxxx.....xxxx
     ..@..
+ENDMAP
+
+NAME:   frog_bahamut_tiamat_shrine
+TAGS:   uniq_altar_bahamut_tiamat no_monster_gen transparent
+DEPTH:  D:5-10, Lair:1-2
+CHANCE: 150
+KFEAT:  _ = altar_ecumenical
+MARKER: _ = lua:props_marker { frog_altar_god = 'bahamut_tiamat' }
+MAP
+...
+._.
+...
 ENDMAP
 
 ###############################################################################

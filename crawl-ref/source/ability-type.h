@@ -353,11 +353,22 @@ enum ability_type
     ABIL_IGNIS_RISING_FLAME,
 #endif
 
+    // Bahamut & Tiamat (FrogCrawl v0.3)
+    ABIL_BT_ATTUNE_BREATH = 1310,
+    ABIL_BT_SUMMON_DRAKE,
+    ABIL_BT_WING_SURGE,
+    ABIL_BT_TWIN_NOVA,
+
+    // Ritual Kikubaaqudgha & Twisted Yredelemnul (FrogCrawl v0.3)
+    ABIL_KIKU_BLOOD_SUBLIMATION = 1320,
+    ABIL_KIKU_CORPSE_RITUAL,
+    ABIL_YRED_TWISTED_ABOMINATION = 1325,
+
 #if TAG_MAJOR_VERSION == 34
     ABIL_STOP_RECALL = 1500,
     ABIL_LAST_RELIGIOUS_ABILITY = ABIL_STOP_RECALL,
 #else
-    ABIL_LAST_RELIGIOUS_ABILITY = ABIL_IGNIS_RISING_FLAME,
+    ABIL_LAST_RELIGIOUS_ABILITY = ABIL_YRED_TWISTED_ABOMINATION,
 #endif
 
     // General divine (pseudo) abilities.
@@ -370,6 +381,11 @@ enum ability_type
     ABIL_BREATHE_RUST,
 
     ABIL_XOM_CHAOS_EISEGESIS,
+
+    // FrogCrawl Possessor species abilities
+    ABIL_FROG_POSSESS_CORPSE,
+    ABIL_FROG_LEAVE_BODY,
+    ABIL_FROG_HOST_SPECIAL,
 
 #ifdef WIZARD
     ABIL_WIZ_BUILD_TERRAIN = 10000,

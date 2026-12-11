@@ -28,6 +28,8 @@
 #include "exercise.h"
 #include "fight.h"
 #include "format.h"
+#include "frog-systems.h"
+#include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-conduct.h"
 #include "god-item.h"
@@ -1634,6 +1636,19 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
     case SPELL_ICE_THORNS:
         return make_unique<targeter_ice_thorns>();
 
+    case SPELL_PLACE_MIRROR:
+        return make_unique<targeter_smite>(&you, range);
+
+    case SPELL_REFRACTED_BLINK:
+        return make_unique<targeter_smite>(&you, range);
+
+    case SPELL_MIRROR_SHARD:
+        return make_unique<targeter_beam>(&you, range, ZAP_MAGIC_DART,
+                                          spell, pow, 0, 0);
+
+    case SPELL_SHATTER_MIRRORS:
+        return make_unique<targeter_radius>(&you, LOS_NO_TRANS, range);
+
     default:
         break;
     }
@@ -2263,7 +2278,9 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
     {
         const targ_mode_type targ =
               spell == SPELL_PLATINUM_PARAGON
-              || spell == SPELL_ICE_THORNS              ? TARG_HOSTILE_OR_EMPTY :
+              || spell == SPELL_ICE_THORNS
+              || spell == SPELL_PLACE_MIRROR            ? TARG_HOSTILE_OR_EMPTY :
+              spell == SPELL_REFRACTED_BLINK            ? TARG_FRIEND :
               testbits(flags, spflag::aim_at_space)     ? TARG_NON_ACTOR :
               testbits(flags, spflag::helpful)          ? TARG_FRIEND :
               testbits(flags, spflag::obj)              ? TARG_MOVABLE_OBJECT :
@@ -2434,8 +2451,28 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
 
     const coord_def orig_target_pos = beam.target;
 
+    if (you_worship(GOD_BAHAMUT_TIAMAT)
+        && spell_typematch(spell, spschool::necromancy)
+        && in_bounds(orig_target_pos))
+    {
+        const monster *mt = monster_at(orig_target_pos);
+        if (mt && (mons_genus(mt->type) == MONS_DRAGON
+                   || mons_genus(mt->type) == MONS_DRAKE))
+        {
+            mpr("Bahamut & Tiamat forbid turning Necromancy against dragonkind!");
+            return spret::abort;
+        }
+    }
+
+    const bool is_necro_spell = spell_typematch(spell, spschool::necromancy);
+    if (is_necro_spell)
+        you.props["frog_casting_necro"] = true;
+
     spret cast_result = _do_cast(spell, powc, *target, beam, god,
                                  force_failure || fail, actual_spell);
+
+    if (is_necro_spell)
+        you.props.erase("frog_casting_necro");
 
     switch (cast_result)
     {
@@ -2458,7 +2495,22 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
             end_enkindled_status();
 
         if (god == GOD_NO_GOD)
+        {
+            const char *elem = "magic";
+            if (spell_typematch(spell, spschool::fire))
+                elem = "fire";
+            else if (spell_typematch(spell, spschool::ice))
+                elem = "ice";
+            else if (spell_typematch(spell, spschool::air))
+                elem = "elec";
+            else if (spell_typematch(spell, spschool::alchemy))
+                elem = "pois";
+            frog_emit_web_fx("spell",
+                             in_bounds(orig_target_pos) ? orig_target_pos
+                                                        : you.pos(),
+                             0, elem);
             xom_end_disguise();
+        }
 
         return spret::success;
     }
@@ -2916,6 +2968,18 @@ static spret _do_cast(spell_type spell, int powc, const dist& spd,
 
     case SPELL_ICE_THORNS:
         return cast_ice_thorns(you, beam.target, powc, fail);
+
+    case SPELL_PLACE_MIRROR:
+        return frog_cast_place_mirror(beam.target, powc, fail);
+
+    case SPELL_MIRROR_SHARD:
+        return frog_cast_mirror_shard(beam.target, powc, fail);
+
+    case SPELL_REFRACTED_BLINK:
+        return frog_cast_refracted_blink(beam.target, powc, fail);
+
+    case SPELL_SHATTER_MIRRORS:
+        return frog_cast_shatter_mirrors(powc, fail);
 
     default:
         if (spell_removed(spell))

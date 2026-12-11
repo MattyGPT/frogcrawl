@@ -15,6 +15,7 @@
 #include "fight.h"
 #include "fprop.h"
 #include "frog-systems.h"
+#include "frogcrawl.h"
 #include "god-conduct.h"
 #include "item-prop.h"
 #include "message.h"
@@ -336,6 +337,14 @@ bool ranged_attack::handle_phase_hit()
             you.backlight();
         else
             corona_monster(defender->as_monster(), attacker);
+    }
+
+    if (damage_done > 0 && (attacker->is_player() || defender->is_player()))
+    {
+        const bool is_crit = defender->stat_maxhp() > 0
+                             && damage_done >= defender->stat_maxhp() * 2 / 5;
+        frog_emit_web_fx(is_crit ? "crit" : "hit", defender->pos(),
+                         damage_done, is_crit ? "crit" : nullptr);
     }
 
     // XXX: unify this with melee_attack's code

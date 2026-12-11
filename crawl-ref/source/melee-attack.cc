@@ -27,6 +27,7 @@
 #include "exercise.h"
 #include "fineff.h"
 #include "frog-systems.h"
+#include "frogcrawl.h"
 #include "god-conduct.h"
 #include "god-item.h"
 #include "god-passive.h" // passive_t::convert_orcs
@@ -1160,6 +1161,17 @@ bool melee_attack::handle_phase_damaged()
 
     if (!attack::handle_phase_damaged())
         return false;
+
+    if (damage_done > 0 && (attacker->is_player() || defender->is_player()))
+    {
+        const bool is_crit = (stab_attempt && stab_bonus > 0)
+                             || (defender->stat_maxhp() > 0
+                                 && damage_done >= defender->stat_maxhp() * 2 / 5);
+        const char *tag = (stab_attempt && stab_bonus > 0) ? "stab"
+                          : (cleaving ? "cleave" : "crit");
+        frog_emit_web_fx(is_crit ? "crit" : "hit", defender->pos(),
+                         damage_done, is_crit ? tag : nullptr);
+    }
 
     if (attacker->is_player())
     {

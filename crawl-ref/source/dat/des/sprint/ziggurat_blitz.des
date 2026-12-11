@@ -1,0 +1,58 @@
+###############################################################################
+# ziggurat_blitz.des: FrogCrawl Sprint XVI -- "Ziggurat Blitz"
+#
+# Instant Endgame Quick-Draft Ziggurat Blitz:
+#   Start with a stack of Potions of Experience, Acquirement Scrolls, a
+#   full Altar row, and a Reforge Anvil to instantly assemble an XL 20+
+#   endgame build, then storm 5 escalating Ziggurat-style monster waves
+#   (Dragons -> Mummies -> Pan/Demons -> Pantheons -> Lucifer & Metatron + Orb)!
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function ziggurat_blitz_setup(e)
+  e.tags("sprint no_rotate no_hmirror no_vmirror no_trap_gen no_pool_fixup")
+  e.kfeat("x = permarock_wall")
+  e.kfeat("c = stone_wall")
+  e.kfeat("& = closed_door")
+  e.marker("& = lua:restrict_door()")
+  e.kfeat("V = reforge_anvil")
+  e.kfeat("} = purified_mutation_catalyst")
+  e.kfeat("_ = altar_okawaru / altar_vehumet / altar_pakellas / altar_gozag / " ..
+               "altar_makhleb / altar_the_shining_one / altar_xom / altar_kikubaaqudgha")
+  e.tile("x = wall_zot_cyan")
+  e.tile("c = wall_marble")
+  e.ftile(".1234567890+$*|%@<>LMV{!?'_ZEQ = floor_zot_diamonds")
+  e.ftile("} = floor_gulch_catalyst")
+  e.kitem("E = potion of experience pre_id q:4")
+  e.kitem("Q = scroll of acquirement pre_id q:2")
+  e.kitem("! = potion of heal wounds pre_id q:3 / potion of haste pre_id q:2 / " ..
+               "potion of brilliance pre_id q:2 / potion of resistance pre_id q:2")
+  e.kitem("? = scroll of blinking pre_id q:2 / scroll of fog pre_id / " ..
+               "scroll of silence pre_id / scroll of teleportation pre_id")
+  e.kitem("| = superb_item pre_id")
+  e.kitem("$ = gold q:800")
+  e.kitem("Z = orb of Zot")
+end
+}}
+
+NAME:   sprint_ziggurat_blitz
+TAGS:   sprint
+DESC:   Sprint XVI: "Ziggurat Blitz"
+ORDER:  16
+ORIENT: encompass
+MONS:   fire dragon / ice dragon / storm dragon / golden dragon
+MONS:   mummy priest / royal mummy / ancient lich / dread lich
+MONS:   brimstone fiend / hell sentinel / executioner / orb of fire
+MONS:   titan / seraph / pearl dragon / daeva
+KMONS:  L = Lucifer the Father of Lies
+KMONS:  M = Metatron the Voice of Heaven
+: ziggurat_blitz_setup(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x._E_Q.x.|..1..1..x.|..2..2..x.}..3..3..x..4..4..x..4..L..3..x..|..Zx
+x.{_V_.&.!...1....&.?...2....&.!...3....&...4....&..3..M..4..&..}..|x
+x._$_|.x.|..1..!..x.|..2..?..x.|..3..!..x..4..?..x..|..$..|..x..Q..|x
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP

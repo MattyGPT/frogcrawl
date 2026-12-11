@@ -4364,3 +4364,19 @@ Indra
 The tempest-crowned celestial lord of Mount Meru, striking with blinding
 lightning to guard the Devic Rune of Zot.
 %%%%
+Lucifer the Father of Lies
+
+The fallen sovereign of Frog Hell, an ancient demon-lord wreathed in brimstone
+fire and soul-draining malice who guards an infernal prestige trove.
+%%%%
+Metatron the Voice of Heaven
+
+The blazing celestial scribe of Heaven, a towering winged archon who commands
+blinding storms of radiance and thunder from behind crystalline ramparts.
+%%%%
+arcane mirror
+
+A shimmering floating sheet of arcane crystal conjured by a Mirror-Master. It
+refracts Mirror Shard Beams toward nearby foes around corners, serves as an
+anchor for Refracted Blink, and explodes into shrapnel when shattered.
+%%%%

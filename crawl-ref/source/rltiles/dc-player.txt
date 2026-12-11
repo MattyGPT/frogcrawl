@@ -197,6 +197,7 @@ goblin GOBLIN
 two_headed_ogre TWO_HEADED_OGRE
 %sdir mon/undead
 silent_spectre SILENT_SPECTRE
+phantom POSSESSOR
 %rim 0
 %sdir player/base
 %end_ctg

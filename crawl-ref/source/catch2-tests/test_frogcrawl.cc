@@ -2,16 +2,25 @@
 
 #include "AppHdr.h"
 
+#include "act-iter.h"
 #include "art-enum.h"
 #include "artefact.h"
 #include "branch.h"
+#include "dungeon.h"
 #include "env.h"
+#include "feature.h"
+#include "frog-equip-diff.h"
 #include "frog-systems.h"
 #include "frogcrawl.h"
+#include "god-companions.h"
 #include "hiscores.h"
 #include "item-name.h"
 #include "item-prop.h"
 #include "jobs.h"
+#include "los.h"
+#include "mgen-data.h"
+#include "mon-death.h"
+#include "mon-place.h"
 #include "mon-util.h"
 #include "monster.h"
 #include "ng-init-branches.h"
@@ -694,7 +703,6 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
         REQUIRE(seen_shortcuts.insert(it->travel_shortcut).second);
     }
 }
-
 TEST_CASE_METHOD(MockPlayerYouTestsFixture,
                  "FrogCrawl v0.2 Wave 2 branches, portals, bosses, species & jobs",
                  "[single-file]")
@@ -858,4 +866,290 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
             continue;
         REQUIRE(seen_shortcuts.insert(it->travel_shortcut).second);
     }
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl v0.3 Invariant-Safe Possessor (SP_POSSESSOR)",
+                 "[single-file]")
+{
+    REQUIRE(TAG_MAJOR_VERSION == 34);
+    REQUIRE(NUM_FEATURES <= 255);
+
+    you.species = SP_POSSESSOR;
+    you.experience_level = 6;
+    you.skills[SK_SHAPESHIFTING] = 6;
+    you.props.erase(FROG_POSSESS_HOST_KEY);
+    you.props.erase(FROG_POSSESS_COOLDOWN_KEY);
+    calc_hp(true);
+    you.hp = you.hp_max;
+
+    const int base_hp_max = you.hp_max;
+    const int base_ac = you.armour_class();
+    REQUIRE(frog_possessor_host() == MONS_NO_MONSTER);
+    REQUIRE(frog_possessor_ac_bonus() == 0);
+    REQUIRE(frog_possessor_hp_bonus() == 0);
+
+    // Possessing an OOD Fire Dragon at XL 6 stays strictly bounded and never
+    // mutates you.species.
+    REQUIRE(frog_possess_monster_type(MONS_FIRE_DRAGON, true));
+    REQUIRE(you.species == SP_POSSESSOR);
+    REQUIRE(frog_possessor_host() == MONS_FIRE_DRAGON);
+    REQUIRE(frog_possessor_hp_bonus() <= you.experience_level * 5);
+    REQUIRE(frog_possessor_ac_bonus() <= 12 + you.experience_level / 3);
+    REQUIRE(frog_possessor_hp_bonus() > 0);
+    REQUIRE(frog_possessor_ac_bonus() > 0);
+    REQUIRE(frog_possessor_uc_bonus() > 0);
+    REQUIRE(frog_possessor_res_fire() == 1);
+    REQUIRE(you.hp_max > base_hp_max);
+    REQUIRE(you.armour_class() > base_ac);
+
+    // Voluntary Leave Body cleanly restores disembodied soul state.
+    REQUIRE(frog_leave_possessed_body(true));
+    REQUIRE(you.species == SP_POSSESSOR);
+    REQUIRE(frog_possessor_host() == MONS_NO_MONSTER);
+    REQUIRE(you.hp_max == base_hp_max);
+
+    // Lethal ejection safety shatters host, rescues at 15% HP, sets 12-turn CD.
+    REQUIRE(frog_possess_monster_type(MONS_OGRE, true));
+    you.hp = 0;
+    REQUIRE(frog_possessor_try_lethal_eject());
+    REQUIRE(you.species == SP_POSSESSOR);
+    REQUIRE(frog_possessor_host() == MONS_NO_MONSTER);
+    REQUIRE(you.hp == max(1, you.hp_max * 15 / 100));
+    REQUIRE(frog_possessor_cooldown() == 12);
+    REQUIRE_FALSE(frog_possess_monster_type(MONS_OGRE, true));
+
+    // Cooldown ticks cleanly down to 0.
+    for (int i = 0; i < 12; ++i)
+        frog_tick_possessor_cooldown();
+    REQUIRE(frog_possessor_cooldown() == 0);
+    REQUIRE(frog_possess_monster_type(MONS_OGRE, true));
+    REQUIRE(frog_leave_possessed_body(true));
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl v0.3 Bahamut & Tiamat, Ritual Kiku, Twisted Yred",
+                 "[single-file]")
+{
+    // 1. Bahamut & Tiamat
+    REQUIRE(god_name(GOD_BAHAMUT_TIAMAT) == "Bahamut & Tiamat");
+    you.species = SP_FROG_DRAGON;
+    you.experience_level = 15;
+    you.religion = GOD_BAHAMUT_TIAMAT;
+    you.raw_piety = piety_breakpoint(4);
+    you.props.erase(FROG_BT_ASPECT_KEY);
+    you.props.erase(FROG_BT_ATTUNE_CD_KEY);
+
+    REQUIRE(frog_bt_is_draconic());
+    REQUIRE(frog_bt_ac_bonus() >= 5);
+    REQUIRE(frog_bt_aspect() == FROG_BT_PLATINUM);
+    REQUIRE(frog_bt_rc_bonus() == 1);
+    REQUIRE(frog_bt_will_bonus() == WL_PIP);
+    REQUIRE(frog_bt_breath_mult_pct() == 100);
+
+    // Breath Attunement shifts to Chromatic (+25% breath mult, rF+) with 15t CD.
+    REQUIRE(frog_bt_attune_breath());
+    REQUIRE(frog_bt_aspect() == FROG_BT_CHROMATIC);
+    REQUIRE(frog_bt_breath_mult_pct() == 125);
+    REQUIRE(frog_bt_rf_bonus() == 1);
+    REQUIRE_FALSE(frog_bt_attune_breath()); // On cooldown!
+
+    // Mortal Aspect scales breath down by -20%.
+    you.species = SP_HUMAN;
+    REQUIRE_FALSE(frog_bt_is_draconic());
+    REQUIRE(frog_bt_breath_mult_pct() == 100); // 80% * 125% = 100%
+
+    // 2. Ritual Kikubaaqudgha Blood Sublimation HP safety floor & toggle
+    you.religion = GOD_KIKUBAAQUDGHA;
+    you.raw_piety = piety_breakpoint(3);
+    you.hp_max = 80;
+    you.hp = 20;
+    you.max_magic_points = 30;
+    you.magic_points = 5;
+    REQUIRE_FALSE(frog_kiku_blood_sublimation()); // Blocked at <= 20 HP!
+    REQUIRE(you.hp == 20);
+
+    you.hp = 60;
+    REQUIRE(frog_kiku_blood_sublimation());
+    REQUIRE(you.hp >= 42);
+    REQUIRE(you.hp <= 48);
+    REQUIRE(you.magic_points >= 13);
+    REQUIRE(you.magic_points <= 19);
+
+    REQUIRE_FALSE(frog_kiku_corpse_ritual_enabled());
+    REQUIRE(frog_kiku_toggle_corpse_ritual());
+    REQUIRE(frog_kiku_corpse_ritual_enabled());
+    REQUIRE(frog_kiku_toggle_corpse_ritual());
+    REQUIRE_FALSE(frog_kiku_corpse_ritual_enabled());
+
+    // 3. Twisted Yredelemnul companion cap <= 1 & mutation grafting
+    init_monsters();
+    init_show_table();
+    you.religion = GOD_YREDELEMNUL;
+    you.raw_piety = piety_breakpoint(4);
+    you.skills[SK_INVOCATIONS] = 12;
+    env.grid.init(DNGN_ROCK_WALL);
+    env.pgrid.init(FPROP_NONE);
+    env.mgrid.init(NON_MONSTER);
+    env.igrid.init(NON_ITEM);
+    env.level_map_ids.init(INVALID_MAP_INDEX);
+    env.level_map_mask.init(0);
+    for (int x = 15; x <= 25; ++x)
+        for (int y = 15; y <= 25; ++y)
+            env.grid(coord_def(x, y)) = DNGN_FLOOR;
+    you.on_current_level = true;
+    you.normal_vision = LOS_RADIUS;
+    you.current_vision = LOS_RADIUS;
+    you.set_position(coord_def(20, 20));
+    los_changed();
+    for (int i = 0; i < MAX_MONSTERS; ++i)
+        env.mons[i].reset();
+
+    REQUIRE(frog_yred_twisted_abomination());
+    monster *abom = frog_yred_find_abomination();
+    REQUIRE(abom != nullptr);
+    REQUIRE(abom->type == MONS_ABOMINATION_LARGE);
+    const int initial_traits = frog_yred_abomination_traits(*abom);
+    REQUIRE(initial_traits == FROG_YRED_TRAIT_VAMPIRIC);
+
+    // Recasting grafts a fresh trait instead of spawning a second abomination.
+    REQUIRE(frog_yred_twisted_abomination());
+    int abom_count = 0;
+    for (monster_iterator mi; mi; ++mi)
+    {
+        if (mi->alive() && mi->props.exists(FROG_YRED_TWISTED_PET_KEY))
+            abom_count++;
+    }
+    REQUIRE(abom_count == 1);
+    REQUIRE(frog_yred_abomination_traits(*abom) != initial_traits);
+    monster_die(*abom, KILL_RESET, NON_MONSTER, true);
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl v0.3 Mirror-Master 4 Spells & Prestige Bosses",
+                 "[single-file]")
+{
+    // Prestige monsters & Mirror construct exist cleanly in mon-data.
+    init_monsters();
+    init_mon_name_cache();
+    init_show_table();
+    REQUIRE(get_monster_by_name("Lucifer the Father of Lies") == MONS_LUCIFER);
+    REQUIRE(get_monster_by_name("Metatron the Voice of Heaven") == MONS_METATRON);
+    REQUIRE(get_monster_by_name("arcane mirror") == MONS_ARCANE_MIRROR);
+
+    // Mirror-Master starting spellbook uses all 4 bespoke spells.
+    const vector<spell_type> mm_spells = get_job_spells(JOB_MIRROR_MASTER);
+    REQUIRE(mm_spells.size() == 4);
+    REQUIRE(mm_spells[0] == SPELL_PLACE_MIRROR);
+    REQUIRE(mm_spells[1] == SPELL_MIRROR_SHARD);
+    REQUIRE(mm_spells[2] == SPELL_REFRACTED_BLINK);
+    REQUIRE(mm_spells[3] == SPELL_SHATTER_MIRRORS);
+
+    // Mirror Shard ricochet math: +35% per bounce, hard-capped at 2 bounces.
+    const int d0 = frog_mirror_shard_damage(56, 0);
+    const int d1 = frog_mirror_shard_damage(56, 1);
+    const int d2 = frog_mirror_shard_damage(56, 2);
+    const int d5 = frog_mirror_shard_damage(56, 5);
+    REQUIRE(d1 > d0);
+    REQUIRE(d2 > d1);
+    REQUIRE(d5 == d2);
+
+    // Set up an open floor arena for live mirror placement, blink, and shatter.
+    init_show_table();
+    env.grid.init(DNGN_ROCK_WALL);
+    env.pgrid.init(FPROP_NONE);
+    env.mgrid.init(NON_MONSTER);
+    env.igrid.init(NON_ITEM);
+    env.level_map_ids.init(INVALID_MAP_INDEX);
+    env.level_map_mask.init(0);
+    for (int x = 15; x <= 25; ++x)
+        for (int y = 15; y <= 25; ++y)
+            env.grid(coord_def(x, y)) = DNGN_FLOOR;
+    you.on_current_level = true;
+    you.normal_vision = LOS_RADIUS;
+    you.current_vision = LOS_RADIUS;
+    you.set_position(coord_def(20, 20));
+    los_changed();
+    for (int i = 0; i < MAX_MONSTERS; ++i)
+        env.mons[i].reset();
+
+    // Place 4 mirrors -> enforces max 3 active cap by evicting the oldest.
+    REQUIRE(frog_cast_place_mirror(coord_def(21, 20), 40, false) == spret::success);
+    REQUIRE(frog_cast_place_mirror(coord_def(22, 20), 40, false) == spret::success);
+    REQUIRE(frog_cast_place_mirror(coord_def(20, 21), 40, false) == spret::success);
+    REQUIRE(frog_count_player_mirrors() == 3);
+    REQUIRE(frog_cast_place_mirror(coord_def(19, 20), 40, false) == spret::success);
+    REQUIRE(frog_count_player_mirrors() == 3);
+    REQUIRE(monster_at(coord_def(21, 20)) == nullptr); // Oldest evicted!
+
+    // Refracted Blink requires a valid friendly mirror and shatters it cleanly.
+    REQUIRE(frog_cast_refracted_blink(coord_def(21, 20), 60, false) == spret::abort);
+    REQUIRE(frog_cast_refracted_blink(coord_def(22, 20), 60, false) == spret::success);
+    REQUIRE(you.pos() == coord_def(22, 20));
+    REQUIRE(frog_count_player_mirrors() == 2);
+
+    // Shatter Mirrors destroys all remaining visible mirrors & damages hostiles.
+    mgen_data foe_mg(MONS_ORC, BEH_HOSTILE, coord_def(20, 22), MHITYOU,
+                     MG_FORCE_PLACE);
+    monster *foe = create_monster(foe_mg);
+    REQUIRE(foe != nullptr);
+    const int hp_before = foe->hit_points;
+    REQUIRE(frog_cast_shatter_mirrors(80, false) == spret::success);
+    REQUIRE(frog_count_player_mirrors() == 0);
+    REQUIRE((!foe->alive() || foe->hit_points < hp_before));
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl v0.3 Live Equipment Simulation Diff (equip_sim_diff)",
+                 "[single-file]")
+{
+    you.species = SP_HUMAN;
+    you.experience_level = 10;
+    you.base_stats[STAT_STR] = 14;
+    you.base_stats[STAT_INT] = 10;
+    you.base_stats[STAT_DEX] = 12;
+    for (int i = 0; i < ENDOFPACK; ++i)
+        you.inv[i].clear();
+
+    // Equip a Robe of Fire Resistance in inv[0].
+    item_def &robe = you.inv[0];
+    robe.clear();
+    robe.base_type = OBJ_ARMOUR;
+    robe.sub_type = ARM_ROBE;
+    robe.brand = SPARM_FIRE_RESISTANCE;
+    robe.quantity = 1;
+    robe.link = 0;
+    robe.pos = ITEM_IN_INVENTORY;
+    robe.flags |= ISFLAG_IDENTIFIED;
+    you.equipment.add(robe, SLOT_BODY_ARMOUR);
+    you.equipment.update();
+
+    // Unidentified plate armour returns "" (zero spoiler leakage).
+    item_def plate;
+    plate.clear();
+    plate.base_type = OBJ_ARMOUR;
+    plate.sub_type = ARM_PLATE_ARMOUR;
+    plate.plus = 2;
+    plate.quantity = 1;
+    plate.link = NON_ITEM;
+    plate.pos = coord_def(20, 20);
+    REQUIRE(frog_describe_equip_diff(plate).empty());
+
+    // Identified floor plate armour reports AC+, EV-, and [LOSES COVERAGE!]
+    // for dropping sole rF+ without mutating you.equipment or you.inv!
+    plate.flags |= ISFLAG_IDENTIFIED;
+    const size_t eq_count_before = you.equipment.items.size();
+    const bool inv1_defined_before = you.inv[1].defined();
+
+    const string diff = frog_describe_equip_diff(plate);
+    REQUIRE_FALSE(diff.empty());
+    REQUIRE(diff.find("AC +") != string::npos);
+    REQUIRE(diff.find("EV -") != string::npos);
+    REQUIRE(diff.find("[LOSES COVERAGE!]") != string::npos);
+
+    // Zero side-effect / state leak verification.
+    REQUIRE(you.equipment.items.size() == eq_count_before);
+    REQUIRE(you.inv[1].defined() == inv1_defined_before);
+    REQUIRE(you.body_armour() == &you.inv[0]);
+    REQUIRE(player_res_fire(false, true) == 1);
 }
