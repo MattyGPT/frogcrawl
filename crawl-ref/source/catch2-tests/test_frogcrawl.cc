@@ -553,6 +553,8 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(get_monster_by_name("Gertrude") == MONS_GERTRUDE);
     REQUIRE(get_monster_by_name("Shelob") == MONS_SHELOB);
     REQUIRE(get_monster_by_name("The Diamond Dragon") == MONS_DIAMOND_DRAGON);
+    REQUIRE(get_monster_by_name("Oberon") == MONS_OBERON);
+    REQUIRE(get_monster_by_name("The Serpent of Chaos") == MONS_SERPENT_OF_CHAOS);
     REQUIRE(get_unrand_entry(UNRAND_DIAMOND_EDGE) != nullptr);
 
     // World Presets: Curated Rotation (2 disabled), Frog-Forward (3 disabled), Grand Atlas (0 disabled).

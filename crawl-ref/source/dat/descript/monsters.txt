@@ -4259,3 +4259,13 @@ The Diamond Dragon
 An ancient wyrm of flawless living diamond, guardian of the Crystal Rune of Zot
 and the legendary Diamond Edge.
 %%%%
+Oberon
+
+The immortal King of Amber and supreme ruler of the Order that holds back the
+Throne of Chaos. A master of both martial arms and high sorcery.
+%%%%
+The Serpent of Chaos
+
+The primordial wyrm at the heart of the Courts of Chaos, wreathed in shifting
+prismatic fire and eldritch distortion.
+%%%%

@@ -281,6 +281,12 @@ def bind_server(nonsecure_sockets, secure_sockets):
             (r"/gamedata/([0-9a-f]*\/.*)", game_data_handler.GameDataHandler),
             (r"/status/lobby/", status.LobbyHandler),
             (r"/status/version/", status.VersionHandler),
+            # FrogCrawl PR-4 operational & UX endpoints:
+            (r"/healthz", status.HealthHandler),
+            (r"/api/live-games.json", status.LiveGamesHandler),
+            (r"/api/live", status.LiveGamesHandler),
+            (r"/api/guest-session", status.GuestSessionHandler),
+            (r"/api/claim-account", status.ClaimAccountHandler),
             ]
 
     application = tornado.web.Application(handlers,
@@ -744,6 +750,7 @@ async def async_run_server(nonsecure_sockets, secure_sockets):
     if dgl_mode:
         ws_handler.status_file_timeout() # note: tornado coroutine
         auth.purge_login_tokens_timeout()
+        status.start_guest_reaper()
         ws_handler.start_reading_milestones()
 
         if config.get('watch_socket_dirs'):

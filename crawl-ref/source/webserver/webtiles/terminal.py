@@ -104,6 +104,23 @@ class TerminalRecorder(object):
                 except OSError:
                     pass
 
+            # FrogCrawl PR-4 subprocess memory safety: apply RLIMIT_AS
+            # (default 1024 MB; 0 disables) so runaway crawl processes cannot
+            # OOM the WebTiles container while still allowing C++17+Lua+SQLite.
+            try:
+                rlimit_mb = int(os.environ.get("FROGCRAWL_RLIMIT_AS_MB", "1024"))
+            except ValueError:
+                rlimit_mb = 1024
+            if rlimit_mb > 0 and hasattr(resource, "RLIMIT_AS"):
+                limit_bytes = rlimit_mb * 1024 * 1024
+                try:
+                    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+                    if hard != resource.RLIM_INFINITY:
+                        limit_bytes = min(limit_bytes, hard)
+                    resource.setrlimit(resource.RLIMIT_AS, (limit_bytes, hard))
+                except (OSError, ValueError):
+                    pass
+
             # And exec
             env            = dict(os.environ)
             env.update(self.env_vars)

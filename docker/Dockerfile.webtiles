@@ -81,17 +81,18 @@ COPY --from=builder /src/crawl-ref/docs /opt/frogcrawl/crawl-ref/docs
 RUN rm -f /opt/frogcrawl/crawl-ref/source/webserver/games.d/base.yaml \
   && chmod +x /opt/frogcrawl/crawl-ref/source/util/webtiles-init-player.sh \
   && mkdir -p \
+       /var/lib/frogcrawl \
        /opt/frogcrawl/crawl-ref/source/rcs/running \
        /opt/frogcrawl/crawl-ref/source/rcs/ttyrecs \
        /opt/frogcrawl/crawl-ref/source/saves/frogcrawl-0.1 \
        /opt/frogcrawl/crawl-ref/source/saves/frogcrawl-sprint \
        /opt/frogcrawl/crawl-ref/source/saves/frogcrawl-dev \
-  && chown -R frogcrawl:frogcrawl /opt/frogcrawl
+  && chown -R frogcrawl:frogcrawl /opt/frogcrawl /var/lib/frogcrawl
 
 USER frogcrawl
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=3)" || exit 1
+  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)" || exit 1
 
 CMD ["python3", "webserver/server.py"]

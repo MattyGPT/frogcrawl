@@ -1479,6 +1479,8 @@ enum monster_type                      // env.mons[].type
     MONS_REFRACTION_WEAVER,
     MONS_ETHEREAL_DRAGON,
     MONS_DIAMOND_DRAGON,
+    MONS_OBERON,
+    MONS_SERPENT_OF_CHAOS,
 
     NUM_MONSTERS,               // used for polymorph
 
