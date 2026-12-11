@@ -1671,4 +1671,6 @@ smaug MONS_SMAUG
 oberon MONS_OBERON
 serpent_of_chaos MONS_SERPENT_OF_CHAOS
 godzilla MONS_GODZILLA
+cthulhu MONS_GREAT_CTHULHU
+zeus MONS_ZEUS
 %rim 0

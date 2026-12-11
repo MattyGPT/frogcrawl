@@ -51,6 +51,13 @@ local function run_unique_tests()
   test_uniques_branch("AntiMagicCave", 3)
   test_uniques_branch("DarkCave", 3)
   test_uniques_branch("DragonsLair", 4)
+  test_uniques_branch("Numenor", 3)
+  test_uniques_branch("Rlyeh", 4)
+  test_uniques_branch("Olympus", 3)
+  test_uniques_branch("Asgard", 3)
+  test_uniques_branch("PyramidalMound", 3)
+  test_uniques_branch("MountMeru", 3)
+  test_uniques_branch("ThroneOfChaos", 2)
   test_uniques_branch("Dis", 7)
 
   for depth = 1, 12 do

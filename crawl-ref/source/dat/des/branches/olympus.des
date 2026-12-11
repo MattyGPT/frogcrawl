@@ -1,0 +1,108 @@
+###############################################################################
+# olympus.des: Mythic Pantheon Branch 1 -- Mount Olympus (3 floors off Depths:4;
+#              Zeus, King of Olympus + Olympian Rune + Olympian Set capstone).
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function olympus_theme(e)
+  e.tile("x = wall_marble")
+  e.tile("c = wall_marble_tukima")
+  e.ftile(".1234567890+$*|%@<>OZ = floor_w_marble")
+  e.ftile("' = floor_metal_gold")
+end
+
+function olympus_capstone_loot(e)
+  e.kitem("O = olympian rune of Zot")
+  e.kitem("S = trishula good_item / demon trident good_item / " ..
+               "kite shield good_item ego:reflection / cloak good_item")
+  e.kitem("| = superb_item")
+  e.kitem("* = star_item")
+end
+}}
+
+NAME:   olympus_entry_dummy
+TAGS:   olympus_entry transparent
+KFEAT:  O = enter_olympus
+MAP
+O
+ENDMAP
+
+NAME:   olympus_entry_marble_gate
+TAGS:   olympus_entry patrolling no_monster_gen transparent
+MONS:   storm dragon / electric golem, titan / angel
+KFEAT:  O = enter_olympus
+KFEAT:  G = granite_statue
+: olympus_theme(_G)
+MAP
+  ccccccc
+ cG..1..Gc
+ c..'''..c
+ c.'2O1'.c
+ c..'''..c
+ cc++c++cc
+   ..@..
+ENDMAP
+
+NAME:   olympus_arrival_portico
+TAGS:   uniq_olympus_entry patrolling no_monster_gen
+PLACE:  Olympus:1
+ORIENT: float
+MONS:   storm dragon, electric golem
+KFEAT:  G = granite_statue
+: olympus_theme(_G)
+MAP
+ccccccccccccc
+cG.1..G..1.Gc
+c....'''....c
+c..G..{..G..c
+c....2.2....c
+cccc+++++cccc
+    ..@..
+ENDMAP
+
+default-depth: Olympus
+
+NAME:   olympus_storm_colonnade
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   storm dragon, electric golem, titan
+KFEAT:  G = granite_statue
+: olympus_theme(_G)
+MAP
+ccccccccccccccc
+c..1..G*G..1..c
++..G..'3'..G..+
+c....2'''2....c
++..G..'''..G..+
+c..1..G.G..1..c
+ccccccccccccccc
+ENDMAP
+
+default-depth:
+
+NAME:   olympus_end_zeus_pantheon
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  Olympus:$
+ORIENT: float
+WEIGHT: 20
+MONS:   storm dragon, electric golem, angel, daeva, titan
+KMONS:  Z = Zeus
+KFEAT:  G = granite_statue
+: olympus_theme(_G)
+: olympus_capstone_loot(_G)
+MAP
+ccccccccccccccccccccccccccc
+ccGGc..S....O....|...*cGGcc
+cGcc'....4...G...4....'ccGc
+cGc'..3....5.Z.5....3..'cGc
+cGc'....G.........G....'cGc
+cGc'..4.G...'''...G.4..'cGc
+cGc'....G...'''...G....'cGc
+cGc'..2.............2..'cGc
+cGcc'....c..3.3..c....'ccGc
+ccGGc..1...........1..cGGcc
+ccccccccc+++++++++ccccccccc
+        c...@@@...c
+ENDMAP

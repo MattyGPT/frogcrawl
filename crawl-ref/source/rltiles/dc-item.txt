@@ -1534,6 +1534,12 @@ rune_crystal RUNE_CRYSTAL
 rune_frost RUNE_FROST
 rune_hoard RUNE_HOARD
 rune_wyrm RUNE_WYRM
+rune_sunken RUNE_SUNKEN
+rune_eldritch RUNE_ELDRITCH
+rune_olympian RUNE_OLYMPIAN
+rune_aesir RUNE_AESIR
+rune_pharaonic RUNE_PHARAONIC
+rune_devic RUNE_DEVIC
 
 #OBJ_GEMS
 %sdir item/gem
@@ -1631,6 +1637,12 @@ rune_crystal UNCOLLECTED_RUNE_CRYSTAL
 rune_frost UNCOLLECTED_RUNE_FROST
 rune_hoard UNCOLLECTED_RUNE_HOARD
 rune_wyrm UNCOLLECTED_RUNE_WYRM
+rune_sunken UNCOLLECTED_RUNE_SUNKEN
+rune_eldritch UNCOLLECTED_RUNE_ELDRITCH
+rune_olympian UNCOLLECTED_RUNE_OLYMPIAN
+rune_aesir UNCOLLECTED_RUNE_AESIR
+rune_pharaonic UNCOLLECTED_RUNE_PHARAONIC
+rune_devic UNCOLLECTED_RUNE_DEVIC
 
 #OBJ_CORPSES
 #handled in dc-corpse.txt

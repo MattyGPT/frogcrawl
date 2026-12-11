@@ -1,0 +1,22 @@
+name: "Amun"
+enum: amun
+glyph: {char: "M", colour: yellow}
+flags: [see_invis, speaks, unique, male]
+resists: {fire: 2, cold: 1, neg: 3, poison: 1}
+exp: 4800
+holiness: [undead]
+will: 200
+attacks:
+ - {type: hit, flavour: fire, damage: 42}
+ - {type: touch, flavour: drain, damage: 30}
+hd: 26
+hp_10x: 3300
+ac: 20
+ev: 12
+spells: royal_mummy
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: medium
+shape: humanoid
+tile: royal_mummy

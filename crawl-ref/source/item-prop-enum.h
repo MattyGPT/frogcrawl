@@ -417,6 +417,12 @@ enum rune_type
     RUNE_FROST,
     RUNE_HOARD,
     RUNE_WYRM,
+    RUNE_SUNKEN,
+    RUNE_ELDRITCH,
+    RUNE_OLYMPIAN,
+    RUNE_AESIR,
+    RUNE_PHARAONIC,
+    RUNE_DEVIC,
     NUM_RUNE_TYPES
 };
 

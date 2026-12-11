@@ -8,7 +8,11 @@
 #include "frogcrawl.h"
 
 #include "branch.h"
+#include "hiscores.h"
+#include "items.h"
+#include "message.h"
 #include "options.h"
+#include "orb.h"
 #include "player.h"
 #include "skills.h"
 #include "stringutil.h"
@@ -430,6 +434,8 @@ string frog_morgue_settings_line()
         frog_flavor_mode_name(frog_flavor_mode()).c_str());
     if (frog_coffee_break())
         line += " | [Coffee-Break]";
+    if (frog_is_serpent_slayer())
+        line += " | Chaos Ascended (Serpent Slayer)";
     if (pers == PERS_FRAGILE)
         line += " | [Fragile]";
     if (frog_world_preset() == FROG_WORLD_GRAND_ATLAS)
@@ -552,6 +558,13 @@ bool frog_is_frog_branch(branch_type br)
     case BRANCH_ANTI_MAGIC_CAVE:
     case BRANCH_DARK_CAVE:
     case BRANCH_DRAGONS_LAIR:
+    case BRANCH_NUMENOR:
+    case BRANCH_RLYEH:
+    case BRANCH_OLYMPUS:
+    case BRANCH_ASGARD:
+    case BRANCH_PYRAMIDAL_MOUND:
+    case BRANCH_MOUNT_MERU:
+    case BRANCH_THRONE_OF_CHAOS:
         return true;
     default:
         return false;
@@ -573,6 +586,13 @@ int frog_branch_min_xl(branch_type br)
     case BRANCH_CRYSTAL_CASTLE:  return 18;
     case BRANCH_DARK_CAVE:       return 19;
     case BRANCH_DRAGONS_LAIR:    return 21;
+    case BRANCH_OLYMPUS:         return 24;
+    case BRANCH_ASGARD:          return 24;
+    case BRANCH_PYRAMIDAL_MOUND: return 24;
+    case BRANCH_MOUNT_MERU:      return 24;
+    case BRANCH_NUMENOR:         return 25;
+    case BRANCH_RLYEH:           return 26;
+    case BRANCH_THRONE_OF_CHAOS: return 27;
     default:                     return 0;
     }
 }
@@ -592,6 +612,13 @@ const char *frog_branch_reward_hint(branch_type br)
     case BRANCH_CRYSTAL_CASTLE:  return "Crystal Rune, Diamond Edge";
     case BRANCH_DARK_CAVE:       return "Shadowstalker Trove, Shrunk LOS";
     case BRANCH_DRAGONS_LAIR:    return "Wyrm Rune, Multi-Hued Scales";
+    case BRANCH_OLYMPUS:         return "Olympian Rune, Zeus Capstone";
+    case BRANCH_ASGARD:          return "Aesir Rune, Odin Vault";
+    case BRANCH_PYRAMIDAL_MOUND: return "Pharaonic Rune, Archmage Capstone";
+    case BRANCH_MOUNT_MERU:      return "Devic Rune, Celestial Relics";
+    case BRANCH_NUMENOR:         return "Sunken Rune, Jormungand Trove";
+    case BRANCH_RLYEH:           return "Eldritch Rune, Purified Catalyst";
+    case BRANCH_THRONE_OF_CHAOS: return "Oberon & Serpent of Chaos (Serpent Slayer)";
     default:                     return "";
     }
 }
@@ -606,4 +633,25 @@ string frog_branch_entry_warning(branch_type br)
     return make_stringf(
         "[FROG WARNING] %s is recommended for XL %d+ (you are XL %d; rewards: %s).",
         name, min_xl, you.experience_level, frog_branch_reward_hint(br));
+}
+
+bool frog_can_enter_throne_of_chaos()
+{
+    return player_has_orb() || runes_in_pack() >= 5;
+}
+
+bool frog_is_serpent_slayer()
+{
+    return you.props.exists(FROG_SERPENT_SLAYER_KEY)
+           && you.props[FROG_SERPENT_SLAYER_KEY].get_bool();
+}
+
+void frog_mark_serpent_slayer()
+{
+    if (frog_is_serpent_slayer())
+        return;
+    you.props[FROG_SERPENT_SLAYER_KEY] = true;
+    mprf(MSGCH_PROMPT,
+         "You have slain The Serpent of Chaos! You are crowned Serpent Slayer!");
+    mark_milestone("frog.serpent", "slew The Serpent of Chaos!");
 }

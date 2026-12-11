@@ -1306,6 +1306,64 @@ POP_DEPTHS,
 { // Frog Portal (vault-placed)
 },
 
+{ // Numenor
+  {  1,  3,  460, FLAT, MONS_MERFOLK_JAVELINEER },
+  {  1,  3,  420, FLAT, MONS_MERFOLK_IMPALER },
+  {  1,  3,  360, FLAT, MONS_WATER_NYMPH },
+  {  2,  3,  320, RISE, MONS_KRAKEN },
+  {  2,  3,  260, RISE, MONS_ELEMENTAL_WELLSPRING },
+  {  2,  3,  220, RISE, MONS_TITAN },
+},
+
+{ // R'lyeh
+  {  1,  4,  450, FLAT, MONS_NEQOXEC },
+  {  1,  4,  420, FLAT, MONS_STARCURSED_MASS },
+  {  1,  4,  380, FLAT, MONS_CACODEMON },
+  {  2,  4,  340, RISE, MONS_TENTACLED_MONSTROSITY },
+  {  2,  4,  280, RISE, MONS_EYE_OF_DEVASTATION },
+  {  3,  4,  220, RISE, MONS_ANCIENT_LICH },
+},
+
+{ // Mount Olympus
+  {  1,  3,  460, FLAT, MONS_STORM_DRAGON },
+  {  1,  3,  420, FLAT, MONS_TITAN },
+  {  1,  3,  380, FLAT, MONS_SPARK_WASP },
+  {  2,  3,  300, RISE, MONS_IRON_GIANT },
+  {  2,  3,  240, RISE, MONS_DAEVA },
+},
+
+{ // Asgard
+  {  1,  3,  460, FLAT, MONS_FROST_GIANT },
+  {  1,  3,  420, FLAT, MONS_BLIZZARD_DEMON },
+  {  1,  3,  380, FLAT, MONS_ICE_DRAGON },
+  {  2,  3,  300, RISE, MONS_ICE_FIEND },
+  {  2,  3,  240, RISE, MONS_TITAN },
+},
+
+{ // Pyramidal Mound
+  {  1,  3,  460, FLAT, MONS_USHABTI },
+  {  1,  3,  420, FLAT, MONS_GUARDIAN_MUMMY },
+  {  1,  3,  380, FLAT, MONS_GUARDIAN_SPHINX },
+  {  2,  3,  300, RISE, MONS_MUMMY_PRIEST },
+  {  2,  3,  240, RISE, MONS_ROYAL_MUMMY },
+},
+
+{ // Mount Meru
+  {  1,  3,  460, FLAT, MONS_ANGEL },
+  {  1,  3,  420, FLAT, MONS_DAEVA },
+  {  1,  3,  380, FLAT, MONS_PEARL_DRAGON },
+  {  2,  3,  300, RISE, MONS_CHERUB },
+  {  2,  3,  240, RISE, MONS_SERAPH },
+},
+
+{ // Throne of Chaos
+  {  1,  2,  420, FLAT, MONS_HELL_SENTINEL },
+  {  1,  2,  380, FLAT, MONS_BRIMSTONE_FIEND },
+  {  1,  2,  360, FLAT, MONS_ANCIENT_LICH },
+  {  1,  2,  320, FLAT, MONS_ORB_OF_FIRE },
+  {  1,  2,  260, FLAT, MONS_SERAPH },
+},
+
 };
 
 COMPILE_CHECK(ARRAYSZ(population) == NUM_BRANCHES);
@@ -1474,6 +1532,13 @@ static const vector<pop_entry> population_water[] =
     GENERIC_WATER_POP, // Dark Cave
     GENERIC_WATER_POP, // Dragon's Lair
     GENERIC_WATER_POP, // Frog Portal
+    GENERIC_WATER_POP, // Numenor
+    GENERIC_WATER_POP, // R'lyeh
+    GENERIC_WATER_POP, // Mount Olympus
+    GENERIC_WATER_POP, // Asgard
+    GENERIC_WATER_POP, // Pyramidal Mound
+    GENERIC_WATER_POP, // Mount Meru
+    GENERIC_WATER_POP, // Throne of Chaos
 };
 COMPILE_CHECK(ARRAYSZ(population_water) == NUM_BRANCHES);
 
@@ -1592,6 +1657,13 @@ static const vector<pop_entry> population_lava[] =
     GENERIC_LAVA_POP, // Dark Cave
     DEPTHS_LAVA_POP, // Dragon's Lair
     GENERIC_LAVA_POP, // Frog Portal
+    GENERIC_LAVA_POP, // Numenor
+    GENERIC_LAVA_POP, // R'lyeh
+    GENERIC_LAVA_POP, // Mount Olympus
+    GENERIC_LAVA_POP, // Asgard
+    GENERIC_LAVA_POP, // Pyramidal Mound
+    GENERIC_LAVA_POP, // Mount Meru
+    DEPTHS_LAVA_POP, // Throne of Chaos
 };
 
 COMPILE_CHECK(ARRAYSZ(population_lava) == NUM_BRANCHES);

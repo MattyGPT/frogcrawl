@@ -87,6 +87,7 @@ struct frog_personality_def
 #define FROG_FLAVOR_MODE_KEY  "frog_flavor_mode"
 #define FROG_COFFEE_BREAK_KEY  "frog_coffee_break"
 #define FROG_DRAGON_ASPECT_KEY "frog_dragon_aspect"
+#define FROG_SERPENT_SLAYER_KEY "frog_serpent_slayer"
 
 const frog_personality_def &get_frog_personality_def(frog_personality_type pers);
 vector<frog_personality_type> all_frog_personalities();
@@ -151,3 +152,8 @@ bool frog_is_frog_branch(branch_type br);
 int frog_branch_min_xl(branch_type br);
 const char *frog_branch_reward_hint(branch_type br);
 string frog_branch_entry_warning(branch_type br);
+
+// v0.2 Wave 3 Post-Zot Chaos Gate & Serpent Slayer prestige crown.
+bool frog_can_enter_throne_of_chaos();
+bool frog_is_serpent_slayer();
+void frog_mark_serpent_slayer();

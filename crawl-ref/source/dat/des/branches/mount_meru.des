@@ -1,0 +1,106 @@
+###############################################################################
+# mount_meru.des: Mythic Pantheon Branch 4 -- Mount Meru (3 floors off
+#                 Depths:4; Indra, Lord of Storms + Devic Rune + celestial
+#                 Devas & Nagas sky-temple).
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function mount_meru_theme(e)
+  e.tile("x = wall_snake")
+  e.tile("c = wall_marble")
+  e.ftile(".1234567890+$*|%@<>OI = floor_snake_c")
+  e.ftile("' = floor_metal_gold")
+end
+
+function mount_meru_capstone_loot(e)
+  e.kitem("O = devic rune of Zot")
+  e.kitem("A = crystal plate armour good_item / pearl dragon scales good_item / " ..
+               "golden dragon scales good_item / ring of resist corrosion")
+  e.kitem("| = superb_item")
+  e.kitem("* = star_item")
+end
+}}
+
+NAME:   mount_meru_entry_dummy
+TAGS:   mount_meru_entry transparent
+KFEAT:  O = enter_mount_meru
+MAP
+O
+ENDMAP
+
+NAME:   mount_meru_entry_celestial_gate
+TAGS:   mount_meru_entry patrolling no_monster_gen transparent
+MONS:   nagaraja / daeva, angel / seraph w:3
+KFEAT:  O = enter_mount_meru
+: mount_meru_theme(_G)
+MAP
+  ccccccc
+ cc..1..cc
+ c.x'''x.c
+ c.'2O1'.c
+ c.x'''x.c
+ cc++c++cc
+   ..@..
+ENDMAP
+
+NAME:   mount_meru_arrival_terrace
+TAGS:   uniq_mount_meru_entry patrolling no_monster_gen
+PLACE:  MountMeru:1
+ORIENT: float
+MONS:   nagaraja, daeva
+: mount_meru_theme(_G)
+MAP
+ccccccccccccc
+c..1..x..1..c
+c....'''....c
+c..x..{..x..c
+c....2.2....c
+cccc+++++cccc
+    ..@..
+ENDMAP
+
+default-depth: MountMeru
+
+NAME:   mount_meru_sky_pavilion
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   nagaraja, daeva, angel / pearl dragon / seraph w:4
+: mount_meru_theme(_G)
+MAP
+ccccccccccccccc
+c..1..x*x..1..c
++..x..'3'..x..+
+c....2'''2....c
++..x..'''..x..+
+c..1..x.x..1..c
+ccccccccccccccc
+ENDMAP
+
+default-depth:
+
+NAME:   mount_meru_end_indras_sanctum
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  MountMeru:$
+ORIENT: float
+WEIGHT: 20
+MONS:   nagaraja, angel, daeva, pearl dragon, seraph
+KMONS:  I = Indra
+KFEAT:  G = granite_statue
+: mount_meru_theme(_G)
+: mount_meru_capstone_loot(_G)
+MAP
+ccccccccccccccccccccccccccc
+ccxxc..A....O....|...*cxxcc
+cxcc'....4...G...4....'ccxc
+cxc'..3....5.I.5....3..'cxc
+cxc'....G.........G....'cxc
+cxc'..4.G...'''...G.4..'cxc
+cxc'....G...'''...G....'cxc
+cxc'..2.............2..'cxc
+cxcc'....c..3.3..c....'ccxc
+ccxxc..1...........1..cxxcc
+ccccccccc+++++++++ccccccccc
+        c...@@@...c
+ENDMAP

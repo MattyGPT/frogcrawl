@@ -1,0 +1,60 @@
+###############################################################################
+# rlyeh_rising.des: FrogCrawl Sprint XIV -- "R'lyeh Rising"
+#
+# Compact eldritch R'lyeh gauntlet featuring Mutagenic Fog, 0.35 Purified
+# Mutation Catalysts, eldritch Doom horrors, Null the Living Void, and Great
+# Cthulhu guarding the Eldritch Rune & Orb of Zot!
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function rlyeh_rising_setup(e)
+  crawl.set_max_runes(1)
+  e.tags("sprint no_rotate no_hmirror no_vmirror no_trap_gen no_pool_fixup")
+  e.kfeat("x = permarock_wall")
+  e.kfeat("c = stone_wall")
+  e.kfeat("& = closed_door")
+  e.marker("& = lua:restrict_door()")
+  e.kfeat("W = shallow_water")
+  e.kfeat("} = purified_mutation_catalyst")
+  e.kfeat("_ = altar_xom / altar_vehumet / altar_makhleb / altar_lugonu / " ..
+               "altar_pakellas / altar_zin / altar_the_shining_one / altar_gozag")
+  e.tile("x = wall_abyss_green")
+  e.tile("c = wall_snake")
+  e.ftile(".1234567890+$*|%@<>NCZ{!?'_R = floor_gulch")
+  e.ftile("} = floor_gulch_catalyst")
+  e.kitem("! = potion of heal wounds pre_id q:2 / potion of curing pre_id q:2 / " ..
+               "potion of mutation pre_id q:2 / potion of resistance pre_id / " ..
+               "potion of haste pre_id")
+  e.kitem("? = scroll of blinking pre_id / scroll of fog pre_id / " ..
+               "scroll of acquirement pre_id w:3 / scroll of silence pre_id")
+  e.kitem("| = superb_item pre_id")
+  e.kitem("* = star_item pre_id")
+  e.kitem("R = eldritch rune of Zot")
+  e.kitem("Z = orb of Zot")
+end
+}}
+
+NAME:   sprint_rlyeh_rising
+TAGS:   sprint
+DESC:   Sprint XIV: "R'lyeh Rising"
+ORDER:  14
+ORIENT: encompass
+MONS:   neqoxec / starcursed mass / glowing shapeshifter
+MONS:   cacodemon / shadow demon / acid blob / eye of devastation
+MONS:   tentacled monstrosity / ancient lich / orb of fire w:3
+KMONS:  N = Null the Living Void
+KMONS:  C = Great Cthulhu
+MARKER: C = lua:fog_machine { \
+             cloud_type = "mutagenic fog", \
+             pow_min = 6, pow_max = 10, delay = 40, \
+             size = 2, walk_dist = 1, spread_rate = 25 }
+: rlyeh_rising_setup(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x.._..x..1..1..x..}..x..2..2..x..}..x..3..3..x..W..3..W..x..R..Z..|x
+x.{._.&...1..W.&..!..&...2..N.&..?..&...3..W.&..3..C..3..&..|..*..|x
+x.._..x..1..*..x..|..x..2..|..x..|..x..3..|..x..W..!..?..x..}..|..|x
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP

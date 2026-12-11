@@ -1,0 +1,56 @@
+###############################################################################
+# apex_evolution.des: FrogCrawl Sprint XIII -- "Apex Evolution"
+#
+# Rapid XL-evolution monster-species gauntlet! Loaded with early Potions of
+# Experience and dense high-XP packs so Dragons (XL 5/12/20), Hydras (4->10
+# heads), Beholders (XL 5/10/16 gazes), Gale Centaurs (XL 5 Winds), and
+# Two-Headed Ogres hit full apex power in 15 minutes against Utgard-Loke,
+# Smaug, and Ancalagon!
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function apex_evolution_setup(e)
+  e.tags("sprint no_rotate no_hmirror no_vmirror no_trap_gen no_pool_fixup")
+  e.kfeat("x = permarock_wall")
+  e.kfeat("c = stone_wall")
+  e.kfeat("& = closed_door")
+  e.marker("& = lua:restrict_door()")
+  e.kfeat("W = shallow_water")
+  e.kfeat("l = lava")
+  e.kfeat("_ = altar_okawaru / altar_makhleb / altar_trog / altar_vehumet / " ..
+               "altar_pakellas / altar_wu_jian / altar_xom / altar_jiyva")
+  e.tile("x = wall_volcanic")
+  e.tile("c = wall_lair")
+  e.ftile(".1234567890+$*|%@<>UXAZ{!?'_E = floor_lair")
+  e.kitem("E = potion of experience pre_id q:2")
+  e.kitem("! = potion of heal wounds pre_id q:2 / potion of haste pre_id / " ..
+               "potion of might pre_id / potion of resistance pre_id")
+  e.kitem("? = scroll of blinking pre_id / scroll of acquirement pre_id w:4 / " ..
+               "scroll of brand weapon pre_id / scroll of enchant armour pre_id")
+  e.kitem("| = superb_item pre_id")
+  e.kitem("* = star_item pre_id")
+  e.kitem("Z = orb of Zot")
+end
+}}
+
+NAME:   sprint_apex_evolution
+TAGS:   sprint
+DESC:   Sprint XIII: "Apex Evolution"
+ORDER:  13
+ORIENT: encompass
+MONS:   hydra / swamp dragon / lindwurm / troll
+MONS:   fire dragon / ice dragon / frost giant / dire elephant
+MONS:   storm dragon / shadow dragon / golden dragon / iron dragon
+KMONS:  U = Utgard-Loke
+KMONS:  X = Smaug the Golden
+KMONS:  A = Ancalagon the Black
+: apex_evolution_setup(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x.._.Ex..1..1..x..E..x..2..2..x..E..x..3..3..x..l..3..l..x..|..Z..|x
+x.{._.&...1..W.&..!..&...2..U.&..?..&...3..X.&..3..A..3..&..|..*..|x
+x.._.Ex..1..*..x..|..x..2..|..x..|..x..3..|..x..l..!..?..x..|..E..|x
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP

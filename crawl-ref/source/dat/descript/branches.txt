@@ -396,3 +396,40 @@ Frog Portal
 
 A fleeting pocket realm linked to the Dungeon by a timed dimensional rift.
 %%%%
+Numenor
+
+A drowned three-floor empire of submerged marble colonnades branching off
+Zot:1. Jormungand guards the Sunken Rune of Zot amid surging abyssal currents.
+%%%%
+R'lyeh
+
+A four-floor cyclopean nightmare of non-Euclidean angles and mutagenic fog
+branching off Zot:2-3. Great Cthulhu sleeps atop the Eldritch Rune of Zot and
+a purified mutation catalyst.
+%%%%
+Mount Olympus
+
+A storm-crowned three-floor marble citadel branching off Depths:4, where Zeus
+and his titans guard the Olympian Rune of Zot.
+%%%%
+Asgard
+
+A three-floor frost-rimed fortress of war-horns and ice giants branching off
+Depths:4, where Odin watches over the Aesir Rune of Zot.
+%%%%
+Pyramidal Mound
+
+A three-floor sun-scorched monument of royal mummies and solar wards branching
+off Depths:4, where Amun guards the Pharaonic Rune of Zot.
+%%%%
+Mount Meru
+
+A three-floor celestial mountain of golden terraces and tempest devas branching
+off Depths:4, where Indra guards the Devic Rune of Zot.
+%%%%
+Throne of Chaos
+
+The two-floor post-Zot apex beyond the Chaos Gate on Zot:5, unlocked only to
+carriers of the Orb of Zot or five runes. Oberon holds its threshold; below him
+awaits The Serpent of Chaos and the Serpent Slayer crown.
+%%%%

@@ -30,6 +30,7 @@
 #include "end.h"
 #include "english.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "initfile.h"
 #include "item-prop.h"
 #include "item-status-flag-type.h"
@@ -2426,7 +2427,10 @@ string scorefile_entry::death_description(death_desc_verbosity verbosity) const
         break;
 
     case KILLED_BY_WINNING:
-        desc += terse? "escaped" : "Escaped with the Orb";
+        if (frog_is_serpent_slayer())
+            desc += terse ? "chaos ascended" : "Chaos Ascended (Serpent Slayer) - Escaped with the Orb";
+        else
+            desc += terse? "escaped" : "Escaped with the Orb";
         if (num_runes < 1 && gems_found < 1)
             desc += "!";
         break;

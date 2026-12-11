@@ -44,8 +44,8 @@ function frog_portal_entry_setup(e, tag_slug, dest_tag, msg_init, msg_gone, min_
         }
       }
     })
-  e.kfeat("O = enter_frog_portal")
-  e.marker("O = lua:props_marker { frog_portal_dest = '" .. dest_tag .. "' }")
+  e.kfeat("O = enter_portal_vault")
+  e.marker("O = lua:props_marker { dst = 'FrogPortal', frog_portal_dest = '" .. dest_tag .. "' }")
   e.tags("uniq_frog_portal_" .. tag_slug .. " no_monster_gen transparent")
 end
 

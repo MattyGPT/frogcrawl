@@ -1,0 +1,106 @@
+###############################################################################
+# throne_of_chaos.des: Tier-6 Post-Zot Ultimate Boss Branch (2 floors off
+#                      Zot:5 Chaos Gate, unlocked when carrying the Orb of Zot
+#                      OR 5+ Runes):
+#   Floor 1 (ThroneOfChaos:1): Oberon, King of Amber (reusing MONS_OBERON)
+#   Floor 2 (ThroneOfChaos:2): The Serpent of Chaos (reusing MONS_SERPENT_OF_CHAOS)
+#
+# Defeating The Serpent of Chaos grants the "Serpent Slayer" / Chaos Ascended
+# prestige victory flag on morgues & leaderboards!
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function throne_of_chaos_theme(e)
+  e.tile("x = wall_zot_cyan")
+  e.tile("c = wall_zot_blue")
+  e.ftile(".1234567890+$*|%@<>OSV = floor_zot_diamonds")
+  e.ftile("' = floor_metal_infernal")
+end
+}}
+
+###############################################################################
+# <<1>> Chaos Gate entrance (placed on Zot:5; stairs.cc enforces Orb / 5+ Runes)
+###############################################################################
+
+NAME:   throne_of_chaos_entry_dummy
+TAGS:   throne_of_chaos_entry transparent
+KFEAT:  O = enter_throne_of_chaos
+MAP
+O
+ENDMAP
+
+NAME:   throne_of_chaos_entry_zot_gate
+TAGS:   throne_of_chaos_entry patrolling no_monster_gen transparent
+MONS:   orb of fire / ancient lich / golden dragon
+KFEAT:  O = enter_throne_of_chaos
+: throne_of_chaos_theme(_G)
+MAP
+  xxxxxxx
+ xx..1..xx
+ x.c'''c.x
+ x.'1O1'.x
+ x.c'''c.x
+ xx..@..xx
+   ..@..
+ENDMAP
+
+###############################################################################
+# <<2>> ThroneOfChaos:1 -- Court of Amber (Oberon)
+###############################################################################
+
+NAME:   throne_of_chaos_f1_oberon
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  ThroneOfChaos:1
+ORIENT: encompass
+MONS:   ancient lich, golden dragon, orb of fire, executioner / brimstone fiend
+KMONS:  B = Oberon
+KFEAT:  x = permarock_wall
+KFEAT:  < = exit_crystal_castle
+KFEAT:  > = stone_stairs_down_i
+KFEAT:  V = reforge_anvil
+KITEM:  | = superb_item
+: throne_of_chaos_theme(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+xxccx..|....>....V...|..xccxx
+xcxx'....4....3....4....'xxcx
+xcx'..2......'B'......2..'xcx
+xcx'....c....'''....c....'xcx
+xcx'..1.c...........c.1..'xcx
+xcx'....c....'''....c....'xcx
+xcx'..2...............2..'xcx
+xcxx'........{<.........'xxcx
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP
+
+###############################################################################
+# <<3>> ThroneOfChaos:2 -- The Abyssal Arena of The Serpent of Chaos
+###############################################################################
+
+NAME:   throne_of_chaos_f2_serpent
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  ThroneOfChaos:$
+ORIENT: encompass
+MONS:   orb of fire, ancient lich, hell sentinel / brimstone fiend
+MONS:   tentacled monstrosity / chaos spawn
+KMONS:  S = The Serpent of Chaos
+KFEAT:  x = permarock_wall
+KFEAT:  < = stone_stairs_up_i
+KFEAT:  l = lava
+KITEM:  A = scroll of acquirement pre_id
+KITEM:  | = superb_item
+: throne_of_chaos_theme(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+xxllx..|....A....|...*..xllxx
+xlxx'....3....3....3....'xxlx
+xlx'..1.....'''......1..'xxlx
+xlx'....c...'S'....c....'xxlx
+xlx'..2.c...'''...c..2..'xxlx
+xlx'....ll.......ll.....'xxlx
+xlx'..4..l.......l...4..'xxlx
+xlxx'........{<.........'xxlx
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP

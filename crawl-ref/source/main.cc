@@ -68,6 +68,7 @@
 #include "frog-systems.h"
 #include "fight.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "fineff.h"
 #include "god-abil.h"
 #include "god-companions.h"
@@ -1464,6 +1465,14 @@ static bool _can_take_stairs(dungeon_feature_type ftype, bool down,
         {
             mprf("You need at least %d runes to enter the Realm of Zot.",
                  ZOT_ENTRY_RUNES);
+            return false;
+        }
+        break;
+    case DNGN_ENTER_THRONE_OF_CHAOS:
+        if (!frog_can_enter_throne_of_chaos())
+        {
+            mpr("The Chaos Gate refuses you! Carry the Orb of Zot or at least "
+                "5 runes to challenge the Throne of Chaos.");
             return false;
         }
         break;

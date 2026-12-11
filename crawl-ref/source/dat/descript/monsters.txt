@@ -4334,3 +4334,33 @@ Godzilla
 
 An atomic titan awakened within the irradiated ruins of the Disaster Area.
 %%%%
+Jormungand
+
+The immense world-serpent coiled around the drowned marble halls of Numenor,
+guarding the Sunken Rune of Zot.
+%%%%
+Great Cthulhu
+
+The dreaming elder horror of cyclopean R'lyeh, commanding eldritch torrents,
+crushing tentacles, and the Eldritch Rune of Zot.
+%%%%
+Zeus
+
+The thunder-wielding sovereign of Mount Olympus, commanding lightning storms
+and the Olympian Rune of Zot.
+%%%%
+Odin
+
+The one-eyed warlord of frosted Asgard, master of glacial magic and keeper of
+the Aesir Rune of Zot.
+%%%%
+Amun
+
+The radiant undead sovereign of the Pyramidal Mound, wielding solar flames,
+necromantic curses, and the Pharaonic Rune of Zot.
+%%%%
+Indra
+
+The tempest-crowned celestial lord of Mount Meru, striking with blinding
+lightning to guard the Devic Rune of Zot.
+%%%%

@@ -1,0 +1,55 @@
+###############################################################################
+# crucible_draft.des: FrogCrawl Sprint XII -- "Crucible Draft"
+#
+# CrawlBand's signature Pick-1-of-3 Roguelite Draft Arena adapted to DCSS 0.35:
+# Clear each sealed combat chamber, then enter the Draft Gallery and choose
+# 1 of 3 themed treasure alcoves (Martial / Arcane / Tactical) before opening
+# the next arena wave, culminating in Arthur + Diamond Dragon + Orb of Zot!
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function crucible_draft_setup(e)
+  e.tags("sprint no_rotate no_hmirror no_vmirror no_trap_gen no_pool_fixup")
+  e.kfeat("x = permarock_wall")
+  e.kfeat("c = stone_wall")
+  e.kfeat("& = closed_door")
+  e.marker("& = lua:restrict_door()")
+  e.kfeat("V = reforge_anvil")
+  e.kfeat("_ = altar_okawaru / altar_vehumet / altar_pakellas / altar_makhleb / " ..
+               "altar_gozag / altar_trog / altar_xom / altar_hepliaklqana")
+  e.tile("x = wall_vault")
+  e.tile("c = wall_marble")
+  e.ftile(".1234567890+$*|%@<>ABDMV{!?'_Z = floor_limestone")
+  e.kitem("M = any weapon good_item / any armour good_item / any shield good_item")
+  e.kitem("A = any magical staff good_item / randbook numspells:3 / any talisman good_item")
+  e.kitem("T = any wand / any ring good_item / any amulet good_item / scroll of acquirement pre_id w:3")
+  e.kitem("! = potion of heal wounds pre_id q:2 / potion of curing pre_id q:2 / " ..
+               "potion of haste pre_id / potion of might pre_id / potion of experience pre_id w:3")
+  e.kitem("? = scroll of blinking pre_id / scroll of teleportation pre_id / " ..
+               "scroll of enchant weapon pre_id / scroll of enchant armour pre_id")
+  e.kitem("| = superb_item pre_id")
+  e.kitem("Z = orb of Zot")
+end
+}}
+
+NAME:   sprint_crucible_draft
+TAGS:   sprint
+DESC:   Sprint XII: "Crucible Draft"
+ORDER:  12
+ORIENT: encompass
+MONS:   orc warrior / troll / redback / two-headed ogre
+MONS:   knight errant / bog hag / rime drake / deep troll
+MONS:   fire dragon / frost giant / vault warden / prism golem
+MONS:   orb of fire / ancient lich / golden dragon / titan
+KMONS:  K = Arthur Pendragon
+KMONS:  D = The Diamond Dragon
+: crucible_draft_setup(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x.._..x..M..x..1..1..x..M..x..2..2..x..M..x..3..3..x..4..K..4..x..Zx
+x.{._.&..A..&...1....&..A..&...2....&..A..&...3....&..4..D..4..&..|x
+x.._..x..T..x..1..!..x..T..x..2..?..x..T..x..3..V..x..4..!..?..x..|x
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP

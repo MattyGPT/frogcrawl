@@ -1007,6 +1007,12 @@ const char* rune_type_name(short p)
     case RUNE_FROST:       return "frost";
     case RUNE_HOARD:       return "hoard";
     case RUNE_WYRM:        return "wyrm";
+    case RUNE_SUNKEN:      return "sunken";
+    case RUNE_ELDRITCH:    return "eldritch";
+    case RUNE_OLYMPIAN:    return "olympian";
+    case RUNE_AESIR:       return "aesir";
+    case RUNE_PHARAONIC:   return "pharaonic";
+    case RUNE_DEVIC:       return "devic";
 
     // pandemonium and abyss runes:
     case RUNE_DEMONIC:     return "demonic";

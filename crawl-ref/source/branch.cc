@@ -78,6 +78,13 @@ static const branch_type logical_branch_order[] = {
     BRANCH_DARK_CAVE,
     BRANCH_DRAGONS_LAIR,
     BRANCH_FROG_PORTAL,
+    BRANCH_NUMENOR,
+    BRANCH_RLYEH,
+    BRANCH_OLYMPUS,
+    BRANCH_ASGARD,
+    BRANCH_PYRAMIDAL_MOUND,
+    BRANCH_MOUNT_MERU,
+    BRANCH_THRONE_OF_CHAOS,
 };
 COMPILE_CHECK(ARRAYSZ(logical_branch_order) == NUM_BRANCHES);
 
@@ -124,14 +131,21 @@ static const branch_type danger_branch_order[] = {
     BRANCH_CRYSTAL_CASTLE,
     BRANCH_DARK_CAVE,
     BRANCH_DRAGONS_LAIR,
+    BRANCH_OLYMPUS,
+    BRANCH_ASGARD,
+    BRANCH_PYRAMIDAL_MOUND,
+    BRANCH_MOUNT_MERU,
     BRANCH_VESTIBULE,
     BRANCH_ZOT,
+    BRANCH_NUMENOR,
+    BRANCH_RLYEH,
     BRANCH_PANDEMONIUM,
     BRANCH_TARTARUS,
     BRANCH_GEHENNA,
     BRANCH_COCYTUS,
     BRANCH_DIS,
     BRANCH_TOMB,
+    BRANCH_THRONE_OF_CHAOS,
     BRANCH_ZIGGURAT,
 #if TAG_MAJOR_VERSION == 34
     BRANCH_DWARF,
@@ -249,6 +263,20 @@ vector<branch_type> random_choose_disabled_branches()
         disabled_branch.push_back(random_choose(BRANCH_CRYSTAL_CASTLE,
                                                 BRANCH_DARK_CAVE,
                                                 BRANCH_DRAGONS_LAIR));
+
+        // - Tier 5 Mythic Pantheons (Depths:4): 2 of 4 in Curated Rotation
+        static const branch_type pantheon_pool[4] = {
+            BRANCH_OLYMPUS,
+            BRANCH_ASGARD,
+            BRANCH_PYRAMIDAL_MOUND,
+            BRANCH_MOUNT_MERU,
+        };
+        const int drop1 = random2(4);
+        int drop2 = random2(3);
+        if (drop2 >= drop1)
+            drop2++;
+        disabled_branch.push_back(pantheon_pool[drop1]);
+        disabled_branch.push_back(pantheon_pool[drop2]);
     }
 
     // Descent mode disables some other branches for dungeon structure reasons
@@ -317,6 +345,10 @@ bool is_random_subbranch(branch_type branch)
     case BRANCH_CRYSTAL_CASTLE:
     case BRANCH_DARK_CAVE:
     case BRANCH_DRAGONS_LAIR:
+    case BRANCH_OLYMPUS:
+    case BRANCH_ASGARD:
+    case BRANCH_PYRAMIDAL_MOUND:
+    case BRANCH_MOUNT_MERU:
         return true;
     default:
         return false;
