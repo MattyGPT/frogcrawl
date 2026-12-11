@@ -351,19 +351,6 @@ jobs:
           brew list libpng >/dev/null 2>&1 || brew install libpng
           pip3 install --break-system-packages --user pyyaml
 
-      - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
-        with:
-          key: frogcrawl-release-macos-universal
-          restore-keys: |
-            frogcrawl-release-macos-universal
-
-      - name: Prepend ccache to PATH
-        run: |
-          if command -v brew >/dev/null 2>&1 && [ -d "$(brew --prefix)/opt/ccache/libexec" ]; then
-            echo "$(brew --prefix)/opt/ccache/libexec" >> "${GITHUB_PATH}"
-          fi
-
       - name: Build Universal (arm64 + x86_64) Tiles FrogCrawl.app & Console tarball
         run: |
           echo "${VERSION}" > crawl-ref/source/util/release_ver
