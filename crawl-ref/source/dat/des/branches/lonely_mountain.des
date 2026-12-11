@@ -1,0 +1,132 @@
+###############################################################################
+# lonely_mountain.des: Entries, arrival, gold-piled dragon caverns, and
+#                      Smaug's Hoard Vault for FrogCrawl's Lonely Mountain
+#                      Lair S-branch (4 floors off Lair:2-4; Hoard Rune).
+#
+#  <<1>>   Branch entries (Lair:2-4)
+#  <<2>>   LonelyMountain:1 arrival cavern
+#  <<3>>   Mid-floor sleeping-drake hoard chambers
+#  <<4>>   LonelyMountain:$ End Vault (Smaug's Hoard + Hoard Rune + Arkenstone)
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function lonely_mountain_theme(e)
+  e.tile("x = wall_volcanic")
+  e.tile("c = wall_vaults_metal")
+  e.ftile(".1234567890+$*|%@<>OSK = floor_volcanic")
+  e.ftile("' = floor_metal_gold")
+end
+
+function lonely_mountain_hoard_loot(e)
+  e.kitem("O = hoard rune of Zot")
+  e.kitem("K = arkenstone of thrain / amulet of faith good_item / " ..
+               "ring of willpower good_item")
+  e.kitem("| = superb_item / fire dragon scales good_item / " ..
+               "golden dragon scales w:2")
+  e.kitem("* = star_item")
+  e.kitem("$ = gold q:350")
+end
+}}
+
+###############################################################################
+# <<1>> Lonely Mountain branch entries (placed in Lair:2-4)
+###############################################################################
+
+NAME:   lonely_mountain_entry_dummy
+TAGS:   lonely_mountain_entry transparent
+KFEAT:  O = enter_lonely_mountain
+MAP
+O
+ENDMAP
+
+NAME:   lonely_mountain_entry_dwarven_gate
+TAGS:   lonely_mountain_entry patrolling no_monster_gen transparent
+MONS:   steam dragon / wyvern, lindwurm w:5 / wyvern
+KFEAT:  O = enter_lonely_mountain
+KFEAT:  l = lava
+: lonely_mountain_theme(_G)
+MAP
+  ccccccc
+ cc..1..cc
+ c.l'''l.c
+ c.'2O1'.c
+ c.l'''l.c
+ cc+ccc+cc
+   ..@..
+ENDMAP
+
+###############################################################################
+# <<2>> LonelyMountain:1 arrival cavern
+###############################################################################
+
+NAME:   lonely_mountain_arrival_hall
+TAGS:   uniq_lonely_mountain_entry patrolling no_monster_gen
+PLACE:  LonelyMountain:1
+ORIENT: float
+MONS:   steam dragon / wyvern, lindwurm
+: lonely_mountain_theme(_G)
+MAP
+ccccccccccccc
+c..1..$..1..c
+c....'''....c
+c..c..{..c..c
+c....2.2....c
+cccc+++++cccc
+    ..@..
+ENDMAP
+
+###############################################################################
+# <<3>> Lonely Mountain mid-floor vaults (sleeping drakes atop gold)
+###############################################################################
+
+default-depth: LonelyMountain
+
+NAME:   lonely_mountain_drake_treasury
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   wyvern, lindwurm, fire dragon / storm dragon w:4
+KFEAT:  l = lava
+: lonely_mountain_theme(_G)
+MAP
+ccccccccccccccc
+c..1..l$l..1..c
++..$..'3'..$..+
+c..c..2*2..c..c
++..$..'''..$..+
+c..1..l$l..1..c
+ccccccccccccccc
+ENDMAP
+
+###############################################################################
+# <<4>> LonelyMountain:$ End Vault -- Smaug's Hoard (Hoard Rune + Arkenstone)
+###############################################################################
+
+default-depth:
+
+NAME:   lonely_mountain_end_smaugs_hoard
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  LonelyMountain:$
+ORIENT: float
+WEIGHT: 20
+MONS:   wyvern, lindwurm, fire dragon, storm dragon / fire dragon
+MONS:   golden dragon w:3 / fire dragon w:7
+KMONS:  S = Smaug the Golden
+KFEAT:  l = lava
+: lonely_mountain_theme(_G)
+: lonely_mountain_hoard_loot(_G)
+MAP
+ccccccccccccccccccccccccccc
+ccllc'$|..K...O...|*$'cllcc
+clcc'....4...$...4....'cclc
+clc'..3...$$'$'$$...3..'clc
+clc'....c...$S$...c....'clc
+clc'..5.c..$' '$..c.5..'clc
+clc'....ll..$$$..ll....'clc
+clc'..2..l.......l..2..'clc
+clcc'....c..3.3..c....'cclc
+ccllc..1...........1..cllcc
+ccccccccc+++++++++ccccccccc
+        c...@@@...c
+ENDMAP

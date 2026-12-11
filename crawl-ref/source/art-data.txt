@@ -2279,6 +2279,17 @@ TILE:    urand_diamond_edge
 TILE_EQ: CRYSTAL_SPEAR
 DESCRIP: A razor-sharp blade hewn from the Diamond Dragon's hoard. Cuts cleanly through heavy armour.
 
+ENUM:    ARKENSTONE
+NAME:    Arkenstone of Thrain
+OBJ:     OBJ_JEWELLERY/AMU_FAITH
+INT:     3
+FIRE:    1
+WILL:    2
+BOOL:    seeinv
+COLOUR:  WHITE
+TILE:    urand_air
+DESCRIP: The radiant Heart of the Mountain, recovered from Smaug's hoard. Grants Will++, rF+, See Invis, and +3 Int.
+
 # This entry must always be last.
 ENUM:   DUMMY2
 NAME:   DUMMY UNRANDART 2

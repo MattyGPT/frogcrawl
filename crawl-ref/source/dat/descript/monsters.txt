@@ -4269,3 +4269,29 @@ The Serpent of Chaos
 The primordial wyrm at the heart of the Courts of Chaos, wreathed in shifting
 prismatic fire and eldritch distortion.
 %%%%
+The Icky Queen
+
+A bloated, caustic sovereign of slimes and acid blobs that dissolves careless
+adventurers who delve into the Icky Cave without corrosion resistance.
+%%%%
+Grendel
+
+A monstrous amphibious brute stalking the flooded caverns of the Tidal Cave,
+commanding surging currents and savage jaws.
+%%%%
+Spulga
+
+A cunning deep troll priestess who rallies and bolsters the troll clans of the
+Troll Cave with earth magic and divine fury.
+%%%%
+Utgard-Loke
+
+The towering frost-giant lord of the Snow Castle, master of glacial storms and
+keeper of the Frost Rune of Zot.
+%%%%
+Smaug the Golden
+
+An immense, fire-breathing wyrm of legendary greed slumbering atop the vast
+treasures of the Lonely Mountain, guarding the Hoard Rune of Zot and the
+Arkenstone of Thrain.
+%%%%

@@ -7,6 +7,7 @@
 
 #include "frogcrawl.h"
 
+#include "branch.h"
 #include "options.h"
 #include "player.h"
 #include "skills.h"
@@ -543,6 +544,11 @@ bool frog_is_frog_branch(branch_type br)
     case BRANCH_CAMELOT:
     case BRANCH_WITCH_WOOD:
     case BRANCH_CRYSTAL_CASTLE:
+    case BRANCH_ICKY_CAVE:
+    case BRANCH_TIDAL_CAVE:
+    case BRANCH_TROLL_CAVE:
+    case BRANCH_SNOW_CASTLE:
+    case BRANCH_LONELY_MOUNTAIN:
         return true;
     default:
         return false;
@@ -553,10 +559,15 @@ int frog_branch_min_xl(branch_type br)
 {
     switch (br)
     {
-    case BRANCH_CAMELOT:        return 11;
-    case BRANCH_WITCH_WOOD:     return 13;
-    case BRANCH_CRYSTAL_CASTLE: return 18;
-    default:                    return 0;
+    case BRANCH_ICKY_CAVE:       return 7;
+    case BRANCH_TIDAL_CAVE:      return 8;
+    case BRANCH_CAMELOT:         return 11;
+    case BRANCH_TROLL_CAVE:      return 11;
+    case BRANCH_WITCH_WOOD:      return 13;
+    case BRANCH_SNOW_CASTLE:     return 13;
+    case BRANCH_LONELY_MOUNTAIN: return 14;
+    case BRANCH_CRYSTAL_CASTLE:  return 18;
+    default:                     return 0;
     }
 }
 
@@ -564,10 +575,15 @@ const char *frog_branch_reward_hint(branch_type br)
 {
     switch (br)
     {
-    case BRANCH_CAMELOT:        return "Reforge Anvil, Set";
-    case BRANCH_WITCH_WOOD:     return "Bramble Rune, Grimoires";
-    case BRANCH_CRYSTAL_CASTLE: return "Crystal Rune, Diamond Edge";
-    default:                    return "";
+    case BRANCH_ICKY_CAVE:       return "Alchemy Trove, rCorr Gear";
+    case BRANCH_TIDAL_CAVE:      return "Curing/XP Potions, Jewellery";
+    case BRANCH_CAMELOT:         return "Reforge Anvil, Set";
+    case BRANCH_TROLL_CAVE:      return "Reforge Anvil, Armoury";
+    case BRANCH_WITCH_WOOD:      return "Bramble Rune, Grimoires";
+    case BRANCH_SNOW_CASTLE:     return "Frost Rune, Cold Unrand";
+    case BRANCH_LONELY_MOUNTAIN: return "Hoard Rune, Arkenstone";
+    case BRANCH_CRYSTAL_CASTLE:  return "Crystal Rune, Diamond Edge";
+    default:                     return "";
     }
 }
 
@@ -577,9 +593,7 @@ string frog_branch_entry_warning(branch_type br)
     if (min_xl <= 0 || you.experience_level >= min_xl)
         return "";
 
-    const char *name = (br == BRANCH_CAMELOT) ? "Camelot"
-                     : (br == BRANCH_WITCH_WOOD) ? "the Witch-Wood"
-                     : "the Crystal Castle";
+    const char *name = branches[br].longname;
     return make_stringf(
         "[FROG WARNING] %s is recommended for XL %d+ (you are XL %d; rewards: %s).",
         name, min_xl, you.experience_level, frog_branch_reward_hint(br));

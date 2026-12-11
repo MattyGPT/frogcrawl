@@ -32,10 +32,24 @@
      1. DCSS 0.35.0 WebTiles Wire Key Dispatcher (`comm.send_message`)
      ------------------------------------------------------------------------ */
   let commRef = null;
-  if (typeof window.require === 'function') {
-    try {
-      window.require(['comm'], function (c) { commRef = c; });
-    } catch (_) {}
+  function resolveComm(cb) {
+    if (commRef && typeof commRef.send_message === 'function') {
+      if (cb) cb(commRef);
+      return commRef;
+    }
+    // Wait until RequireJS has loaded `client` + `jQuery` so we never trigger
+    // `comm` -> `contrib/jquery.json` before `window.jQuery` is defined.
+    if (typeof window.require === 'function' && window.jQuery && window.jQuery.toJSON) {
+      try {
+        window.require(['comm'], function (c) {
+          if (c && typeof c.send_message === 'function') {
+            commRef = c;
+            if (cb) cb(commRef);
+          }
+        });
+      } catch (_) {}
+    }
+    return commRef;
   }
 
   function sendKeycode(keycode) {
@@ -44,7 +58,8 @@
       commRef.send_message('key', { keycode: keycode });
       return;
     }
-    if (window.socket && window.socket.readyState === 1) {
+    resolveComm((c) => c.send_message('key', { keycode: keycode }));
+    if (!commRef && window.socket && window.socket.readyState === 1) {
       window.socket.send(JSON.stringify({ msg: 'key', keycode: keycode }));
     }
   }
@@ -55,7 +70,8 @@
       commRef.send_message('input', { text: text });
       return;
     }
-    if (window.socket && window.socket.readyState === 1) {
+    resolveComm((c) => c.send_message('input', { text: text }));
+    if (!commRef && window.socket && window.socket.readyState === 1) {
       window.socket.send(JSON.stringify({ msg: 'input', text: text }));
     }
   }
@@ -194,13 +210,28 @@
           return;
         }
         // Authenticate directly over active WebTiles socket via native token_login
-        if (commRef && typeof commRef.send_message === 'function') {
-          commRef.send_message('token_login', { cookie: data.cookie });
+        const startGuest = (c) => {
+          c.send_message('token_login', { cookie: data.cookie });
           window.setTimeout(() => {
-            commRef.send_message('play', { game_id: data.default_game || 'frogcrawl-0.1' });
+            c.send_message('play', { game_id: data.default_game || 'frogcrawl-0.1' });
           }, 350);
+        };
+        if (commRef && typeof commRef.send_message === 'function') {
+          startGuest(commRef);
         } else {
-          window.location.reload();
+          let handled = false;
+          resolveComm((c) => {
+            if (!handled) {
+              handled = true;
+              startGuest(c);
+            }
+          });
+          window.setTimeout(() => {
+            if (!handled) {
+              window.location.hash = '#play-' + (data.default_game || 'frogcrawl-0.1');
+              window.location.reload();
+            }
+          }, 500);
         }
       } catch (_) {
         btnGuest.textContent = 'Connection error — retry';

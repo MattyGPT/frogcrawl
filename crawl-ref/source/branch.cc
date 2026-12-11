@@ -69,6 +69,11 @@ static const branch_type logical_branch_order[] = {
     BRANCH_CAMELOT,
     BRANCH_WITCH_WOOD,
     BRANCH_CRYSTAL_CASTLE,
+    BRANCH_ICKY_CAVE,
+    BRANCH_TIDAL_CAVE,
+    BRANCH_TROLL_CAVE,
+    BRANCH_SNOW_CASTLE,
+    BRANCH_LONELY_MOUNTAIN,
 };
 COMPILE_CHECK(ARRAYSZ(logical_branch_order) == NUM_BRANCHES);
 
@@ -83,6 +88,8 @@ static const branch_type danger_branch_order[] = {
     BRANCH_SEWER,
     BRANCH_OSSUARY,
     BRANCH_BAILEY,
+    BRANCH_ICKY_CAVE,
+    BRANCH_TIDAL_CAVE,
     BRANCH_LAIR,
     BRANCH_NECROPOLIS,
     BRANCH_GAUNTLET,
@@ -90,11 +97,14 @@ static const branch_type danger_branch_order[] = {
     BRANCH_VOLCANO,
     BRANCH_ORC,
     BRANCH_CAMELOT,
+    BRANCH_TROLL_CAVE,
     BRANCH_SWAMP,
     BRANCH_SHOALS,
     BRANCH_SNAKE,
     BRANCH_SPIDER,
     BRANCH_WITCH_WOOD,
+    BRANCH_SNOW_CASTLE,
+    BRANCH_LONELY_MOUNTAIN,
     BRANCH_VAULTS,
     BRANCH_ELF,
     BRANCH_CRYPT,
@@ -188,8 +198,9 @@ vector<branch_type> random_choose_disabled_branches()
     }
     else if (preset == FROG_WORLD_FROG_FORWARD)
     {
-        // Frog-Forward: guarantee all 3 Frog branches; keep only 1 of 4
-        // vanilla Lair S-branches so total Lair S-branch count stays tight.
+        // Frog-Forward: guarantee ALL Frog branches (Tier 1, Tier 2, Tier 3,
+        // Tier 4); keep only 1 of 4 vanilla Lair S-branches so total Lair
+        // branch count stays tight.
         const int keep_pair = random_choose(0, 1);
         for (int i = 0; i < number_of_branch_swap_pairs; i++)
         {
@@ -204,9 +215,27 @@ vector<branch_type> random_choose_disabled_branches()
     }
     else
     {
-        // Curated Rotation (default): 2 of 4 vanilla Lair S-branches + Frog branches.
+        // Curated Rotation (default):
+        // - Tier 1 (D:5-8): 1 of 2 (Icky Cave / Tidal Cave)
+        // - Tier 2 (D:9-12): 1 of 2 (Camelot / Troll Cave)
+        // - Tier 3 Lair Vanilla: 2 of 4 (Swamp/Shoals + Spider/Snake)
+        // - Tier 3 Lair Frog: 1 of 3 (Witch-Wood / Snow Castle / Lonely Mountain)
+        disabled_branch.push_back(random_choose(BRANCH_ICKY_CAVE,
+                                                BRANCH_TIDAL_CAVE));
+        disabled_branch.push_back(random_choose(BRANCH_CAMELOT,
+                                                BRANCH_TROLL_CAVE));
         for (int i = 0; i < number_of_branch_swap_pairs; i++)
             disabled_branch.push_back(swap_branches[i][random_choose(0, 1)]);
+
+        static const branch_type frog_lair_pool[3] = {
+            BRANCH_WITCH_WOOD,
+            BRANCH_SNOW_CASTLE,
+            BRANCH_LONELY_MOUNTAIN,
+        };
+        const int keep_frog_lair = random2(3);
+        for (int i = 0; i < 3; i++)
+            if (i != keep_frog_lair)
+                disabled_branch.push_back(frog_lair_pool[i]);
     }
 
     // Descent mode disables some other branches for dungeon structure reasons
@@ -263,7 +292,19 @@ bool is_random_subbranch(branch_type branch)
         }
     }
 
-    return false;
+    switch (branch)
+    {
+    case BRANCH_ICKY_CAVE:
+    case BRANCH_TIDAL_CAVE:
+    case BRANCH_CAMELOT:
+    case BRANCH_TROLL_CAVE:
+    case BRANCH_WITCH_WOOD:
+    case BRANCH_SNOW_CASTLE:
+    case BRANCH_LONELY_MOUNTAIN:
+        return true;
+    default:
+        return false;
+    }
 }
 
 bool is_connected_branch(const Branch *branch)

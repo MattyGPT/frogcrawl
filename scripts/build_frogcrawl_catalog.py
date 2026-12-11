@@ -64,18 +64,48 @@ DEFAULT_FLOOR_WALL = {
     "BRANCH_CAMELOT": ({"a": 0, "c": 1, "r": 0, "tint": "FFFFFF"}, {"a": 0, "c": 28, "r": 0, "tint": "FFFFFF"}),
     "BRANCH_WITCH_WOOD": ({"a": 0, "c": 5, "r": 0, "tint": "FFFFFF"}, {"a": 0, "c": 16, "r": 1, "tint": "FFFFFF"}),
     "BRANCH_CRYSTAL_CASTLE": ({"a": 0, "c": 12, "r": 0, "tint": "FFFFFF"}, {"a": 0, "c": 3, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_ICKY_CAVE": ({"a": 0, "c": 16, "r": 0, "tint": "FFFFFF"}, {"a": 0, "c": 7, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_TIDAL_CAVE": ({"a": 0, "c": 14, "r": 0, "tint": "B8E4FF"}, {"a": 0, "c": 15, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_TROLL_CAVE": ({"a": 0, "c": 4, "r": 0, "tint": "FFFFFF"}, {"a": 0, "c": 6, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_SNOW_CASTLE": ({"a": 0, "c": 9, "r": 0, "tint": "FFFFFF"}, {"a": 0, "c": 2, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_LONELY_MOUNTAIN": ({"a": 0, "c": 13, "r": 0, "tint": "FFE4B5"}, {"a": 0, "c": 10, "r": 1, "tint": "FFFFFF"}),
 }
 
 FROG_BRANCH_META = {
+    "BRANCH_ICKY_CAVE": {
+        "guardian": "The Icky Queen",
+        "rewards": ["Alchemy Trove", "rCorr Gear"],
+        "rec_xl": "XL 7-10",
+    },
+    "BRANCH_TIDAL_CAVE": {
+        "guardian": "Grendel",
+        "rewards": ["Curing & XP Potions", "Jewellery Cache"],
+        "rec_xl": "XL 8-12",
+    },
     "BRANCH_CAMELOT": {
         "guardian": "Arthur Pendragon",
         "rewards": ["Reforge Anvil", "Mirror Shield of Camelot", "Set Pieces"],
+        "rec_xl": "XL 11-16",
+    },
+    "BRANCH_TROLL_CAVE": {
+        "guardian": "Spulga",
+        "rewards": ["Reforge Anvil", "Armourer Shops"],
         "rec_xl": "XL 11-16",
     },
     "BRANCH_WITCH_WOOD": {
         "guardian": "Gertrude & Shelob",
         "rewards": ["Bramble Rune", "Coven Grimoires", "Branded Staves"],
         "rec_xl": "XL 13-18",
+    },
+    "BRANCH_SNOW_CASTLE": {
+        "guardian": "Utgard-Loke",
+        "rewards": ["Frost Rune", "Cold Unrandarts"],
+        "rec_xl": "XL 13-19",
+    },
+    "BRANCH_LONELY_MOUNTAIN": {
+        "guardian": "Smaug the Golden",
+        "rewards": ["Hoard Rune", "Arkenstone of Thrain", "Gold Hoard"],
+        "rec_xl": "XL 14-20",
     },
     "BRANCH_CRYSTAL_CASTLE": {
         "guardian": "The Diamond Dragon",

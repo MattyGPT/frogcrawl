@@ -4123,6 +4123,12 @@ colour_t item_def::rune_colour() const
         case RUNE_CRYSTAL:                  // crystal
             return ETC_CRYSTAL;
 
+        case RUNE_FROST:                    // frost
+            return ETC_ICE;
+
+        case RUNE_HOARD:                    // hoard
+            return ETC_GOLD;
+
         case RUNE_SHOALS:                   // barnacled
             return ETC_WATER;
 

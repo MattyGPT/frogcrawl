@@ -373,6 +373,16 @@ tileidx_t tileidx_feature_base(dungeon_feature_type feat)
         return TILE_DNGN_ENTER_WITCH_WOOD;
     case DNGN_ENTER_CRYSTAL_CASTLE:
         return TILE_DNGN_ENTER_CRYSTAL_CASTLE;
+    case DNGN_ENTER_ICKY_CAVE:
+        return TILE_DNGN_ENTER_ICKY_CAVE;
+    case DNGN_ENTER_TIDAL_CAVE:
+        return TILE_DNGN_ENTER_TIDAL_CAVE;
+    case DNGN_ENTER_TROLL_CAVE:
+        return TILE_DNGN_ENTER_TROLL_CAVE;
+    case DNGN_ENTER_SNOW_CASTLE:
+        return TILE_DNGN_ENTER_SNOW_CASTLE;
+    case DNGN_ENTER_LONELY_MOUNTAIN:
+        return TILE_DNGN_ENTER_LONELY_MOUNTAIN;
     case DNGN_ENTER_DEPTHS:
         return TILE_DNGN_ENTER_DEPTHS;
     case DNGN_ENTER_VAULTS:
@@ -440,6 +450,16 @@ tileidx_t tileidx_feature_base(dungeon_feature_type feat)
         return TILE_DNGN_EXIT_WITCH_WOOD;
     case DNGN_EXIT_CRYSTAL_CASTLE:
         return TILE_DNGN_EXIT_CRYSTAL_CASTLE;
+    case DNGN_EXIT_ICKY_CAVE:
+        return TILE_DNGN_EXIT_ICKY_CAVE;
+    case DNGN_EXIT_TIDAL_CAVE:
+        return TILE_DNGN_EXIT_TIDAL_CAVE;
+    case DNGN_EXIT_TROLL_CAVE:
+        return TILE_DNGN_EXIT_TROLL_CAVE;
+    case DNGN_EXIT_SNOW_CASTLE:
+        return TILE_DNGN_EXIT_SNOW_CASTLE;
+    case DNGN_EXIT_LONELY_MOUNTAIN:
+        return TILE_DNGN_EXIT_LONELY_MOUNTAIN;
     case DNGN_EXIT_DEPTHS:
         return TILE_DNGN_RETURN_DEPTHS;
     case DNGN_EXIT_VAULTS:
@@ -3723,6 +3743,8 @@ static tileidx_t _tileidx_uncollected_rune(const item_def &item)
     case RUNE_ELF:         return TILE_UNCOLLECTED_RUNE_ELVEN;
     case RUNE_BRAMBLE:     return TILE_UNCOLLECTED_RUNE_BRAMBLE;
     case RUNE_CRYSTAL:     return TILE_UNCOLLECTED_RUNE_CRYSTAL;
+    case RUNE_FROST:       return TILE_UNCOLLECTED_RUNE_FROST;
+    case RUNE_HOARD:       return TILE_UNCOLLECTED_RUNE_HOARD;
 
     case RUNE_FOREST:
     default:               return TILE_MISC_UNCOLLECTED_RUNE_OF_ZOT;
@@ -3759,6 +3781,8 @@ static tileidx_t _tileidx_rune(const item_def &item)
     case RUNE_ELF:         return TILE_RUNE_ELVEN;
     case RUNE_BRAMBLE:     return TILE_RUNE_BRAMBLE;
     case RUNE_CRYSTAL:     return TILE_RUNE_CRYSTAL;
+    case RUNE_FROST:       return TILE_RUNE_FROST;
+    case RUNE_HOARD:       return TILE_RUNE_HOARD;
 
     case RUNE_FOREST:
     default:               return TILE_MISC_RUNE_OF_ZOT;
@@ -5059,6 +5083,16 @@ tileidx_t tileidx_branch(const branch_type br)
         return TILE_DNGN_ENTER_WITCH_WOOD;
     case BRANCH_CRYSTAL_CASTLE:
         return TILE_DNGN_ENTER_CRYSTAL_CASTLE;
+    case BRANCH_ICKY_CAVE:
+        return TILE_DNGN_ENTER_ICKY_CAVE;
+    case BRANCH_TIDAL_CAVE:
+        return TILE_DNGN_ENTER_TIDAL_CAVE;
+    case BRANCH_TROLL_CAVE:
+        return TILE_DNGN_ENTER_TROLL_CAVE;
+    case BRANCH_SNOW_CASTLE:
+        return TILE_DNGN_ENTER_SNOW_CASTLE;
+    case BRANCH_LONELY_MOUNTAIN:
+        return TILE_DNGN_ENTER_LONELY_MOUNTAIN;
     case BRANCH_VAULTS:
         return TILE_DNGN_ENTER_VAULTS;
     case BRANCH_CRYPT:

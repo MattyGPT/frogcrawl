@@ -1,0 +1,22 @@
+name: "Utgard-Loke"
+enum: utgard_loke
+glyph: {char: "C", colour: white}
+flags: [fighter, see_invis, speaks, warm_blood, unique, male]
+resists: {cold: 3, fire: -1, elec: 1}
+exp: 2450
+genus: giant
+will: 160
+attacks:
+ - {type: hit, flavour: cold, damage: 38}
+ - {type: hit, damage: 26}
+hd: 18
+hp_10x: 2150
+ac: 16
+ev: 11
+spells: frost_giant
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: giant
+shape: humanoid
+tile: frost_giant

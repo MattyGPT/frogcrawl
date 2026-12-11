@@ -494,6 +494,56 @@ const Branch branches[NUM_BRANCHES] =
       { BRANCH_DEPTHS }
     },
 
+    { BRANCH_ICKY_CAVE, BRANCH_DUNGEON, 5, 8, 2, 7,
+      brflag::none,
+      DNGN_ENTER_ICKY_CAVE, DNGN_EXIT_ICKY_CAVE, NUM_FEATURES,
+      "Icky Cave", "the Icky Cave", "IckyCave",
+      "A pungent wave of acid and ooze greets you as you descend into the Icky Cave.",
+      LIGHTGREEN, GREEN,
+      '1', {}, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DUNGEON }
+    },
+
+    { BRANCH_TIDAL_CAVE, BRANCH_DUNGEON, 5, 8, 3, 8,
+      brflag::none,
+      DNGN_ENTER_TIDAL_CAVE, DNGN_EXIT_TIDAL_CAVE, NUM_FEATURES,
+      "Tidal Cave", "the Tidal Cave", "TidalCave",
+      "Cold salt spray echoes through the flooded grottoes of the Tidal Cave.",
+      LIGHTBLUE, CYAN,
+      '2', {}, branch_noise::loud, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DUNGEON }
+    },
+
+    { BRANCH_TROLL_CAVE, BRANCH_DUNGEON, 9, 12, 3, 12,
+      brflag::none,
+      DNGN_ENTER_TROLL_CAVE, DNGN_EXIT_TROLL_CAVE, NUM_FEATURES,
+      "Troll Cave", "the Troll Cave", "TrollCave",
+      "Deep guttural bellows rumble through the boulder-strewn halls of the Troll Cave.",
+      BROWN, LIGHTGREY,
+      '3', {}, branch_noise::loud, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DUNGEON }
+    },
+
+    { BRANCH_SNOW_CASTLE, BRANCH_LAIR, 2, 4, 4, 15,
+      brflag::none,
+      DNGN_ENTER_SNOW_CASTLE, DNGN_EXIT_SNOW_CASTLE, NUM_FEATURES,
+      "Snow Castle", "the Snow Castle", "SnowCastle",
+      "Biting polar gales howl across the glacial ramparts of the Snow Castle.",
+      WHITE, LIGHTCYAN,
+      '4', { RUNE_FROST }, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_LAIR }
+    },
+
+    { BRANCH_LONELY_MOUNTAIN, BRANCH_LAIR, 2, 4, 4, 15,
+      brflag::none,
+      DNGN_ENTER_LONELY_MOUNTAIN, DNGN_EXIT_LONELY_MOUNTAIN, NUM_FEATURES,
+      "Lonely Mountain", "the Lonely Mountain", "LonelyMountain",
+      "Glittering veins of gold and ancient smoke linger inside the Lonely Mountain.",
+      YELLOW, LIGHTRED,
+      '5', { RUNE_HOARD }, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_LAIR }
+    },
+
 };
 
 /*

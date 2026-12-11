@@ -1,0 +1,24 @@
+name: "Grendel"
+enum: grendel
+glyph: {char: "T", colour: lightcyan}
+flags: [see_invis, speaks, warm_blood, unique, male]
+habitat: amphibious
+resists: {cold: 1, elec: 1, poison: 1}
+exp: 980
+genus: troll
+will: 80
+attacks:
+ - {type: bite, damage: 24}
+ - {type: claw, damage: 20}
+ - {type: claw, damage: 20}
+hd: 12
+hp_10x: 1320
+ac: 8
+ev: 9
+spells: water_nymph
+shout: roar
+intelligence: human
+uses: open_doors
+size: large
+shape: humanoid
+tile: deep_troll

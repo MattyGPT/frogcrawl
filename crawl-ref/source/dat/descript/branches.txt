@@ -344,3 +344,33 @@ A dazzling three-floor fortress of translucent glass walls and prismatic
 refraction branching off the Depths. Deep inside the Crystal Sanctum sleeps The
 Diamond Dragon, guardian of the Crystal Rune of Zot and Diamond Edge.
 %%%%
+Icky Cave
+
+A damp two-floor cavern of corrosive jellies, slimes, and acid blobs branching
+off the upper Dungeon. At its heart rules The Icky Queen, guarding a trove of
+alchemical gear and corrosion resistance.
+%%%%
+Tidal Cave
+
+A three-floor flooded grotto of surging tides, merfolk, and electric eels
+branching off the upper Dungeon. Deep inside lurks Grendel, guarding caches of
+potions and rare jewellery.
+%%%%
+Troll Cave
+
+A three-floor subterranean stronghold of regenerating rock and deep trolls
+branching off the lower Dungeon. Spulga presides over its deepest hall, where
+an armoury and a Reforge Anvil await victorious challengers.
+%%%%
+Snow Castle
+
+A bitter four-floor ice citadel of frost giants, rime drakes, and blizzard
+demons branching off the Lair of Beasts. Utgard-Loke guards the Frost Rune of
+Zot within its glacial keep.
+%%%%
+Lonely Mountain
+
+A smouldering four-floor cavern of fire drakes and ancient wyrms branching off
+the Lair of Beasts. Smaug the Golden sleeps atop the Hoard Rune of Zot and the
+radiant Arkenstone of Thrain.
+%%%%

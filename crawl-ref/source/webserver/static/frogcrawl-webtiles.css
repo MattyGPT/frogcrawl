@@ -57,6 +57,34 @@ body.fc-has-topbar #lobby {
   padding-top: 52px;
 }
 
+/* Keep the live WebTiles viewport (#game, #right_column/#stats, #crt, .ui-popup)
+   cleanly below the 40px fixed #fc-topbar so HP/Magic/stats and popups are never
+   clipped. pointer-events: none on #game prevents the empty container from
+   intercepting clicks on #lobby when not in-game. */
+body.fc-has-topbar #game {
+  position: fixed;
+  top: 40px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(100vh - 40px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body.fc-has-topbar #game > * {
+  pointer-events: auto;
+}
+
+body.fc-has-topbar #ui-stack .ui-popup,
+body.fc-has-topbar #ui-stack .ui-popup-overlay {
+  top: 40px !important;
+}
+
+body.fc-has-topbar #crt {
+  max-height: calc(100vh - 40px);
+}
+
 .fc-bar-left,
 .fc-bar-right {
   display: inline-flex;

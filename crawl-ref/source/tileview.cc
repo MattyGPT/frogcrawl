@@ -143,6 +143,31 @@ void tile_default_flv(branch_type br, tile_flavour &flv)
         flv.floor = TILE_FLOOR_CRYSTAL;
         return;
 
+    case BRANCH_ICKY_CAVE:
+        flv.wall  = TILE_WALL_SLIME;
+        flv.floor = TILE_FLOOR_SLIME;
+        return;
+
+    case BRANCH_TIDAL_CAVE:
+        flv.wall  = TILE_WALL_SHOALS;
+        flv.floor = TILE_FLOOR_SAND;
+        return;
+
+    case BRANCH_TROLL_CAVE:
+        flv.wall  = TILE_WALL_ORC;
+        flv.floor = TILE_FLOOR_PEBBLE_BROWN;
+        return;
+
+    case BRANCH_SNOW_CASTLE:
+        flv.wall  = TILE_WALL_ICE;
+        flv.floor = TILE_FLOOR_ICE;
+        return;
+
+    case BRANCH_LONELY_MOUNTAIN:
+        flv.wall  = TILE_WALL_TOMB;
+        flv.floor = TILE_FLOOR_SANDSTONE;
+        return;
+
     case BRANCH_TARTARUS:
         flv.wall  = TILE_WALL_COBALT_ROCK;
         flv.floor = TILE_FLOOR_BLACK_COBALT;

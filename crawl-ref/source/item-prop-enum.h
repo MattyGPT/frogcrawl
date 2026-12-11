@@ -414,6 +414,8 @@ enum rune_type
     RUNE_FOREST, // only used in sprints
     RUNE_BRAMBLE,
     RUNE_CRYSTAL,
+    RUNE_FROST,
+    RUNE_HOARD,
     NUM_RUNE_TYPES
 };
 

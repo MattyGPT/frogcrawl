@@ -1,0 +1,133 @@
+###############################################################################
+# snow_castle.des: Entries, arrival, doorless frozen citadel halls, and
+#                  Utgard-Loke's Glacial Keep for FrogCrawl's Snow Castle
+#                  Lair S-branch (4 floors off Lair:2-4; Frost Rune).
+#
+#  <<1>>   Branch entries (Lair:2-4)
+#  <<2>>   SnowCastle:1 arrival courtyard
+#  <<3>>   Mid-floor doorless ice halls & frost-giant bastions
+#  <<4>>   SnowCastle:$ End Vault (Utgard-Loke's Keep + Frost Rune)
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function snow_castle_theme(e)
+  e.tile("x = wall_ice_block")
+  e.tile("c = wall_icy_stone")
+  e.ftile(".1234567890$*|%@<>OU = floor_ice")
+  e.ftile("' = floor_pebble_lightcyan")
+end
+
+function snow_castle_rune_loot(e)
+  e.kitem("O = frost rune of Zot")
+  e.kitem("F = long sword good_item ego:freezing / battleaxe good_item ego:freezing / " ..
+               "morningstar good_item ego:freezing / ice dragon scales good_item")
+  e.kitem("| = superb_item / potion of resistance pre_id")
+  e.kitem("* = star_item")
+end
+}}
+
+###############################################################################
+# <<1>> Snow Castle branch entries (placed in Lair:2-4)
+###############################################################################
+
+NAME:   snow_castle_entry_dummy
+TAGS:   snow_castle_entry transparent
+KFEAT:  O = enter_snow_castle
+MAP
+O
+ENDMAP
+
+NAME:   snow_castle_entry_frost_arch
+TAGS:   snow_castle_entry patrolling no_monster_gen transparent
+MONS:   ice beast / rime drake, freezing wraith w:4 / ice beast
+KFEAT:  O = enter_snow_castle
+KFEAT:  W = shallow_water
+: snow_castle_theme(_G)
+MAP
+  ccccccc
+ cc..1..cc
+ c.W'''W.c
+ c.'2O1'.c
+ c.W'''W.c
+ cc..@..cc
+   ..@..
+ENDMAP
+
+###############################################################################
+# <<2>> SnowCastle:1 arrival courtyard (doorless citadel)
+###############################################################################
+
+NAME:   snow_castle_arrival_bastion
+TAGS:   uniq_snow_castle_entry patrolling no_monster_gen
+PLACE:  SnowCastle:1
+ORIENT: float
+MONS:   ice beast, rime drake
+KFEAT:  W = shallow_water
+: snow_castle_theme(_G)
+MAP
+ccccccccccccc
+c..1..W..1..c
+c....'''....c
+c..x..{..x..c
+c....2.2....c
+cccc.....cccc
+    ..@..
+ENDMAP
+
+###############################################################################
+# <<3>> Snow Castle mid-floor vaults (open doorless ice arenas)
+###############################################################################
+
+default-depth: SnowCastle
+
+NAME:   snow_castle_glacial_court
+TAGS:   patrolling no_monster_gen transparent
+WEIGHT: 15
+MONS:   rime drake, freezing wraith, frost giant / ice devil w:6
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: snow_castle_theme(_G)
+MAP
+cccc...ccc...cccc
+c..1...'''...1..c
+c..W.2.'3'.2.W..c
+...w...*'*...w...
+c..W.2.'''..2W..c
+c..1...'''...1..c
+cccc...ccc...cccc
+ENDMAP
+
+###############################################################################
+# <<4>> SnowCastle:$ End Vault -- Utgard-Loke's Glacial Keep (Frost Rune)
+###############################################################################
+
+default-depth:
+
+NAME:   snow_castle_end_utgard_keep
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  SnowCastle:$
+ORIENT: float
+WEIGHT: 20
+MONS:   rime drake, freezing wraith, ice devil, frost giant
+MONS:   blizzard demon / frost giant
+KMONS:  U = Utgard-Loke
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: snow_castle_theme(_G)
+: snow_castle_rune_loot(_G)
+MAP
+ccccccccccccccccccccccc
+ccWWc..F...O...|..cWWcc
+cWcc'...4..*..4...'ccWc
+cWc'..3....U....3..'cWc
+cWc'....x.....x....'cWc
+cWc'..5.x.'''.x.5..'cWc
+cWc'....WW'''WW....'cWc
+cWc'..2..w'''w..2..'cWc
+cWcc'....W.4.W....'ccWc
+ccWWc..1.......1..cWWcc
+ccccccc.........ccccccc
+      c...@@@...c
+ENDMAP
