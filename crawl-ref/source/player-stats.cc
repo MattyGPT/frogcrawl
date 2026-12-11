@@ -7,6 +7,7 @@
 #include "delay.h"
 #include "duration-type.h"
 #include "files.h"
+#include "frog-systems.h"
 #include "god-passive.h"
 #include "hints.h"
 #include "libutil.h"
@@ -38,7 +39,14 @@ static int _stat_modifier(stat_type stat, bool innate_only);
  */
 int player::stat(stat_type s, bool nonneg, bool innate_only) const
 {
-    const int val = min(base_stats[s] + _stat_modifier(s, innate_only), MAX_STAT_VALUE);
+    int val = base_stats[s] + _stat_modifier(s, innate_only);
+    if (!innate_only)
+    {
+        val += frog_altar_smash_stat_bonus(s);
+        if (s == STAT_INT)
+            val += frog_set_int_bonus();
+    }
+    val = min(val, MAX_STAT_VALUE);
     return nonneg ? max(val, 0) : val;
 }
 

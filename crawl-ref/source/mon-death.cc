@@ -32,6 +32,7 @@
 #include "env.h"
 #include "evoke.h"
 #include "fineff.h"
+#include "frog-systems.h"
 #include "god-abil.h"
 #include "god-companions.h"
 #include "god-conduct.h"
@@ -273,6 +274,9 @@ static void _give_player_experience(int experience, killer_type killer,
         return;
 
     const unsigned int exp_gain = gain_exp(experience);
+
+    if (killer == KILL_YOU || killer == KILL_YOU_MISSILE)
+        frog_pakellas_on_kill(max(1, experience / 20));
 
     kill_category kc =
             (killer == KILL_YOU || killer == KILL_YOU_MISSILE) ? KC_YOU :

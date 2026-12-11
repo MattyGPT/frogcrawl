@@ -33,6 +33,7 @@
 #include "equipment-slot.h"
 #include "fight.h"
 #include "fineff.h"
+#include "frog-systems.h"
 #include "fprop.h"
 #include "ghost.h"
 #include "god-abil.h"
@@ -3678,7 +3679,7 @@ int monster::res_fire() const
     else if (u > 3)
         u = 3;
 
-    return u;
+    return frog_shredded_res(*this, u);
 }
 
 int monster::res_steam() const
@@ -3733,7 +3734,7 @@ int monster::res_cold() const
     else if (u > 3)
         u = 3;
 
-    return u;
+    return frog_shredded_res(*this, u);
 }
 
 int monster::res_elec() const
@@ -3830,8 +3831,8 @@ int monster::res_poison(bool include_temp) const
     // Monsters can have multiple innate levels of poison resistance, but
     // like players, equipment doesn't stack.
     if (u > 0)
-        return 1;
-    return u;
+        u = 1;
+    return frog_shredded_res(*this, u);
 }
 
 bool monster::res_sticky_flame() const

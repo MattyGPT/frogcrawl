@@ -18,6 +18,7 @@
 #include "english.h"
 #include "env.h"
 #include "fight.h"
+#include "frog-systems.h"
 #include "god-abil.h" // RU_SAC_XP_LEVELS
 #include "god-conduct.h"
 #include "god-item.h"
@@ -207,12 +208,16 @@ static random_var _player_attack_delay(bool melee_only, bool include_temp = true
         primary, melee_only, include_temp);
 
     const item_def *offhand = you.offhand_weapon();
-    if (!offhand || is_melee_weapon(*offhand) != is_melee_weapon(*primary))
+    if (!offhand || !primary || is_melee_weapon(*offhand) != is_melee_weapon(*primary))
         return primary_delay;
 
     const random_var offhand_delay = you.attack_delay_with(
         offhand, melee_only, include_temp);
-    return div_rand_round(primary_delay + offhand_delay, 2);
+    random_var total = div_rand_round(primary_delay + offhand_delay, 2);
+    const int pen = frog_dual_wield_delay_penalty(primary, offhand);
+    if (pen > 0)
+        total += random_var(pen);
+    return total;
 }
 
 /**
@@ -359,7 +364,7 @@ item_def* player::body_armour() const
 // Returns the second weapon in the player's weapon slot (if one exists).
 item_def *player::offhand_weapon() const
 {
-    if (!you.has_mutation(MUT_WIELD_OFFHAND))
+    if (!frog_can_dual_wield())
         return nullptr;
 
     vector<item_def*> wpn = you.equipment.get_slot_items(SLOT_WEAPON);

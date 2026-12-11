@@ -2145,6 +2145,129 @@ BOOL:    rampage
 DESCRIP: SecondWind: When you are badly injured, it rapidly regenerates a
  percentage of your health.
 
+# FrogCrawl Multi-Piece Artifact Sets (4 sets x 3 pieces = 12 unrandarts)
+
+ENUM:    GOLEM_HELM
+NAME:    Golem Mech-Helm
+OBJ:     OBJ_ARMOUR/ARM_HELMET
+PLUS:    +2
+AC:      2
+COLOUR:  LIGHTGREY
+TILE:    urand_etheric_cage
+TILE_EQ: ETHERIC_CAGE
+DESCRIP: Part of the Golem Mech-Panoply set (2pc: +4 AC, rCorr, rF+; 3pc: +8 AC, +20 Max HP, Clarity, halved Bunker cooldown).
+
+ENUM:    GOLEM_PLATE
+NAME:    Golem Mech-Plate
+OBJ:     OBJ_ARMOUR/ARM_PLATE_ARMOUR
+PLUS:    +6
+STR:     2
+COLOUR:  LIGHTGREY
+TILE:    urand_talos
+TILE_EQ: TALOS
+DESCRIP: Part of the Golem Mech-Panoply set (2pc: +4 AC, rCorr, rF+; 3pc: +8 AC, +20 Max HP, Clarity, halved Bunker cooldown).
+
+ENUM:    GOLEM_GAUNTLETS
+NAME:    Golem Mech-Gauntlets
+OBJ:     OBJ_ARMOUR/ARM_GLOVES
+PLUS:    +2
+SLAY:    2
+COLOUR:  LIGHTGREY
+TILE:    urand_war
+TILE_EQ: GLOVE_BLACK
+DESCRIP: Part of the Golem Mech-Panoply set (2pc: +4 AC, rCorr, rF+; 3pc: +8 AC, +20 Max HP, Clarity, halved Bunker cooldown).
+
+ENUM:    ARCHMAGE_STAFF
+NAME:    Archmage's Sceptre
+OBJ:     OBJ_WEAPONS/WPN_QUARTERSTAFF
+PLUS:    +5
+INT:     3
+COLOUR:  LIGHTMAGENTA
+TILE:    spwpn_staff_of_olgreb
+TILE_EQ: OLGREB
+DESCRIP: Part of the Archmage's Regalia set (2pc: +3 Int, +10% Max MP; 3pc: +15% spellpower, +1 MP regen, Will+).
+
+ENUM:    ARCHMAGE_ROBE
+NAME:    Archmage's Mantle
+OBJ:     OBJ_ARMOUR/ARM_ROBE
+PLUS:    +3
+MP:      9
+COLOUR:  LIGHTMAGENTA
+TILE:    urand_augmentation
+TILE_EQ: AUGMENTATION
+DESCRIP: Part of the Archmage's Regalia set (2pc: +3 Int, +10% Max MP; 3pc: +15% spellpower, +1 MP regen, Will+).
+
+ENUM:    ARCHMAGE_HAT
+NAME:    Archmage's Diadem
+OBJ:     OBJ_ARMOUR/ARM_HAT
+PLUS:    +2
+INT:     2
+COLOUR:  LIGHTMAGENTA
+TILE:    urand_dyrovepreva
+TILE_EQ: DYROVEPREVA
+DESCRIP: Part of the Archmage's Regalia set (2pc: +3 Int, +10% Max MP; 3pc: +15% spellpower, +1 MP regen, Will+).
+
+ENUM:    OLYMPIAN_SPEAR
+NAME:    Olympian Trident
+OBJ:     OBJ_WEAPONS/WPN_TRIDENT
+PLUS:    +7
+BRAND:   SPWPN_ELECTROCUTION
+COLOUR:  YELLOW
+TILE:    urand_octopus_king
+TILE_EQ: TRIDENT_OCTOPUS_KING
+DESCRIP: Part of the Olympian Aegis set (2pc: +4 Slay, rElec, Reflect; 3pc: +4 EV, rC+, Lightning Retaliation).
+
+ENUM:    MIRROR_SHIELD_CAMELOT
+NAME:    Mirror Shield of Camelot
+OBJ:     OBJ_ARMOUR/ARM_KITE_SHIELD
+PLUS:    +6
+BRAND:   SPARM_REFLECTION
+WILL:    1
+COLOUR:  WHITE
+TILE:    urand_resistance
+TILE_EQ: KITE_SHIELD_OF_RESISTANCE
+DESCRIP: Arthur Pendragon's gleaming shield. Part of the Olympian Aegis set (2pc: +4 Slay, rElec, Reflect; 3pc: +4 EV, rC+, Lightning Retaliation).
+
+ENUM:    OLYMPIAN_CLOAK
+NAME:    Olympian Mantle
+OBJ:     OBJ_ARMOUR/ARM_CLOAK
+PLUS:    +2
+EV:      2
+COLOUR:  YELLOW
+TILE:    urand_flash
+TILE_EQ: RED
+DESCRIP: Part of the Olympian Aegis set (2pc: +4 Slay, rElec, Reflect; 3pc: +4 EV, rC+, Lightning Retaliation).
+
+ENUM:    SHADOWSTALKER_DAGGER
+NAME:    Shadowstalker's Fang
+OBJ:     OBJ_WEAPONS/WPN_DAGGER
+PLUS:    +7
+BRAND:   SPWPN_VENOM
+COLOUR:  DARKGREY
+TILE:    urand_spriggans_knife
+TILE_EQ: SPRIGGANS_KNIFE
+DESCRIP: Part of the Shadowstalker's Kit set (2pc: Stealth++, See Invis; 3pc: +5 EV, +20% stab damage, Shadow Step).
+
+ENUM:    SHADOWSTALKER_ARMOUR
+NAME:    Shadowstalker's Leathers
+OBJ:     OBJ_ARMOUR/ARM_LEATHER_ARMOUR
+PLUS:    +4
+STEALTH: 1
+COLOUR:  DARKGREY
+TILE:    urand_salamander
+TILE_EQ: LEATHER_RED
+DESCRIP: Part of the Shadowstalker's Kit set (2pc: Stealth++, See Invis; 3pc: +5 EV, +20% stab damage, Shadow Step).
+
+ENUM:    SHADOWSTALKER_BOOTS
+NAME:    Shadowstalker's Boots
+OBJ:     OBJ_ARMOUR/ARM_BOOTS
+PLUS:    +2
+DEX:     2
+COLOUR:  DARKGREY
+TILE:    urand_spider
+TILE_EQ: SPIDER
+DESCRIP: Part of the Shadowstalker's Kit set (2pc: Stealth++, See Invis; 3pc: +5 EV, +20% stab damage, Shadow Step).
+
 # This entry must always be last.
 ENUM:   DUMMY2
 NAME:   DUMMY UNRANDART 2

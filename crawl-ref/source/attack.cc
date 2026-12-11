@@ -24,6 +24,7 @@
 #include "exercise.h"
 #include "fight.h"
 #include "fineff.h"
+#include "frog-systems.h"
 #include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-conduct.h"
@@ -1443,6 +1444,10 @@ int attack::player_stab_weapon_bonus(int damage)
 
     if (frog_personality() == PERS_SNEAKY)
         damage = div_rand_round(damage * 115, 100);
+
+    const int set_stab = frog_set_stab_pct();
+    if (set_stab > 0)
+        damage = div_rand_round(damage * (100 + set_stab), 100);
 
     return damage;
 }

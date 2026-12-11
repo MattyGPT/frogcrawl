@@ -20,6 +20,7 @@
 #include "coordit.h"
 #include "directn.h"
 #include "env.h"
+#include "frog-systems.h"
 #include "god-conduct.h"
 #include "god-passive.h"
 #include "god-abil.h"
@@ -561,6 +562,11 @@ int spell_mana(spell_type which_spell, bool real_spell)
         if (you.has_mutation(MUT_EFFICIENT_MAGIC))
             cost = max(1, cost - you.get_mutation_level(MUT_EFFICIENT_MAGIC));
 
+        if (frog_player_has_staff_brand(FROG_STAFF_WARPED))
+            cost += 1;
+        if (level >= 3 && frog_player_has_staff_brand(FROG_STAFF_ENERGETIC))
+            cost = max(1, cost - 1);
+
         if (you.duration[DUR_BRILLIANCE] || you.unrand_equipped(UNRAND_FOLLY))
             cost = cost/2 + cost%2; // round up
 
@@ -1085,6 +1091,12 @@ int calc_spell_range(spell_type spell, int pow,
     {
         maxrange++;
         minrange++;
+    }
+
+    if (frog_player_has_staff_brand(FROG_STAFF_SCOPED) && maxrange > 1)
+    {
+        maxrange += 2;
+        minrange += 2;
     }
 
     if (minrange == maxrange)

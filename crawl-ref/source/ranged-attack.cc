@@ -14,6 +14,7 @@
 #include "env.h"
 #include "fight.h"
 #include "fprop.h"
+#include "frog-systems.h"
 #include "god-conduct.h"
 #include "item-prop.h"
 #include "message.h"
@@ -342,6 +343,7 @@ bool ranged_attack::handle_phase_hit()
     {
         behaviour_event(defender->as_monster(), ME_WHACK, attacker,
                         coord_def());
+        frog_try_sling_ricochet(*attacker, *defender, damage_done);
     }
 
     return true;
@@ -402,6 +404,13 @@ int ranged_attack::player_apply_final_multipliers(int damage, bool /*aux*/)
     {
         damage = player_archery_damage_bonus(damage, true);
         damage = apply_rev_penalty(damage);
+        if (attacker && defender)
+        {
+            const int dist = grid_distance(attacker->pos(), defender->pos());
+            const int mult = frog_ranged_sweet_spot_mult(dist);
+            if (mult != 100)
+                damage = div_rand_round(damage * mult, 100);
+        }
     }
     if (you.wearing_ego(OBJ_ARMOUR, SPARM_SNIPING)
         && defender->incapacitated())
@@ -830,7 +839,8 @@ string ranged_attack::projectile_name() const
 
 bool ranged_attack::is_piercing() const
 {
-    return pierce || is_penetrating_attack(*weapon);
+    return pierce || is_penetrating_attack(*weapon)
+           || (attacker->is_player() && frog_is_piercing_crossbow(weapon));
 }
 
 int player_archery_damage_bonus(int dam, bool random)

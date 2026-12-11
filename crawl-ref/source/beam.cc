@@ -32,6 +32,7 @@
 #include "exercise.h"
 #include "fight.h"
 #include "fineff.h"
+#include "frog-systems.h"
 #include "god-abil.h"
 #include "god-conduct.h"
 #include "god-item.h"
@@ -2957,6 +2958,7 @@ void bolt::affect_ground()
     if (is_tracer())
         return;
 
+    frog_try_terrain_bridge(pos(), flavour);
     affect_place_clouds();
 }
 

@@ -39,6 +39,7 @@
 #include "exercise.h"
 #include "files.h"
 #include "fineff.h"
+#include "frog-systems.h"
 #include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-conduct.h"
@@ -1499,10 +1500,13 @@ int player_indomitable_regen_rate()
 
 int player_mp_regen()
 {
-    if (you.has_mutation(MUT_HP_CASTING))
+    if (you.has_mutation(MUT_HP_CASTING) || you_worship(GOD_PAKELLAS))
         return 0;
 
     int regen_amount = 7 + you.max_magic_points / 2;
+
+    if (frog_set_equipped_count(FROG_SET_ARCHMAGE) >= 3)
+        regen_amount += 40;
 
     if (you.get_mutation_level(MUT_MANA_REGENERATION))
         regen_amount *= 2;
@@ -1619,6 +1623,8 @@ int player_res_fire(bool allow_random, bool include_temp, bool items)
 
     if (rf > 3)
         rf = 3;
+    if (items)
+        rf = min(3, rf + frog_set_rf_bonus());
     if (rf > 0 && you.penance[GOD_IGNIS])
         rf = 0;
     if (include_temp && you.duration[DUR_FIRE_VULN])
@@ -1697,6 +1703,8 @@ int player_res_cold(bool allow_random, bool include_temp, bool items)
     rc -= you.get_mutation_level(MUT_TEMPERATURE_SENSITIVITY, include_temp);
     rc += you.get_mutation_level(MUT_ICY_BLUE_SCALES, include_temp) == 3 ? 1 : 0;
     rc += you.get_mutation_level(MUT_SHAGGY_FUR, include_temp) == 3 ? 1 : 0;
+    if (items)
+        rc += frog_set_rc_bonus();
 
     if (rc < -3)
         rc = -3;
@@ -1725,6 +1733,9 @@ int player_res_corrosion(bool allow_random, bool include_temp, bool items)
 
     if (items)
     {
+        if (frog_set_rcorr())
+            return 1;
+
         if (you.scan_artefacts(ARTP_RCORR)
             || you.wearing(OBJ_ARMOUR, ARM_ACID_DRAGON_ARMOUR)
             || you.wearing_jewellery(RING_RESIST_CORROSION)
@@ -1759,6 +1770,8 @@ int player_res_electricity(bool allow_random, bool include_temp, bool items)
         {
             re++;
         }
+
+        re += frog_set_relec_bonus();
     }
 
     // mutations:
@@ -2569,6 +2582,8 @@ int player_shield_class(int scale, bool random, bool include_temp)
     if (you.unrand_equipped(UNRAND_FIVE_VIRTUES))
         shield += five_virtues_sh_score() * 1000;
 
+    shield += frog_shielded_staff_sh() * 200;
+
     if (you.has_mutation(MUT_RECKLESS))
         shield /= 2;
 
@@ -2996,9 +3011,14 @@ void apply_exp()
         scaled_xp = sprint_modify_exp(scaled_xp);
 
     // xp-gated effects that use sprint inflation
-    const unsigned int evoker_xp = frog_personality() == PERS_SHREWD
+    unsigned int evoker_xp = frog_personality() == PERS_SHREWD
         ? div_rand_round(scaled_xp * 110, 100)
         : scaled_xp;
+    if (you_worship(GOD_PAKELLAS) && !player_under_penance(GOD_PAKELLAS)
+        && you.piety() >= piety_breakpoint(0))
+    {
+        evoker_xp = div_rand_round(evoker_xp * 140, 100);
+    }
     _recharge_xp_evokers(evoker_xp);
     _reduce_abyss_xp_timer(scaled_xp);
     _handle_hp_drain(scaled_xp);
@@ -3918,6 +3938,9 @@ bool player::clarity(bool items) const
     if (have_passive(passive_t::clarity))
         return true;
 
+    if (items && frog_set_clarity())
+        return true;
+
     return actor::clarity(items);
 }
 
@@ -4095,6 +4118,10 @@ int player::slaying(bool throwing, bool random) const
         ret -= you.props[CLAUSTROPHOBIA_KEY].get_int();
 
     ret += get_form()->slay_bonus(random);
+
+    ret += frog_set_slay_bonus();
+    if (frog_player_has_tradeoff_curse(FROG_CURSE_BLOODLUST))
+        ret += 6;
 
     return ret;
 }
@@ -4530,6 +4557,13 @@ int get_real_hp(bool trans, bool drained)
     hitp /= 100;
 
     if (trans)
+    {
+        hitp += frog_set_hp_bonus();
+        if (frog_player_has_tradeoff_curse(FROG_CURSE_GLASS_STEP))
+            hitp = hitp * 90 / 100;
+    }
+
+    if (trans)
         hitp = get_form()->mult_hp(hitp);
 
     return max(1, hitp);
@@ -4577,6 +4611,14 @@ int get_real_mp(bool include_items)
 
     enp *= 100 + frog_personality_mp_pct(frog_personality());
     enp /= 100;
+
+    if (include_items)
+    {
+        const int bonus_mp_pct = frog_set_mp_pct_bonus()
+            + (frog_player_has_tradeoff_curse(FROG_CURSE_ARCANE_PACT) ? 10 : 0);
+        if (bonus_mp_pct != 0)
+            enp = enp * (100 + bonus_mp_pct) / 100;
+    }
 
     if (include_items && you.wearing_ego(OBJ_WEAPONS, SPWPN_ANTIMAGIC))
         enp /= 3;
@@ -6949,6 +6991,8 @@ int player::armour_class_scaled(int scale) const
     if (frog_personality() == PERS_PATIENT)
         AC += 200;
 
+    AC += frog_set_ac_bonus() * 100;
+
     return AC * scale / 100;
 }
 
@@ -7017,6 +7061,9 @@ int player::evasion_scaled(int scale, bool include_temp, const actor* act) const
     int base_evasion = _player_evasion(scale, include_temp);
     if (frog_personality() == PERS_LUCKY)
         base_evasion = base_evasion * 105 / 100;
+    base_evasion += frog_set_ev_bonus() * scale;
+    if (frog_player_has_tradeoff_curse(FROG_CURSE_GLASS_STEP))
+        base_evasion += 4 * scale;
 
     const bool attacker_invis = act && !act->visible_to(this);
     const int invis_penalty
@@ -7485,6 +7532,10 @@ int player_willpower(bool include_temp, bool items)
         rm += WL_PIP;
     else if (frog_personality() == PERS_HASTY && you.experience_level < 12)
         rm -= WL_PIP;
+
+    rm += frog_altar_smash_will_bonus();
+    if (items)
+        rm += frog_set_will_bonus();
 
     if (you.form == you.default_form || include_temp)
         rm += get_form()->will_bonus();
@@ -8178,6 +8229,7 @@ bool player::can_see_invisible() const
         || wearing_ego(OBJ_ARMOUR, SPARM_SEE_INVISIBLE)
         // randart gear
         || scan_artefacts(ARTP_SEE_INVISIBLE) > 0
+        || frog_set_see_invis()
         || you.duration[DUR_REVELATION])
     {
         return true;

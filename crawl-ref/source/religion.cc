@@ -33,6 +33,7 @@
 #include "english.h"
 #include "env.h"
 #include "fineff.h"
+#include "frog-systems.h"
 #include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-companions.h"
@@ -392,9 +393,19 @@ const vector<vector<god_power>> & get_all_god_powers()
         },
 
 #if TAG_MAJOR_VERSION == 34
-        // Pakellas
+        // Pakellas (FrogCrawl zero-decay 0.35.0 rework)
         {
             { 0, "gain magical power from killing" },
+            { 1, "Your devices recharge 40% faster and gain +25% power.",
+                 "Your devices no longer gain Pakellas' power boost.",
+                 "Your devices recharge 40% faster and gain +25% power." },
+            { 2, ABIL_PAKELLAS_DEVICE_SURGE,
+                 "supercharge your next evocable device" },
+            { 3, "Pakellas will grant you finely calibrated devices.",
+                 "Pakellas will no longer grant you devices.",
+                 "Pakellas grants you finely calibrated devices." },
+            { 5, ABIL_PAKELLAS_SUPERCHARGE,
+                 "permanently infuse a wand or recharge a device" },
         },
 #endif
 
@@ -556,11 +567,6 @@ static bool _is_disabled_god(god_type god)
 {
     switch (god)
     {
-#if TAG_MAJOR_VERSION == 34
-    // Disabled, pending a rework.
-    case GOD_PAKELLAS:
-        return true;
-#endif
     default:
         return false;
     }
@@ -2600,6 +2606,9 @@ bool gain_piety(int original_gain, int denominator, bool should_scale_piety)
     pgn = div_rand_round(pgn, denominator);
     while (pgn-- > 0)
         _gain_piety_point();
+
+    if (you_worship(GOD_PAKELLAS))
+        frog_pakellas_maybe_gift();
     // Note down the first time you hit 6* piety with a given god,
     // excepting Ignis, since it's not really meaningful there.
     if (you.raw_piety > you.piety_max[you.religion] && !you_worship(GOD_IGNIS))
@@ -3935,6 +3944,8 @@ void join_religion(god_type which_god)
 
     redraw_screen();
     update_screen();
+
+    frog_forfeit_altar_smash_bonuses();
 
     const god_type old_god = you.religion;
     if (you.previous_good_god == GOD_NO_GOD)
