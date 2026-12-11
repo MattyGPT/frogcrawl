@@ -1,0 +1,84 @@
+enum: SP_SILENT_SPECTRE
+create_enum: false
+monster: MONS_SILENT_SPECTRE
+name: Silent Spectre
+short_name: SS
+adjective: Silent
+genus: Spectre
+difficulty: Advanced
+difficulty_priority: 20
+species_flags:
+  - no_blood
+  - no_bones
+  - no_feet
+  - no_hair
+  - no_ears
+aptitudes:
+  xp: -1
+  hp: -2
+  mp_mod: 2
+  wl: 6
+  fighting: -1
+  short_blades: 2
+  long_blades: 0
+  axes: -1
+  maces_and_flails: -2
+  polearms: -1
+  staves: 1
+  ranged weapons: -1
+  throwing: 0
+  armour: -2
+  dodging: 3
+  stealth: 5
+  shields: -1
+  unarmed_combat: -2
+  spellcasting: 2
+  conjurations: 1
+  hexes: 3
+  summoning: 0
+  forgecraft: -1
+  necromancy: 3
+  translocations: 2
+  shapeshifting: False
+  fire_magic: -1
+  ice_magic: 2
+  air_magic: 1
+  earth_magic: -2
+  alchemy: 1
+  invocations: -2
+  evocations: 1
+undead_type: undead
+str: 5
+int: 11
+dex: 10
+levelup_stat_frequency: 4
+levelup_stats:
+  - int
+  - dex
+mutations:
+  1:
+    MUT_FLOAT: 1
+    MUT_NEGATIVE_ENERGY_RESISTANCE: 3
+    MUT_COLD_RESISTANCE: 1
+    MUT_TORMENT_RESISTANCE: 2
+fake_mutations:
+  - long: You radiate a permanent aura of silence (radius 3) that muffles enemy spellcasters and shouting.
+    short: aura of silence (radius 3)
+  - long: You can cast spells silently through your own silence aura, but you can never read scrolls.
+    short: silent casting; no scrolls
+recommended_jobs:
+  - necromancer
+  - enchanter
+  - brigand
+  - conjurer
+  - ice elementalist
+  - mirror master
+  - stalker
+recommended_weapons:
+  - short blades
+  - long blades
+  - staves
+
+walking_verb: Drift
+altar_action: bow silently before
+orc_name: Silent Orc

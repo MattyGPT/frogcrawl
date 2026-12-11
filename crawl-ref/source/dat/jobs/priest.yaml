@@ -1,0 +1,26 @@
+enum: JOB_FROG_PRIEST
+name: "Priest"
+short_name: Pt
+category: Zealot
+category_priority: 85
+str: 3
+int: 3
+dex: 3
+equipment:
+  - "robe"
+  - "mace"
+  - "potion of curing"
+recommended_species:
+  - goblin
+  - human
+  - mountain dwarf
+  - gargoyle
+  - draconian
+  - two headed ogre
+  - gnoll
+skills:
+  fighting: 1
+  dodging: 1
+  invocations: 4
+  weapon: 1
+create_enum: true

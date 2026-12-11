@@ -1006,6 +1006,7 @@ const char* rune_type_name(short p)
     case RUNE_CRYSTAL:     return "crystal";
     case RUNE_FROST:       return "frost";
     case RUNE_HOARD:       return "hoard";
+    case RUNE_WYRM:        return "wyrm";
 
     // pandemonium and abyss runes:
     case RUNE_DEMONIC:     return "demonic";
@@ -3118,6 +3119,8 @@ string cannot_read_item_reason(const item_def *item, bool temp, bool ident,
 {
     if (god_forbids)
         *god_forbids = false;
+    if (you.species == SP_SILENT_SPECTRE)
+        return "You cannot read scrolls.";
     // convoluted ordering is because the general checks below need to go before
     // the item id check, but non-temp messages go before general checks
     if (item && item->base_type == OBJ_SCROLLS

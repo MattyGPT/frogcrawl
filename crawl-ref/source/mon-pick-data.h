@@ -1274,6 +1274,38 @@ POP_DEPTHS,
   {  3,  4,  180, RISE, MONS_GOLDEN_DRAGON },
 },
 
+{ // Anti-Magic Cave
+  {  1,  3,  480, FLAT, MONS_IRONBOUND_MECHANIST },
+  {  1,  3,  420, FLAT, MONS_WAR_GARGOYLE },
+  {  1,  3,  360, FLAT, MONS_IRON_GOLEM },
+  {  2,  3,  320, RISE, MONS_IRONBOUND_THUNDERHULK },
+  {  2,  3,  260, RISE, MONS_ELECTRIC_GOLEM },
+  {  2,  3,  220, RISE, MONS_CRYSTAL_GUARDIAN },
+},
+
+{ // Dark Cave
+  {  1,  3,  460, FLAT, MONS_SHADOW_WRAITH },
+  {  1,  3,  420, FLAT, MONS_SHADOWGHAST },
+  {  1,  3,  380, FLAT, MONS_SHADOW_DEMON },
+  {  2,  3,  320, RISE, MONS_EIDOLON },
+  {  2,  3,  260, RISE, MONS_SHADOW_DRAGON },
+  {  2,  3,  200, RISE, MONS_LICH },
+},
+
+{ // Dragon's Lair
+  {  1,  4,  450, FLAT, MONS_FIRE_DRAGON },
+  {  1,  4,  450, FLAT, MONS_ICE_DRAGON },
+  {  1,  4,  380, FLAT, MONS_STORM_DRAGON },
+  {  2,  4,  340, FLAT, MONS_SHADOW_DRAGON },
+  {  2,  4,  280, RISE, MONS_IRON_DRAGON },
+  {  2,  4,  260, RISE, MONS_QUICKSILVER_DRAGON },
+  {  3,  4,  240, RISE, MONS_GOLDEN_DRAGON },
+  {  3,  4,  160, RISE, MONS_PEARL_DRAGON },
+},
+
+{ // Frog Portal (vault-placed)
+},
+
 };
 
 COMPILE_CHECK(ARRAYSZ(population) == NUM_BRANCHES);
@@ -1438,6 +1470,10 @@ static const vector<pop_entry> population_water[] =
     GENERIC_WATER_POP, // Troll Cave
     GENERIC_WATER_POP, // Snow Castle
     GENERIC_WATER_POP, // Lonely Mountain
+    GENERIC_WATER_POP, // Anti-Magic Cave
+    GENERIC_WATER_POP, // Dark Cave
+    GENERIC_WATER_POP, // Dragon's Lair
+    GENERIC_WATER_POP, // Frog Portal
 };
 COMPILE_CHECK(ARRAYSZ(population_water) == NUM_BRANCHES);
 
@@ -1552,6 +1588,10 @@ static const vector<pop_entry> population_lava[] =
     GENERIC_LAVA_POP, // Troll Cave
     GENERIC_LAVA_POP, // Snow Castle
     GENERIC_LAVA_POP, // Lonely Mountain
+    GENERIC_LAVA_POP, // Anti-Magic Cave
+    GENERIC_LAVA_POP, // Dark Cave
+    DEPTHS_LAVA_POP, // Dragon's Lair
+    GENERIC_LAVA_POP, // Frog Portal
 };
 
 COMPILE_CHECK(ARRAYSZ(population_lava) == NUM_BRANCHES);

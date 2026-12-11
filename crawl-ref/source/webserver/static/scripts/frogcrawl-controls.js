@@ -58,10 +58,12 @@
       commRef.send_message('key', { keycode: keycode });
       return;
     }
-    resolveComm((c) => c.send_message('key', { keycode: keycode }));
-    if (!commRef && window.socket && window.socket.readyState === 1) {
+    if (window.socket && window.socket.readyState === 1) {
       window.socket.send(JSON.stringify({ msg: 'key', keycode: keycode }));
+      resolveComm();
+      return;
     }
+    resolveComm((c) => c.send_message('key', { keycode: keycode }));
   }
 
   function sendText(text) {
@@ -70,10 +72,12 @@
       commRef.send_message('input', { text: text });
       return;
     }
-    resolveComm((c) => c.send_message('input', { text: text }));
-    if (!commRef && window.socket && window.socket.readyState === 1) {
+    if (window.socket && window.socket.readyState === 1) {
       window.socket.send(JSON.stringify({ msg: 'input', text: text }));
+      resolveComm();
+      return;
     }
+    resolveComm((c) => c.send_message('input', { text: text }));
   }
 
   function isInActiveGame() {

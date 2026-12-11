@@ -16,7 +16,10 @@ TEST_CASE( "is_random_subbranch_test", "[single-file]" ) {
             || branch == BRANCH_ICKY_CAVE
             || branch == BRANCH_TIDAL_CAVE
             || branch == BRANCH_CAMELOT
-            || branch == BRANCH_TROLL_CAVE;
+            || branch == BRANCH_TROLL_CAVE
+            || branch == BRANCH_CRYSTAL_CASTLE
+            || branch == BRANCH_DARK_CAVE
+            || branch == BRANCH_DRAGONS_LAIR;
 
         REQUIRE(old_is_random_subbranch == is_random_subbranch(branch));
     }

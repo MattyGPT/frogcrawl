@@ -1,0 +1,22 @@
+name: "Thorondor"
+enum: thorondor
+glyph: {char: "B", colour: white}
+flags: [flies, see_invis, speaks, warm_blood, unique, male]
+resists: {cold: 2, elec: 2}
+exp: 2250
+will: 140
+attacks:
+ - {type: peck, damage: 36}
+ - {type: claw, damage: 26}
+ - {type: claw, damage: 26}
+hd: 18
+hp_10x: 1880
+ac: 14
+ev: 18
+spells: tengu_reaver
+shout: screech
+intelligence: human
+speed: 12
+size: giant
+shape: bird
+tile: bennu

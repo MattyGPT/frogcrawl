@@ -1,0 +1,22 @@
+name: "Mughash the Kobold Lord"
+enum: mughash
+glyph: {char: "K", colour: lightred}
+flags: [fighter, see_invis, speaks, warm_blood, unique, male]
+resists: {fire: 1, poison: 1}
+exp: 420
+species: kobold
+will: 60
+attacks:
+ - {type: hit, damage: 18}
+ - {type: hit, damage: 12}
+hd: 8
+hp_10x: 680
+ac: 8
+ev: 12
+spells: kobold_demonologist
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: small
+shape: humanoid
+tile: kobold_brigand

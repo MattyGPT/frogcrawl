@@ -723,6 +723,15 @@ static level_id _travel_destination(const dungeon_feature_type how,
 
     // Markers might be deleted when removing portals.
     const string dst = env.markers.property_at(you.pos(), MAT_ANY, "dst");
+    if (how == DNGN_ENTER_FROG_PORTAL)
+    {
+        const string fp_dest =
+            env.markers.property_at(you.pos(), MAT_ANY, "frog_portal_dest");
+        if (!fp_dest.empty())
+            you.props["frog_portal_dest"] = fp_dest;
+        else
+            you.props.erase("frog_portal_dest");
+    }
 
     if (shaft)
         return shaft_dest;
@@ -1061,6 +1070,12 @@ void floor_transition(dungeon_feature_type how,
 #endif
         }
         print_gem_warnings(gem_for_branch(branch), 0);
+
+        if (old_level.branch == BRANCH_DARK_CAVE
+            || branch == BRANCH_DARK_CAVE)
+        {
+            update_vision_range();
+        }
 
         if (how == DNGN_ENTER_VAULTS && !runes_in_pack())
         {

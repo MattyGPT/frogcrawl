@@ -1057,7 +1057,8 @@ static void _write_tagged_chunk(const string &chunkname, tag_type tag)
 }
 
 static int _get_dest_stair_type(dungeon_feature_type stair_taken,
-                                bool &find_first)
+                                bool &find_first,
+                                branch_type old_branch = NUM_BRANCHES)
 {
     // Order is important here.
     if (stair_taken == DNGN_EXIT_ABYSS)
@@ -1105,6 +1106,8 @@ static int _get_dest_stair_type(dungeon_feature_type stair_taken,
 
     if (feat_is_branch_exit(stair_taken))
     {
+        if (stair_taken == DNGN_EXIT_FROG_BRANCH && old_branch < NUM_BRANCHES)
+            return branches[old_branch].entry_stairs;
         for (branch_iterator it; it; ++it)
             if (it->exit_stairs == stair_taken)
                 return it->entry_stairs;
@@ -1170,13 +1173,14 @@ static bool _shaft_safely()
 }
 
 static void _place_player_on_stair(int stair_taken, const coord_def& dest_pos,
-                                   const string &hatch_name)
+                                   const string &hatch_name,
+                                   branch_type old_branch = NUM_BRANCHES)
 
 {
     bool find_first = true;
     dungeon_feature_type stair_type = static_cast<dungeon_feature_type>(
             _get_dest_stair_type(static_cast<dungeon_feature_type>(stair_taken),
-                                 find_first));
+                                 find_first, old_branch));
 
     if (stair_type == DNGN_TRAP_SHAFT && you.where_are_you == BRANCH_DUNGEON)
     {
@@ -1450,7 +1454,8 @@ static void _place_player_randomly()
  */
 static void _place_player(dungeon_feature_type stair_taken,
                           const coord_def &return_pos,
-                          const coord_def &dest_pos, const string &hatch_name)
+                          const coord_def &dest_pos, const string &hatch_name,
+                          branch_type old_branch = NUM_BRANCHES)
 {
     if (player_in_branch(BRANCH_ABYSS))
         you.move_to(ABYSS_CENTRE, MV_INTERNAL);
@@ -1459,7 +1464,7 @@ static void _place_player(dungeon_feature_type stair_taken,
     else if (stair_taken == DNGN_ALTAR_IGNIS) // hack: we're rocketeers!
         _place_player_randomly();
     else
-        _place_player_on_stair(stair_taken, dest_pos, hatch_name);
+        _place_player_on_stair(stair_taken, dest_pos, hatch_name, old_branch);
 
     // Don't return the player into walls, deep water, or a trap.
     if (!you.is_habitable_feat(env.grid(you.pos()))
@@ -1650,7 +1655,8 @@ void update_portal_entrances()
             if (whither.branch == BRANCH_ZIGGURAT // not (quite) pregenerated
                 || whither.branch == BRANCH_TROVE // not pregenerated
                 || whither.branch == BRANCH_BAZAAR // multiple bazaars possible
-                || whither.branch == BRANCH_NECROPOLIS) // multiple possible
+                || whither.branch == BRANCH_NECROPOLIS // multiple possible
+                || whither.branch == BRANCH_FROG_PORTAL) // multiple possible
             {
                 continue; // handle these differently
             }
@@ -1776,6 +1782,7 @@ bool generate_level(const level_id &l)
     if (   you.where_are_you == BRANCH_ABYSS
         || you.where_are_you == BRANCH_PANDEMONIUM
         || you.where_are_you == BRANCH_BAZAAR
+        || you.where_are_you == BRANCH_FROG_PORTAL
         || you.where_are_you == BRANCH_ZIGGURAT)
     {
         vault_list.push_back("[gen]");
@@ -1851,9 +1858,12 @@ static const vector<branch_type> branch_generation_order =
     BRANCH_SNOW_CASTLE,
     BRANCH_LONELY_MOUNTAIN,
     BRANCH_VAULTS,
+    BRANCH_ANTI_MAGIC_CAVE,
     BRANCH_CRYPT,
     BRANCH_DEPTHS,
     BRANCH_CRYSTAL_CASTLE,
+    BRANCH_DARK_CAVE,
+    BRANCH_DRAGONS_LAIR,
     BRANCH_VESTIBULE,
     BRANCH_ELF,
     BRANCH_ZOT,
@@ -2301,7 +2311,8 @@ bool load_level(dungeon_feature_type stair_taken, load_mode_type load_mode,
 
         delete_all_clouds();
 
-        _place_player(stair_taken, return_pos, dest_pos, hatch_name);
+        _place_player(stair_taken, return_pos, dest_pos, hatch_name,
+                      old_level.branch);
     }
 
     crawl_view.set_player_at(you.pos(), load_mode != LOAD_VISITOR);

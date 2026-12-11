@@ -151,3 +151,13 @@ Noble
 Nobles descend into the Dungeon with balanced martial and arcane foundations
 and a generous purse of 320 gold pieces to outfit themselves at early shops.
 %%%%
+Priest
+
+Devout servants who begin with strong Invocations training and receive a
+blessed surge of divine favour upon pledging themselves to their first god.
+%%%%
+Magic-Eater
+
+Arcane scavengers trained in Evocations who begin with an arsenal of tactical
+wands and recharge XP-driven evocables 25% faster.
+%%%%

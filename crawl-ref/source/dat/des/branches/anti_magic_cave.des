@@ -1,0 +1,130 @@
+###############################################################################
+# anti_magic_cave.des: Entries, arrival, iron-bound foundry vaults, and the
+#                      Golem Forgemaster Sanctum for FrogCrawl's Anti-Magic
+#                      Cave (3 floors off Vaults:2-3).
+#
+#  <<1>>   Branch entries (Vaults:2-3)
+#  <<2>>   AntiMagicCave:1 arrival foundry
+#  <<3>>   Mid-floor antimagic foundry chambers
+#  <<4>>   AntiMagicCave:$ End Vault (Golem Forgemaster + Golem Set + Anvil)
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function antimagic_cave_theme(e)
+  e.tile("x = wall_vaults_metal")
+  e.tile("c = wall_borg_stone")
+  e.ftile(".1234567890+$*|%@<>OFV = floor_iron")
+  e.ftile("' = floor_cage")
+end
+
+function antimagic_forge_loot(e)
+  e.kitem("G = plate armour good_item / helmet good_item / " ..
+               "pair of gloves good_item / crystal plate armour w:3")
+  e.kitem("E = any wand / box of beasts / condenser vane / phial of floods / " ..
+               "lightning rod")
+  e.kitem("| = superb_item")
+  e.kitem("* = star_item")
+end
+}}
+
+###############################################################################
+# <<1>> Anti-Magic Cave branch entries (placed in Vaults:2-3)
+###############################################################################
+
+NAME:   anti_magic_cave_entry_dummy
+TAGS:   anti_magic_cave_entry transparent
+KFEAT:  O = enter_anti_magic_cave
+MAP
+O
+ENDMAP
+
+NAME:   anti_magic_cave_entry_foundry_gate
+TAGS:   anti_magic_cave_entry patrolling no_monster_gen transparent
+MONS:   ironbound mechanist / ironbound thunderhulk w:4, iron golem w:3 / war gargoyle
+KFEAT:  O = enter_anti_magic_cave
+: antimagic_cave_theme(_G)
+MAP
+  xxxxxxx
+ xx..1..xx
+ x.c'''c.x
+ x.'2O1'.x
+ x.c'''c.x
+ xx++c++xx
+   ..@..
+ENDMAP
+
+###############################################################################
+# <<2>> AntiMagicCave:1 arrival foundry
+###############################################################################
+
+NAME:   anti_magic_cave_arrival_hall
+TAGS:   uniq_anti_magic_cave_entry patrolling no_monster_gen
+PLACE:  AntiMagicCave:1
+ORIENT: float
+MONS:   ironbound mechanist, war gargoyle
+: antimagic_cave_theme(_G)
+MAP
+xxxxxxxxxxxxx
+x..1..c..1..x
+x....'''....x
+x..c..{..c..x
+x....2.2....x
+xxxx+++++xxxx
+    ..@..
+ENDMAP
+
+###############################################################################
+# <<3>> Anti-Magic Cave mid-floor foundry vaults
+###############################################################################
+
+default-depth: AntiMagicCave
+
+NAME:   anti_magic_cave_null_foundry
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   ironbound mechanist, ironbound thunderhulk, iron golem / electric golem
+: antimagic_cave_theme(_G)
+MAP
+xxxxxxxxxxxxxxx
+x..1..c*c..1..x
++..c..'3'..c..+
+x....2'''2....x
++..c..'''..c..+
+x..1..c.c..1..x
+xxxxxxxxxxxxxxx
+ENDMAP
+
+###############################################################################
+# <<4>> AntiMagicCave:$ End Vault -- Golem Forgemaster's Iron Foundry
+###############################################################################
+
+default-depth:
+
+NAME:   anti_magic_cave_end_forgemaster
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  AntiMagicCave:$
+ORIENT: float
+WEIGHT: 20
+MONS:   ironbound mechanist, ironbound thunderhulk, war gargoyle
+MONS:   iron golem, electric golem / crystal guardian
+KMONS:  F = Golem Forgemaster
+KFEAT:  V = reforge_anvil
+KFEAT:  l = lava
+: antimagic_cave_theme(_G)
+: antimagic_forge_loot(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+xxllx..G...|..V..|..E...xllxx
+xlxx'....4....*....4....'xxlx
+xlx'..3....5..F..5....3..'xlx
+xlx'....c...........c....'xlx
+xlx'..4.c....'''....c.4..'xlx
+xlx'....ll...'''...ll....'xlx
+xlx'..2..l.........l..2..'xlx
+xlxx'....c...3.3...c....'xxlx
+xxllx..1.............1..xllxx
+xxxxxxxxxx+++++++++xxxxxxxxxx
+        x...@@@...x
+ENDMAP

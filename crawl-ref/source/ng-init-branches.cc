@@ -53,6 +53,9 @@ FixedVector<level_id, NUM_BRANCHES> create_brentry()
             case BRANCH_WITCH_WOOD:
             case BRANCH_SNOW_CASTLE:
             case BRANCH_LONELY_MOUNTAIN:
+            case BRANCH_ANTI_MAGIC_CAVE:
+            case BRANCH_DARK_CAVE:
+            case BRANCH_DRAGONS_LAIR:
             case BRANCH_ELF:
             case BRANCH_CRYPT:
             case BRANCH_TOMB:

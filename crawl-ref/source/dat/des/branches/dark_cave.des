@@ -1,0 +1,128 @@
+###############################################################################
+# dark_cave.des: Entries, arrival, low-LOS shadow crypts, and the Void Sanctum
+#                for FrogCrawl's Dark Cave (3 floors off Depths:2-3; shrunk
+#                3-4 tile LOS radius + Null, the Living Void + Shadowstalker Set).
+#
+#  <<1>>   Branch entries (Depths:2-3)
+#  <<2>>   DarkCave:1 arrival cavern
+#  <<3>>   Mid-floor claustrophobic ambush halls
+#  <<4>>   DarkCave:$ End Vault (Null, the Living Void + Shadowstalker Set)
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function dark_cave_theme(e)
+  e.tile("x = wall_stone_dark")
+  e.tile("c = wall_crypt")
+  e.ftile(".1234567890+$*|%@<>ON = floor_black_cobalt")
+  e.ftile("' = floor_necro_squares")
+end
+
+function dark_cave_void_loot(e)
+  e.kitem("S = dagger good_item / quick blade good_item / " ..
+               "leather armour good_item / pair of boots good_item")
+  e.kitem("B = randbook disc:necromancy / randbook disc:hexes / " ..
+               "any magical staff good_item")
+  e.kitem("| = superb_item")
+  e.kitem("* = star_item")
+end
+}}
+
+###############################################################################
+# <<1>> Dark Cave branch entries (placed in Depths:2-3)
+###############################################################################
+
+NAME:   dark_cave_entry_dummy
+TAGS:   dark_cave_entry transparent
+KFEAT:  O = enter_dark_cave
+MAP
+O
+ENDMAP
+
+NAME:   dark_cave_entry_shadow_maw
+TAGS:   dark_cave_entry patrolling no_monster_gen transparent
+MONS:   shadow wraith / shadowghast, shadow demon w:4 / eidolon
+KFEAT:  O = enter_dark_cave
+: dark_cave_theme(_G)
+MAP
+  xxxxxxx
+ xx..1..xx
+ x.c'''c.x
+ x.'2O1'.x
+ x.c'''c.x
+ xx..@..xx
+   ..@..
+ENDMAP
+
+###############################################################################
+# <<2>> DarkCave:1 arrival cavern
+###############################################################################
+
+NAME:   dark_cave_arrival_abyssal_nook
+TAGS:   uniq_dark_cave_entry patrolling no_monster_gen
+PLACE:  DarkCave:1
+ORIENT: float
+MONS:   shadow wraith, shadowghast
+: dark_cave_theme(_G)
+MAP
+xxxxxxxxxxxxx
+x..1..c..1..x
+x....'''....x
+x..c..{..c..x
+x....2.2....x
+xxxx.....xxxx
+    ..@..
+ENDMAP
+
+###############################################################################
+# <<3>> Dark Cave mid-floor ambush vaults (shrunk LOS radius)
+###############################################################################
+
+default-depth: DarkCave
+
+NAME:   dark_cave_shadow_pillars
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   shadow wraith, shadow demon, lich / vampire mage
+: dark_cave_theme(_G)
+MAP
+xxxxxxxxxxxxxxx
+x..1..c*c..1..x
++..c..'3'..c..+
+x....2'''2....x
++..c..'''..c..+
+x..1..c.c..1..x
+xxxxxxxxxxxxxxx
+ENDMAP
+
+###############################################################################
+# <<4>> DarkCave:$ End Vault -- Null, the Living Void's Sanctum
+###############################################################################
+
+default-depth:
+
+NAME:   dark_cave_end_void_sanctum
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  DarkCave:$
+ORIENT: float
+WEIGHT: 20
+MONS:   shadow wraith, shadow demon, eidolon, lich
+MONS:   shadow dragon / ancient lich w:4
+KMONS:  N = Null the Living Void
+: dark_cave_theme(_G)
+: dark_cave_void_loot(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxx
+xxccx..S...B...|...S..xccxx
+xcxx'...4....*....4...'xxcx
+xcx'..3...5..N..5...3..'xcx
+xcx'....c.........c....'xcx
+xcx'..4.c...'''...c.4..'xcx
+xcx'....c...'''...c....'xcx
+xcx'..2.............2..'xcx
+xcxx'....c..3.3..c....'xxcx
+xxccx..1...........1..xccxx
+xxxxxxxxx+++++++++xxxxxxxxx
+        x...@@@...x
+ENDMAP

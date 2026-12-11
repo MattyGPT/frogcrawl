@@ -573,6 +573,9 @@ int spell_mana(spell_type which_spell, bool real_spell)
         if (you.duration[DUR_BRILLIANCE] || you.unrand_equipped(UNRAND_FOLLY))
             cost = cost/2 + cost%2; // round up
 
+        if (player_in_branch(BRANCH_ANTI_MAGIC_CAVE))
+            cost *= 2;
+
         return cost;
     }
     return level;

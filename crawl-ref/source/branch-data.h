@@ -544,6 +544,46 @@ const Branch branches[NUM_BRANCHES] =
       { BRANCH_LAIR }
     },
 
+    { BRANCH_ANTI_MAGIC_CAVE, BRANCH_VAULTS, 2, 3, 3, 20,
+      brflag::none,
+      DNGN_ENTER_ANTI_MAGIC_CAVE, DNGN_EXIT_FROG_BRANCH, NUM_FEATURES,
+      "Anti-Magic Cave", "the Anti-Magic Cave", "AntiMagicCave",
+      "A heavy, leaden hush dampens the arcane weave as you enter the Anti-Magic Cave.",
+      LIGHTGREY, DARKGREY,
+      '6', {}, branch_noise::quiet, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_VAULTS }
+    },
+
+    { BRANCH_DARK_CAVE, BRANCH_DEPTHS, 2, 3, 3, 23,
+      brflag::none,
+      DNGN_ENTER_DARK_CAVE, DNGN_EXIT_FROG_BRANCH, NUM_FEATURES,
+      "Dark Cave", "the Dark Cave", "DarkCave",
+      "Pitch-black gloom swallows your light as you step into the Dark Cave.",
+      DARKGREY, MAGENTA,
+      '7', {}, branch_noise::quiet, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DEPTHS }
+    },
+
+    { BRANCH_DRAGONS_LAIR, BRANCH_DEPTHS, 3, 4, 4, 25,
+      brflag::none,
+      DNGN_ENTER_DRAGONS_LAIR, DNGN_EXIT_FROG_BRANCH, NUM_FEATURES,
+      "Dragon's Lair", "the Dragon's Lair", "DragonsLair",
+      "Waves of volcanic heat and the thunderous roar of ancient wyrms shake the cavern!",
+      LIGHTRED, RED,
+      '8', { RUNE_WYRM }, branch_noise::loud, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DEPTHS }
+    },
+
+    { BRANCH_FROG_PORTAL, NUM_BRANCHES, -1, -1, 1, 15,
+      brflag::no_x_level_travel | brflag::no_items,
+      DNGN_ENTER_FROG_PORTAL, DNGN_EXIT_PORTAL_VAULT, NUM_FEATURES,
+      "Frog Portal", "a strange pocket realm", "FrogPortal",
+      "You step through the shimmering rift into a pocket realm!",
+      LIGHTGREEN, LIGHTCYAN,
+      '+', {}, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
+      {}
+    },
+
 };
 
 /*
