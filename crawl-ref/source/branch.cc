@@ -74,6 +74,10 @@ static const branch_type logical_branch_order[] = {
     BRANCH_TROLL_CAVE,
     BRANCH_SNOW_CASTLE,
     BRANCH_LONELY_MOUNTAIN,
+    BRANCH_ANTI_MAGIC_CAVE,
+    BRANCH_DARK_CAVE,
+    BRANCH_DRAGONS_LAIR,
+    BRANCH_FROG_PORTAL,
 };
 COMPILE_CHECK(ARRAYSZ(logical_branch_order) == NUM_BRANCHES);
 
@@ -106,6 +110,7 @@ static const branch_type danger_branch_order[] = {
     BRANCH_SNOW_CASTLE,
     BRANCH_LONELY_MOUNTAIN,
     BRANCH_VAULTS,
+    BRANCH_ANTI_MAGIC_CAVE,
     BRANCH_ELF,
     BRANCH_CRYPT,
     BRANCH_DESOLATION,
@@ -113,9 +118,12 @@ static const branch_type danger_branch_order[] = {
     BRANCH_CRUCIBLE,
     BRANCH_GULCH,
     BRANCH_WIZLAB,
+    BRANCH_FROG_PORTAL,
     BRANCH_SLIME,
     BRANCH_DEPTHS,
     BRANCH_CRYSTAL_CASTLE,
+    BRANCH_DARK_CAVE,
+    BRANCH_DRAGONS_LAIR,
     BRANCH_VESTIBULE,
     BRANCH_ZOT,
     BRANCH_PANDEMONIUM,
@@ -220,6 +228,7 @@ vector<branch_type> random_choose_disabled_branches()
         // - Tier 2 (D:9-12): 1 of 2 (Camelot / Troll Cave)
         // - Tier 3 Lair Vanilla: 2 of 4 (Swamp/Shoals + Spider/Snake)
         // - Tier 3 Lair Frog: 1 of 3 (Witch-Wood / Snow Castle / Lonely Mountain)
+        // - Tier 4 Depths Frog: 2 of 3 (Crystal Castle / Dark Cave / Dragon's Lair)
         disabled_branch.push_back(random_choose(BRANCH_ICKY_CAVE,
                                                 BRANCH_TIDAL_CAVE));
         disabled_branch.push_back(random_choose(BRANCH_CAMELOT,
@@ -236,6 +245,10 @@ vector<branch_type> random_choose_disabled_branches()
         for (int i = 0; i < 3; i++)
             if (i != keep_frog_lair)
                 disabled_branch.push_back(frog_lair_pool[i]);
+
+        disabled_branch.push_back(random_choose(BRANCH_CRYSTAL_CASTLE,
+                                                BRANCH_DARK_CAVE,
+                                                BRANCH_DRAGONS_LAIR));
     }
 
     // Descent mode disables some other branches for dungeon structure reasons
@@ -301,6 +314,9 @@ bool is_random_subbranch(branch_type branch)
     case BRANCH_WITCH_WOOD:
     case BRANCH_SNOW_CASTLE:
     case BRANCH_LONELY_MOUNTAIN:
+    case BRANCH_CRYSTAL_CASTLE:
+    case BRANCH_DARK_CAVE:
+    case BRANCH_DRAGONS_LAIR:
         return true;
     default:
         return false;

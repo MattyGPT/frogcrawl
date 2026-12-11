@@ -1,0 +1,21 @@
+name: "Null the Living Void"
+enum: null_living_void
+glyph: {char: "W", colour: darkgray}
+flags: [flies, insubstantial, see_invis, speaks, unique]
+resists: {cold: 2, neg: 3, poison: 1, elec: 1}
+exp: 3200
+holiness: [undead]
+will: 180
+attacks:
+ - {type: touch, flavour: drain, damage: 34}
+ - {type: touch, flavour: antimagic, damage: 24}
+hd: 21
+hp_10x: 2250
+ac: 14
+ev: 18
+spells: ancient_lich
+shout: moan
+intelligence: human
+size: medium
+shape: humanoid
+tile: shadow_wraith

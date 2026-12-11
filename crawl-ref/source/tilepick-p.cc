@@ -588,6 +588,10 @@ tileidx_t tilep_species_to_base_tile(int sp, int level)
     case SP_FROG_DRAGON:
         return level >= 20 ? TILEP_BASE_FROG_DRAGON_ELDER
                            : TILEP_BASE_FROG_DRAGON;
+    case SP_TWO_HEADED_OGRE:
+        return TILEP_BASE_TWO_HEADED_OGRE;
+    case SP_SILENT_SPECTRE:
+        return TILEP_BASE_SILENT_SPECTRE;
     default:
         return TILEP_BASE_HUMAN;
     }

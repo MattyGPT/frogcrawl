@@ -1,0 +1,23 @@
+name: "Godzilla"
+enum: godzilla
+glyph: {char: "D", colour: lightgreen}
+flags: [see_invis, unique]
+resists: {fire: 2, elec: 2, poison: 1, corr: 3}
+exp: 3800
+genus: dragon
+habitat: amphibious
+will: 180
+attacks:
+ - {type: bite, flavour: acid, damage: 48}
+ - {type: trample, flavour: trample, damage: 34}
+ - {type: claw, damage: 30}
+hd: 23
+hp_10x: 3400
+ac: 24
+ev: 6
+spells: orb_of_fire
+shout: loud_roar
+intelligence: animal
+size: giant
+shape: quadruped
+tile: godzilla

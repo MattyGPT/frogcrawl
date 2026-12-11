@@ -1,0 +1,28 @@
+enum: JOB_MAGIC_EATER
+name: "Magic-Eater"
+short_name: Me
+category: Adventurer
+category_priority: 55
+str: 2
+int: 6
+dex: 4
+equipment:
+  - "robe"
+  - "dagger"
+  - "wand of flame charges:12"
+  - "wand of mindburst charges:6"
+  - "wand of polymorph charges:6"
+recommended_species:
+  - goblin
+  - coglin
+  - beholder
+  - spriggan
+  - fairy
+  - human
+  - kobold
+skills:
+  fighting: 1
+  dodging: 2
+  stealth: 1
+  evocations: 5
+create_enum: true

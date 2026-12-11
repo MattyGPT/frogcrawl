@@ -168,6 +168,21 @@ void tile_default_flv(branch_type br, tile_flavour &flv)
         flv.floor = TILE_FLOOR_SANDSTONE;
         return;
 
+    case BRANCH_ANTI_MAGIC_CAVE:
+        flv.wall  = TILE_WALL_VAULTS_METAL;
+        flv.floor = TILE_FLOOR_IRON;
+        return;
+
+    case BRANCH_DARK_CAVE:
+        flv.wall  = TILE_WALL_STONE_DARK;
+        flv.floor = TILE_FLOOR_BLACK_COBALT;
+        return;
+
+    case BRANCH_DRAGONS_LAIR:
+        flv.wall  = TILE_WALL_VOLCANIC_RED;
+        flv.floor = TILE_FLOOR_VOLCANIC;
+        return;
+
     case BRANCH_TARTARUS:
         flv.wall  = TILE_WALL_COBALT_ROCK;
         flv.floor = TILE_FLOOR_BLACK_COBALT;
@@ -338,6 +353,7 @@ void tile_default_flv(branch_type br, tile_flavour &flv)
         return;
 
     case BRANCH_WIZLAB:
+    case BRANCH_FROG_PORTAL:
         flv.wall  = TILE_WALL_NORMAL;
         flv.floor = TILE_FLOOR_NORMAL;
         return;

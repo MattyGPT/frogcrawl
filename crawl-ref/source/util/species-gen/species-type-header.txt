@@ -86,5 +86,7 @@ enum species_type
     SP_FAIRY,
     SP_BEHOLDER,
     SP_FROG_DRAGON,
+    SP_TWO_HEADED_OGRE,
+    SP_SILENT_SPECTRE,
 
     // Auto-generated enums start here

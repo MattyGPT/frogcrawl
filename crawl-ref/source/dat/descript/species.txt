@@ -163,3 +163,13 @@ Young wyrms that mature from Small hatchlings into Giant Elder Wyrms as they
 level, thickening their natural scales (+1 AC every 2 XL) and awakening into a
 Fire, Frost, Storm, or Shadow Wyrm aspect at XL 5.
 %%%%
+Two-Headed Ogre
+
+Massive twin-headed brutes who dual-wield two weapons effortlessly and wear two
+amulets simultaneously, though they cannot wield shields.
+%%%%
+Silent Spectre
+
+Floating undead phantasms who radiate a permanent aura of silence (radius 3)
+and cast spells silently through it, though they can never read scrolls.
+%%%%

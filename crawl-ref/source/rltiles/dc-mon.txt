@@ -1670,4 +1670,5 @@ mirror_crystal MONS_MIRROR_CRYSTAL
 smaug MONS_SMAUG
 oberon MONS_OBERON
 serpent_of_chaos MONS_SERPENT_OF_CHAOS
+godzilla MONS_GODZILLA
 %rim 0

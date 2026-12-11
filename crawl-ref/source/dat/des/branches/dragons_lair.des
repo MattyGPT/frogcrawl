@@ -1,0 +1,132 @@
+###############################################################################
+# dragons_lair.des: Entries, arrival, lava-river wyrm caverns, and Ancalagon's
+#                   Volcanic Caldera for FrogCrawl's Dragon's Lair (4 floors
+#                   off Depths:3-4; Wyrm Rune alt 3rd Rune + Multi-Hued Scales).
+#
+#  <<1>>   Branch entries (Depths:3-4)
+#  <<2>>   DragonsLair:1 arrival caldera
+#  <<3>>   Mid-floor lava-bridge wyrm roosts
+#  <<4>>   DragonsLair:$ End Vault (Ancalagon the Black + Wyrm Rune)
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function dragons_lair_theme(e)
+  e.tile("x = wall_volcanic_red")
+  e.tile("c = wall_volcanic")
+  e.ftile(".1234567890+$*|%@<>OA = floor_volcanic")
+  e.ftile("' = floor_metal_infernal")
+end
+
+function dragons_lair_wyrm_loot(e)
+  e.kitem("O = wyrm rune of Zot")
+  e.kitem("M = golden dragon scales good_item / pearl dragon scales good_item / " ..
+               "shadow dragon scales good_item / storm dragon scales good_item")
+  e.kitem("| = superb_item")
+  e.kitem("* = star_item")
+  e.kitem("$ = gold q:400")
+end
+}}
+
+###############################################################################
+# <<1>> Dragon's Lair branch entries (placed in Depths:3-4)
+###############################################################################
+
+NAME:   dragons_lair_entry_dummy
+TAGS:   dragons_lair_entry transparent
+KFEAT:  O = enter_dragons_lair
+MAP
+O
+ENDMAP
+
+NAME:   dragons_lair_entry_caldera_maw
+TAGS:   dragons_lair_entry patrolling no_monster_gen transparent
+MONS:   fire dragon / ice dragon, storm dragon / shadow dragon
+KFEAT:  O = enter_dragons_lair
+KFEAT:  l = lava
+: dragons_lair_theme(_G)
+MAP
+  xxxxxxx
+ xx..1..xx
+ x.l'''l.x
+ x.'2O1'.x
+ x.l'''l.x
+ xx..@..xx
+   ..@..
+ENDMAP
+
+###############################################################################
+# <<2>> DragonsLair:1 arrival caldera
+###############################################################################
+
+NAME:   dragons_lair_arrival_roost
+TAGS:   uniq_dragons_lair_entry patrolling no_monster_gen
+PLACE:  DragonsLair:1
+ORIENT: float
+MONS:   fire dragon / ice dragon, storm dragon
+KFEAT:  l = lava
+: dragons_lair_theme(_G)
+MAP
+xxxxxxxxxxxxx
+x..1..l..1..x
+x....'''....x
+x..l..{..l..x
+x....2.2....x
+xxxx.....xxxx
+    ..@..
+ENDMAP
+
+###############################################################################
+# <<3>> Dragon's Lair mid-floor lava-bridge roosts
+###############################################################################
+
+default-depth: DragonsLair
+
+NAME:   dragons_lair_lava_causeway
+TAGS:   patrolling no_monster_gen no_pool_fixup
+WEIGHT: 15
+MONS:   fire dragon / ice dragon, storm dragon / shadow dragon, golden dragon / iron dragon
+KFEAT:  l = lava
+: dragons_lair_theme(_G)
+MAP
+xxxxxxxxxxxxxxx
+xlll..1.1..lllx
++..l..'''..l..+
+x..l.2.*.2.l..x
++..l..'''..l..+
+xlll..3.3..lllx
+xxxxxxxxxxxxxxx
+ENDMAP
+
+###############################################################################
+# <<4>> DragonsLair:$ End Vault -- Ancalagon's Caldera (Wyrm Rune)
+###############################################################################
+
+default-depth:
+
+NAME:   dragons_lair_end_ancalagons_caldera
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  DragonsLair:$
+ORIENT: float
+WEIGHT: 20
+MONS:   fire dragon / ice dragon, storm dragon, shadow dragon
+MONS:   iron dragon / quicksilver dragon, golden dragon / pearl dragon
+KMONS:  A = Ancalagon the Black
+KFEAT:  l = lava
+: dragons_lair_theme(_G)
+: dragons_lair_wyrm_loot(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+xxllx'$|...M...O....|*$'xllxx
+xlxx'....4....$....4....'xxlx
+xlx'..3...$$$' '$$$...3..'xlx
+xlx'....c....$A$....c....'xlx
+xlx'..5.c...$' '$...c.5..'xlx
+xlx'....ll...$$$...ll....'xlx
+xlx'..2..l.........l..2..'xlx
+xlxx'....c...3.3...c....'xxlx
+xxllx..1.............1..xllxx
+xxxxxxxxxx.........xxxxxxxxxx
+        x...@@@...x
+ENDMAP

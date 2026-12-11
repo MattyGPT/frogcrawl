@@ -1925,6 +1925,12 @@ LUAFN(crawl_setfenv)
     return 1;
 }
 
+static int _crawl_frog_parody_enabled(lua_State *ls)
+{
+    lua_pushboolean(ls, Options.frog_flavor_mode == "parody");
+    return 1;
+}
+
 static const struct luaL_Reg crawl_dlib[] =
 {
 { "args", _crawl_args },
@@ -1944,6 +1950,7 @@ static const struct luaL_Reg crawl_dlib[] =
 { "clear_message_store", crawl_clear_message_store },
 { "seen_hups", crawl_seen_hups },
 { "setfenv", crawl_setfenv },
+{ "frog_parody_enabled", _crawl_frog_parody_enabled },
 
 { nullptr, nullptr }
 };

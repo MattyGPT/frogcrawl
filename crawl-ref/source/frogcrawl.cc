@@ -549,6 +549,9 @@ bool frog_is_frog_branch(branch_type br)
     case BRANCH_TROLL_CAVE:
     case BRANCH_SNOW_CASTLE:
     case BRANCH_LONELY_MOUNTAIN:
+    case BRANCH_ANTI_MAGIC_CAVE:
+    case BRANCH_DARK_CAVE:
+    case BRANCH_DRAGONS_LAIR:
         return true;
     default:
         return false;
@@ -566,7 +569,10 @@ int frog_branch_min_xl(branch_type br)
     case BRANCH_WITCH_WOOD:      return 13;
     case BRANCH_SNOW_CASTLE:     return 13;
     case BRANCH_LONELY_MOUNTAIN: return 14;
+    case BRANCH_ANTI_MAGIC_CAVE: return 17;
     case BRANCH_CRYSTAL_CASTLE:  return 18;
+    case BRANCH_DARK_CAVE:       return 19;
+    case BRANCH_DRAGONS_LAIR:    return 21;
     default:                     return 0;
     }
 }
@@ -582,7 +588,10 @@ const char *frog_branch_reward_hint(branch_type br)
     case BRANCH_WITCH_WOOD:      return "Bramble Rune, Grimoires";
     case BRANCH_SNOW_CASTLE:     return "Frost Rune, Cold Unrand";
     case BRANCH_LONELY_MOUNTAIN: return "Hoard Rune, Arkenstone";
+    case BRANCH_ANTI_MAGIC_CAVE: return "Reforge Anvil, Antimagic Forge";
     case BRANCH_CRYSTAL_CASTLE:  return "Crystal Rune, Diamond Edge";
+    case BRANCH_DARK_CAVE:       return "Shadowstalker Trove, Shrunk LOS";
+    case BRANCH_DRAGONS_LAIR:    return "Wyrm Rune, Multi-Hued Scales";
     default:                     return "";
     }
 }

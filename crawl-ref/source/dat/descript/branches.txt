@@ -374,3 +374,25 @@ A smouldering four-floor cavern of fire drakes and ancient wyrms branching off
 the Lair of Beasts. Smaug the Golden sleeps atop the Hoard Rune of Zot and the
 radiant Arkenstone of Thrain.
 %%%%
+Anti-Magic Cave
+
+A three-floor iron-bound foundry branching off the Vaults, saturated with a
+heavy arcane dampening field that doubles the magic cost of spells. The Golem
+Forgemaster guards its deepest sanctum and a Reforge Anvil.
+%%%%
+Dark Cave
+
+A three-floor abyssal cavern of impenetrable gloom branching off the Depths,
+shrinking your sight radius to four tiles. Null the Living Void haunts its
+innermost sanctum.
+%%%%
+Dragon's Lair
+
+A blistering four-floor volcanic caldera branching off the Depths, teeming with
+multi-hued wyrms and magma rivers. Ancalagon the Black guards the Wyrm Rune of
+Zot at its heart.
+%%%%
+Frog Portal
+
+A fleeting pocket realm linked to the Dungeon by a timed dimensional rift.
+%%%%

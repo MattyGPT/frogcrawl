@@ -194,6 +194,9 @@ dragon_elder_wyrm FROG_DRAGON_ELDER
 hydra4 HYDRA
 %sdir mon/humanoids
 goblin GOBLIN
+two_headed_ogre TWO_HEADED_OGRE
+%sdir mon/undead
+silent_spectre SILENT_SPECTRE
 %rim 0
 %sdir player/base
 %end_ctg

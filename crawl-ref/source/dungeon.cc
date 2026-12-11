@@ -3215,6 +3215,19 @@ static const map_def *_dgn_random_map_for_place(bool minivault)
         }
     }
 
+    if (!minivault && player_in_branch(BRANCH_FROG_PORTAL)
+        && you.props.exists("frog_portal_dest"))
+    {
+        const string dest = you.props["frog_portal_dest"].get_string();
+        if (!dest.empty())
+        {
+            const map_def *vault =
+                random_map_for_tag("frog_portal_" + dest, true);
+            if (vault)
+                return vault;
+        }
+    }
+
     const level_id lid = level_id::current();
 
 #if TAG_MAJOR_VERSION == 34

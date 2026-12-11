@@ -565,6 +565,7 @@ PORTAL_ENTRANCE(DNGN_ENTER_DESOLATION, "crumbling gateway", "enter_desolation", 
 PORTAL_ENTRANCE(DNGN_ENTER_ARENA, "gate leading to Okawaru's Arena", "enter_arena", WHITE),
 PORTAL_ENTRANCE(DNGN_ENTER_CRUCIBLE, "gate leading to the Crucible of Flesh", "enter_crucible", WHITE),
 PORTAL_ENTRANCE(DNGN_ENTER_XOM_ARENA, "gate leading to Xom's Arena", "enter_xom_arena", ETC_RANDOM),
+PORTAL_ENTRANCE(DNGN_ENTER_FROG_PORTAL, "shimmering rift to a pocket realm", "enter_frog_portal", ETC_SHIMMER_BLUE),
 #if TAG_MAJOR_VERSION == 34
 PORTAL_EXIT(DNGN_EXIT_PORTAL_VAULT, "gate leading back out of this place", "exit_portal_vault", ETC_SHIMMER_BLUE),
 #endif
@@ -686,6 +687,11 @@ BRANCH_EXIT(DNGN_EXIT_SNOW_CASTLE, "gate back to the Lair", "exit_snow_castle"),
 
 BRANCH_ENTRANCE(DNGN_ENTER_LONELY_MOUNTAIN, "gilded cavern to the Lonely Mountain", "enter_lonely_mountain"),
 BRANCH_EXIT(DNGN_EXIT_LONELY_MOUNTAIN, "cavern back to the Lair", "exit_lonely_mountain"),
+
+BRANCH_ENTRANCE(DNGN_ENTER_ANTI_MAGIC_CAVE, "iron archway to the Anti-Magic Cave", "enter_anti_magic_cave"),
+BRANCH_ENTRANCE(DNGN_ENTER_DARK_CAVE, "shadowy fissure to the Dark Cave", "enter_dark_cave"),
+BRANCH_ENTRANCE(DNGN_ENTER_DRAGONS_LAIR, "volcanic chasm to the Dragon's Lair", "enter_dragons_lair"),
+BRANCH_EXIT(DNGN_EXIT_FROG_BRANCH, "staircase back out of this branch", "exit_frog_branch"),
 
 #define ALTAR(enum, name, vaultname, colour)\
 {\

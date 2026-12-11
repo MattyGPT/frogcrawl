@@ -1486,6 +1486,15 @@ enum monster_type                      // env.mons[].type
     MONS_SPULGA,
     MONS_UTGARD_LOKE,
     MONS_SMAUG,
+    MONS_GOLEM_FORGEMASTER,
+    MONS_NULL_LIVING_VOID,
+    MONS_ANCALAGON,
+    MONS_MUGHASH,
+    MONS_MENG_HUO,
+    MONS_CHAMELEON_LORD,
+    MONS_THORONDOR,
+    MONS_KHAMUL,
+    MONS_GODZILLA,
 
     NUM_MONSTERS,               // used for polymorph
 

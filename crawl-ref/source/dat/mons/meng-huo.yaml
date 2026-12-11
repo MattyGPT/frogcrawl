@@ -1,0 +1,21 @@
+name: "Meng Huo"
+enum: meng_huo
+glyph: {char: "@", colour: brown}
+flags: [fighter, see_invis, speaks, warm_blood, unique, male]
+resists: {poison: 1}
+exp: 760
+species: human
+will: 80
+attacks:
+ - {type: hit, damage: 24}
+ - {type: hit, damage: 16}
+hd: 11
+hp_10x: 1120
+ac: 11
+ev: 11
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: medium
+shape: humanoid
+tile: harold

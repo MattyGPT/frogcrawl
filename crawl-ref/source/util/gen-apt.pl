@@ -275,6 +275,7 @@ sub load_mods
         my $sp = $_;
         $sp =~ s/Base //;
         $sp =~ s/Frog //;
+        $sp =~ s/Two Headed /Two-Headed /;
         my ($xp, $hp, $mp, $wl) = $file =~ /$sp.*\n.*\n *(-?\d), (-?\d), (-?\d), (\d),/;
 
         $SPECIES_SKILLS{$_}{"Experience"} = $xp;

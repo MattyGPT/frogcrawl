@@ -420,7 +420,10 @@ int shrinking_aoe_range(int dur)
 
 int player::silence_radius() const
 {
-    return shrinking_aoe_range(duration[DUR_SILENCE]);
+    int r = shrinking_aoe_range(duration[DUR_SILENCE]);
+    if (species == SP_SILENT_SPECTRE)
+        r = max(r, 3);
+    return r;
 }
 
 int monster::silence_radius() const

@@ -575,10 +575,11 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(rune_location(RUNE_HOARD) == BRANCH_LONELY_MOUNTAIN);
 
     // World Presets:
-    // - Curated Rotation: 1/2 Tier 1, 1/2 Tier 2, 2/4 Vanilla Lair + 1/3 Frog Lair
+    // - Curated Rotation: 1/2 Tier 1, 1/2 Tier 2, 2/4 Vanilla Lair + 1/3 Frog Lair,
+    //   Vaults Anti-Magic Cave, and 2/3 Depths Frog (Crystal Castle / Dark Cave / Dragon's Lair)
     set_frog_world_preset(FROG_WORLD_CURATED);
     auto br_curated = create_brentry();
-    REQUIRE(br_curated[BRANCH_CRYSTAL_CASTLE].is_valid());
+    REQUIRE(br_curated[BRANCH_ANTI_MAGIC_CAVE].is_valid());
     int t1_curated = (br_curated[BRANCH_ICKY_CAVE].is_valid() ? 1 : 0)
                    + (br_curated[BRANCH_TIDAL_CAVE].is_valid() ? 1 : 0);
     int t2_curated = (br_curated[BRANCH_CAMELOT].is_valid() ? 1 : 0)
@@ -590,10 +591,14 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     int lair_frog_curated = (br_curated[BRANCH_WITCH_WOOD].is_valid() ? 1 : 0)
                           + (br_curated[BRANCH_SNOW_CASTLE].is_valid() ? 1 : 0)
                           + (br_curated[BRANCH_LONELY_MOUNTAIN].is_valid() ? 1 : 0);
+    int t4_depths_curated = (br_curated[BRANCH_CRYSTAL_CASTLE].is_valid() ? 1 : 0)
+                          + (br_curated[BRANCH_DARK_CAVE].is_valid() ? 1 : 0)
+                          + (br_curated[BRANCH_DRAGONS_LAIR].is_valid() ? 1 : 0);
     REQUIRE(t1_curated == 1);
     REQUIRE(t2_curated == 1);
     REQUIRE(lair_van_curated == 2);
     REQUIRE(lair_frog_curated == 1);
+    REQUIRE(t4_depths_curated == 2);
 
     // - Frog-Forward: ALL Frog branches active, 1/4 Vanilla Lair
     set_frog_world_preset(FROG_WORLD_FROG_FORWARD);
@@ -605,7 +610,10 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(br_frog[BRANCH_WITCH_WOOD].is_valid());
     REQUIRE(br_frog[BRANCH_SNOW_CASTLE].is_valid());
     REQUIRE(br_frog[BRANCH_LONELY_MOUNTAIN].is_valid());
+    REQUIRE(br_frog[BRANCH_ANTI_MAGIC_CAVE].is_valid());
     REQUIRE(br_frog[BRANCH_CRYSTAL_CASTLE].is_valid());
+    REQUIRE(br_frog[BRANCH_DARK_CAVE].is_valid());
+    REQUIRE(br_frog[BRANCH_DRAGONS_LAIR].is_valid());
     int lair_frog = (br_frog[BRANCH_SWAMP].is_valid() ? 1 : 0)
                   + (br_frog[BRANCH_SHOALS].is_valid() ? 1 : 0)
                   + (br_frog[BRANCH_SNAKE].is_valid() ? 1 : 0)
@@ -622,7 +630,10 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(br_atlas[BRANCH_WITCH_WOOD].is_valid());
     REQUIRE(br_atlas[BRANCH_SNOW_CASTLE].is_valid());
     REQUIRE(br_atlas[BRANCH_LONELY_MOUNTAIN].is_valid());
+    REQUIRE(br_atlas[BRANCH_ANTI_MAGIC_CAVE].is_valid());
     REQUIRE(br_atlas[BRANCH_CRYSTAL_CASTLE].is_valid());
+    REQUIRE(br_atlas[BRANCH_DARK_CAVE].is_valid());
+    REQUIRE(br_atlas[BRANCH_DRAGONS_LAIR].is_valid());
     int lair_atlas = (br_atlas[BRANCH_SWAMP].is_valid() ? 1 : 0)
                    + (br_atlas[BRANCH_SHOALS].is_valid() ? 1 : 0)
                    + (br_atlas[BRANCH_SNAKE].is_valid() ? 1 : 0)
@@ -638,8 +649,11 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_WITCH_WOOD).empty());
     REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_SNOW_CASTLE).empty());
     REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_LONELY_MOUNTAIN).empty());
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_ANTI_MAGIC_CAVE).empty());
     REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_CRYSTAL_CASTLE).empty());
-    you.experience_level = 20;
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_DARK_CAVE).empty());
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_DRAGONS_LAIR).empty());
+    you.experience_level = 22;
     REQUIRE(frog_branch_entry_warning(BRANCH_ICKY_CAVE).empty());
     REQUIRE(frog_branch_entry_warning(BRANCH_TIDAL_CAVE).empty());
     REQUIRE(frog_branch_entry_warning(BRANCH_CAMELOT).empty());
@@ -647,7 +661,10 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(frog_branch_entry_warning(BRANCH_WITCH_WOOD).empty());
     REQUIRE(frog_branch_entry_warning(BRANCH_SNOW_CASTLE).empty());
     REQUIRE(frog_branch_entry_warning(BRANCH_LONELY_MOUNTAIN).empty());
+    REQUIRE(frog_branch_entry_warning(BRANCH_ANTI_MAGIC_CAVE).empty());
     REQUIRE(frog_branch_entry_warning(BRANCH_CRYSTAL_CASTLE).empty());
+    REQUIRE(frog_branch_entry_warning(BRANCH_DARK_CAVE).empty());
+    REQUIRE(frog_branch_entry_warning(BRANCH_DRAGONS_LAIR).empty());
 
     // DNGN_REFORGE_ANVIL recognized by frog_is_reforge_anvil().
     const coord_def pos(25, 25);
@@ -663,6 +680,10 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(branches[BRANCH_TROLL_CAVE].travel_shortcut == '3');
     REQUIRE(branches[BRANCH_SNOW_CASTLE].travel_shortcut == '4');
     REQUIRE(branches[BRANCH_LONELY_MOUNTAIN].travel_shortcut == '5');
+    REQUIRE(branches[BRANCH_ANTI_MAGIC_CAVE].travel_shortcut == '6');
+    REQUIRE(branches[BRANCH_DARK_CAVE].travel_shortcut == '7');
+    REQUIRE(branches[BRANCH_DRAGONS_LAIR].travel_shortcut == '8');
+    REQUIRE_FALSE(is_connected_branch(BRANCH_FROG_PORTAL));
     set<char> seen_shortcuts;
     for (branch_iterator it; it; ++it)
     {
@@ -670,4 +691,54 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
             continue;
         REQUIRE(seen_shortcuts.insert(it->travel_shortcut).second);
     }
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl v0.2 Wave 2 branches, portals, bosses, species & jobs",
+                 "[single-file]")
+{
+    // 1. Wave 2 Tier-4 branches, Wyrm Rune & 9 bosses.
+    REQUIRE(branches[BRANCH_ANTI_MAGIC_CAVE].numlevels == 3);
+    REQUIRE(branches[BRANCH_DARK_CAVE].numlevels == 3);
+    REQUIRE(branches[BRANCH_DRAGONS_LAIR].numlevels == 4);
+    REQUIRE(branches[BRANCH_FROG_PORTAL].numlevels == 1);
+    REQUIRE(string(rune_type_name(RUNE_WYRM)) == "wyrm");
+    REQUIRE(rune_location(RUNE_WYRM) == BRANCH_DRAGONS_LAIR);
+
+    init_monsters();
+    init_mon_name_cache();
+    REQUIRE(get_monster_by_name("Golem Forgemaster") == MONS_GOLEM_FORGEMASTER);
+    REQUIRE(get_monster_by_name("Null the Living Void") == MONS_NULL_LIVING_VOID);
+    REQUIRE(get_monster_by_name("Ancalagon the Black") == MONS_ANCALAGON);
+    REQUIRE(get_monster_by_name("Mughash the Kobold Lord") == MONS_MUGHASH);
+    REQUIRE(get_monster_by_name("Meng Huo") == MONS_MENG_HUO);
+    REQUIRE(get_monster_by_name("The Chameleon Lord") == MONS_CHAMELEON_LORD);
+    REQUIRE(get_monster_by_name("Thorondor") == MONS_THORONDOR);
+    REQUIRE(get_monster_by_name("Khamul the Black Easterling") == MONS_KHAMUL);
+    REQUIRE(get_monster_by_name("Godzilla") == MONS_GODZILLA);
+
+    // 2. Anti-Magic Cave doubles spell MP cost; Dark Cave caps LOS to 4 tiles.
+    you.where_are_you = BRANCH_DUNGEON;
+    const int base_mp = spell_mana(SPELL_MAGIC_DART);
+    you.where_are_you = BRANCH_ANTI_MAGIC_CAVE;
+    REQUIRE(spell_mana(SPELL_MAGIC_DART) == base_mp * 2);
+
+    you.where_are_you = BRANCH_DARK_CAVE;
+    update_vision_range();
+    REQUIRE(you.current_vision <= 4);
+    you.where_are_you = BRANCH_DUNGEON;
+    update_vision_range();
+
+    // 3. Wave 2 species & jobs.
+    REQUIRE(species::name(SP_TWO_HEADED_OGRE) == "Two-Headed Ogre");
+    REQUIRE(species::name(SP_SILENT_SPECTRE) == "Silent Spectre");
+    REQUIRE(string(get_job_name(JOB_FROG_PRIEST)) == "Priest");
+    REQUIRE(string(get_job_name(JOB_MAGIC_EATER)) == "Magic-Eater");
+
+    you.species = SP_TWO_HEADED_OGRE;
+    REQUIRE(get_player_equip_slot_count(SLOT_AMULET) == 2);
+
+    you.species = SP_SILENT_SPECTRE;
+    REQUIRE(you.silence_radius() == 3);
+    REQUIRE_FALSE(cannot_read_item_reason().empty());
 }

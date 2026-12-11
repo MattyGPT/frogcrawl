@@ -69,6 +69,10 @@ DEFAULT_FLOOR_WALL = {
     "BRANCH_TROLL_CAVE": ({"a": 0, "c": 4, "r": 0, "tint": "FFFFFF"}, {"a": 0, "c": 6, "r": 1, "tint": "FFFFFF"}),
     "BRANCH_SNOW_CASTLE": ({"a": 0, "c": 9, "r": 0, "tint": "FFFFFF"}, {"a": 0, "c": 2, "r": 1, "tint": "FFFFFF"}),
     "BRANCH_LONELY_MOUNTAIN": ({"a": 0, "c": 13, "r": 0, "tint": "FFE4B5"}, {"a": 0, "c": 10, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_ANTI_MAGIC_CAVE": ({"a": 0, "c": 6, "r": 0, "tint": "C8D0D8"}, {"a": 0, "c": 11, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_DARK_CAVE": ({"a": 0, "c": 11, "r": 0, "tint": "9098B8"}, {"a": 0, "c": 12, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_DRAGONS_LAIR": ({"a": 0, "c": 17, "r": 0, "tint": "FF9880"}, {"a": 0, "c": 14, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_FROG_PORTAL": ({"a": 0, "c": 12, "r": 0, "tint": "A8FFC8"}, {"a": 0, "c": 3, "r": 1, "tint": "FFFFFF"}),
 }
 
 FROG_BRANCH_META = {
@@ -111,6 +115,26 @@ FROG_BRANCH_META = {
         "guardian": "The Diamond Dragon",
         "rewards": ["Crystal Rune", "Diamond Edge", "Archmage Set"],
         "rec_xl": "XL 18-25",
+    },
+    "BRANCH_ANTI_MAGIC_CAVE": {
+        "guardian": "Golem Forgemaster",
+        "rewards": ["Reforge Anvil", "Antimagic Forge"],
+        "rec_xl": "XL 17-23",
+    },
+    "BRANCH_DARK_CAVE": {
+        "guardian": "Null the Living Void",
+        "rewards": ["Shadowstalker Trove", "Shrunk 4-Tile LOS"],
+        "rec_xl": "XL 19-25",
+    },
+    "BRANCH_DRAGONS_LAIR": {
+        "guardian": "Ancalagon the Black",
+        "rewards": ["Wyrm Rune", "Multi-Hued Dragon Scales"],
+        "rec_xl": "XL 21-27",
+    },
+    "BRANCH_FROG_PORTAL": {
+        "guardian": "7 Timed Portal Bosses",
+        "rewards": ["Warrens / Hideout / Chameleon / Eyrie / Old Castle / Battlefield / Disaster Area"],
+        "rec_xl": "XL 5-25",
     },
 }
 

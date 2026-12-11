@@ -252,6 +252,8 @@ int count = 0;
             int amulet_count = 1;
             if (you.species == SP_HYDRA)
                 amulet_count = frog_hydra_amulet_slots();
+            else if (you.species == SP_TWO_HEADED_OGRE)
+                amulet_count = 2;
             if (_use_slots(UNRAND_JUSTICARS_REGALIA, count_melded_unrands, count_items))
                 amulet_count += 1;
             return amulet_count;

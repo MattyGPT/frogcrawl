@@ -435,8 +435,8 @@ ENDMAP
 #       Make random_room_point work correctly for new room types
 #
 NAME:   layout_rooms
-DEPTH:  D, Elf, Snake, Crypt, Pan, Camelot, CrystalCastle, SnowCastle
-WEIGHT: 15 (D), 10 (Elf), 15 (Snake), 10 (Crypt), 10 (Pan), 20 (Camelot), 20 (CrystalCastle), 20 (SnowCastle)
+DEPTH:  D, Elf, Snake, Crypt, Pan, Camelot, CrystalCastle, SnowCastle, AntiMagicCave
+WEIGHT: 15 (D), 10 (Elf), 15 (Snake), 10 (Crypt), 10 (Pan), 20 (Camelot), 20 (CrystalCastle), 20 (SnowCastle), 20 (AntiMagicCave)
 ORIENT: encompass
 TAGS:   overwritable layout allow_dup unrand layout_type_rooms
 {{

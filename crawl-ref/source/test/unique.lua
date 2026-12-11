@@ -48,6 +48,9 @@ local function run_unique_tests()
   test_uniques_branch("SnowCastle", 4)
   test_uniques_branch("LonelyMountain", 4)
   test_uniques_branch("CrystalCastle", 3)
+  test_uniques_branch("AntiMagicCave", 3)
+  test_uniques_branch("DarkCave", 3)
+  test_uniques_branch("DragonsLair", 4)
   test_uniques_branch("Dis", 7)
 
   for depth = 1, 12 do

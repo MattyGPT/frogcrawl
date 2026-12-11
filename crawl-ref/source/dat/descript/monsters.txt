@@ -4295,3 +4295,42 @@ An immense, fire-breathing wyrm of legendary greed slumbering atop the vast
 treasures of the Lonely Mountain, guarding the Hoard Rune of Zot and the
 Arkenstone of Thrain.
 %%%%
+Golem Forgemaster
+
+A colossal automaton overseer of the Anti-Magic Cave, tempering ironbound
+constructs amid molten slag and spell-dampening wards.
+%%%%
+Null the Living Void
+
+A terrifying wraith of pure negation lurking within the pitch-black depths of
+the Dark Cave, draining life and magic alike.
+%%%%
+Ancalagon the Black
+
+The greatest of the black wyrms, master of the volcanic calderas of the
+Dragon's Lair and guardian of the Wyrm Rune of Zot.
+%%%%
+Mughash the Kobold Lord
+
+A ferocious kobold chieftain who commands the winding burrows of the Warrens.
+%%%%
+Meng Huo
+
+A stalwart southern warlord leading a band of outlaws from a concealed hideout.
+%%%%
+The Chameleon Lord
+
+A protean master of shapeshifters dwelling within the shimmering Chameleon Cave.
+%%%%
+Thorondor
+
+The towering sovereign of the great eagles, watching over the windswept Eyrie.
+%%%%
+Khamul the Black Easterling
+
+A dreaded undead warlord presiding over the spectral clash of the Battlefield.
+%%%%
+Godzilla
+
+An atomic titan awakened within the irradiated ruins of the Disaster Area.
+%%%%

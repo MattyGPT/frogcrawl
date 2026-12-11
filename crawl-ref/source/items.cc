@@ -4129,6 +4129,9 @@ colour_t item_def::rune_colour() const
         case RUNE_HOARD:                    // hoard
             return ETC_GOLD;
 
+        case RUNE_WYRM:                     // wyrm
+            return ETC_FIRE;
+
         case RUNE_SHOALS:                   // barnacled
             return ETC_WATER;
 

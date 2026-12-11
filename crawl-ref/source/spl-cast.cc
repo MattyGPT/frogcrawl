@@ -780,7 +780,8 @@ bool can_cast_spells(bool quiet, bool ignore_silence)
         return false;
     }
 
-    if (!ignore_silence && you.is_silenced())
+    if (!ignore_silence && you.is_silenced()
+        && !(you.species == SP_SILENT_SPECTRE && !you.duration[DUR_FLOODED]))
     {
         if (!quiet)
         {

@@ -1104,6 +1104,9 @@ void update_vision_range()
 
     you.current_vision = you.normal_vision;
 
+    if (player_in_branch(BRANCH_DARK_CAVE))
+        you.current_vision = min<int>(you.current_vision, 4);
+
     // Temporary effects which shouldn't affect exclusion radius:
 
     if (you.duration[DUR_PRIMORDIAL_NIGHTFALL])
@@ -2713,6 +2716,9 @@ static void _recharge_xp_evokers(int exp)
     {
         exp = exp * 130 / 100;
     }
+
+    if (you.char_class == JOB_MAGIC_EATER)
+        exp = exp * 125 / 100;
 
     for (int i = 0; i < NUM_MISCELLANY; ++i)
     {

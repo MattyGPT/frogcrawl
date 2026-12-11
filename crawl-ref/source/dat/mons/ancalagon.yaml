@@ -1,0 +1,22 @@
+name: "Ancalagon the Black"
+enum: ancalagon
+glyph: {char: "D", colour: darkgray}
+flags: [flies, see_invis, speaks, warm_blood, unique, male]
+resists: {fire: 3, cold: 1, elec: 1, poison: 1, neg: 2}
+exp: 4100
+genus: dragon
+will: 200
+attacks:
+ - {type: bite, flavour: fire, damage: 46}
+ - {type: claw, damage: 34}
+ - {type: claw, damage: 34}
+hd: 24
+hp_10x: 3250
+ac: 24
+ev: 10
+spells: golden_dragon
+shout: loud_roar
+intelligence: human
+size: giant
+shape: quadruped_winged
+tile: shadow_dragon

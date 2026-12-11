@@ -416,6 +416,7 @@ enum rune_type
     RUNE_CRYSTAL,
     RUNE_FROST,
     RUNE_HOARD,
+    RUNE_WYRM,
     NUM_RUNE_TYPES
 };
 
