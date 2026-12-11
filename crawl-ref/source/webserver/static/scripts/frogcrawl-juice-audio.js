@@ -368,11 +368,34 @@
     lowHpActive = isLow;
   }
 
+  let hpObserver = null;
+  function wireHpDomObserver() {
+    if (hpObserver) return true;
+    const hpEl = document.getElementById('stats_hp');
+    const maxEl = document.getElementById('stats_hp_max');
+    if (!hpEl || !maxEl || typeof MutationObserver !== 'function') return false;
+
+    const syncFromHud = () => {
+      const hp = parseInt(hpEl.textContent, 10);
+      const hpMax = parseInt(maxEl.textContent, 10);
+      if (Number.isFinite(hp) && Number.isFinite(hpMax) && hpMax > 0) {
+        handlePlayerUpdate({ hp, hp_max: hpMax });
+      }
+    };
+
+    hpObserver = new MutationObserver(syncFromHud);
+    hpObserver.observe(hpEl, { childList: true, characterData: true, subtree: true });
+    hpObserver.observe(maxEl, { childList: true, characterData: true, subtree: true });
+    syncFromHud();
+    return true;
+  }
+
   /* ------------------------------------------------------------------------
      3. Wire into WebTiles `comm` & `dungeon_renderer` (Race-Safe Lazy Require)
      ------------------------------------------------------------------------ */
   let wired = false;
   function tryWireWebTiles() {
+    wireHpDomObserver();
     if (wired) return true;
     if (typeof window.require !== 'function' || !window.jQuery || !window.jQuery.toJSON) {
       return false;
@@ -381,9 +404,9 @@
       window.require(['comm'], function (comm) {
         if (!comm || typeof comm.register_handlers !== 'function' || wired) return;
         wired = true;
+        // Register ONLY `frog_fx` — never override stock `player` HUD handler!
         comm.register_handlers({
-          frog_fx: handleFrogFx,
-          player: handlePlayerUpdate
+          frog_fx: handleFrogFx
         });
       });
       // Optional hook into dungeon_renderer for exact tile-to-pixel projection
@@ -465,7 +488,8 @@
       tries += 1;
       const gotBar = mountTopbarPills();
       const gotComm = tryWireWebTiles();
-      if ((gotBar && gotComm) || tries >= 40) {
+      const gotHud = wireHpDomObserver();
+      if ((gotBar && gotComm && gotHud) || tries >= 40) {
         window.clearInterval(timer);
       }
     }, 250);

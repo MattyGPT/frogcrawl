@@ -16,6 +16,7 @@
 #include "hiscores.h"
 #include "item-name.h"
 #include "item-prop.h"
+#include "items.h"
 #include "jobs.h"
 #include "los.h"
 #include "mgen-data.h"
@@ -1022,6 +1023,11 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     }
     REQUIRE(abom_count == 1);
     REQUIRE(frog_yred_abomination_traits(*abom) != initial_traits);
+    // Verify REACHING trait actually grants reach_range() == 2 in combat!
+    REQUIRE(abom->reach_range() == 1);
+    abom->props[FROG_YRED_TWISTED_TRAITS_KEY] =
+        static_cast<int>(FROG_YRED_TRAIT_REACHING);
+    REQUIRE(abom->reach_range() == 2);
     monster_die(*abom, KILL_RESET, NON_MONSTER, true);
 }
 
@@ -1081,6 +1087,15 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(frog_cast_place_mirror(coord_def(19, 20), 40, false) == spret::success);
     REQUIRE(frog_count_player_mirrors() == 3);
     REQUIRE(monster_at(coord_def(21, 20)) == nullptr); // Oldest evicted!
+
+    // Refracted Blink respects -Tele (DUR_DIMENSION_ANCHOR) and terrain habitability.
+    you.duration[DUR_DIMENSION_ANCHOR] = 50;
+    REQUIRE(frog_cast_refracted_blink(coord_def(22, 20), 60, false) == spret::abort);
+    you.duration[DUR_DIMENSION_ANCHOR] = 0;
+
+    env.grid(coord_def(22, 20)) = DNGN_LAVA;
+    REQUIRE(frog_cast_refracted_blink(coord_def(22, 20), 60, false) == spret::abort);
+    env.grid(coord_def(22, 20)) = DNGN_FLOOR;
 
     // Refracted Blink requires a valid friendly mirror and shatters it cleanly.
     REQUIRE(frog_cast_refracted_blink(coord_def(21, 20), 60, false) == spret::abort);
@@ -1152,4 +1167,35 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(you.inv[1].defined() == inv1_defined_before);
     REQUIRE(you.body_armour() == &you.inv[0]);
     REQUIRE(player_res_fire(false, true) == 1);
+
+    // Full 52/52 inventory inspection with you.inv[51] equipped must NOT
+    // clobber you.inv[51] (must pick an unequipped scratch slot instead!).
+    item_def &helmet51 = you.inv[ENDOFPACK - 1];
+    helmet51.clear();
+    helmet51.base_type = OBJ_ARMOUR;
+    helmet51.sub_type = ARM_HELMET;
+    helmet51.plus = 2;
+    helmet51.quantity = 1;
+    helmet51.link = ENDOFPACK - 1;
+    helmet51.pos = ITEM_IN_INVENTORY;
+    helmet51.flags |= ISFLAG_IDENTIFIED;
+    you.equipment.add(helmet51, SLOT_HELMET);
+    you.equipment.update();
+
+    for (int i = 1; i < ENDOFPACK - 1; ++i)
+    {
+        you.inv[i].clear();
+        you.inv[i].base_type = OBJ_POTIONS;
+        you.inv[i].sub_type = POT_CURING;
+        you.inv[i].quantity = 1;
+        you.inv[i].link = i;
+        you.inv[i].pos = ITEM_IN_INVENTORY;
+    }
+
+    const string full_diff = frog_describe_equip_diff(plate);
+    REQUIRE_FALSE(full_diff.empty());
+    REQUIRE(full_diff.find("AC +") != string::npos);
+    REQUIRE(you.inv[ENDOFPACK - 1].sub_type == ARM_HELMET);
+    REQUIRE(you.inv[ENDOFPACK - 1].plus == 2);
+    REQUIRE(item_is_equipped(you.inv[ENDOFPACK - 1]));
 }

@@ -268,7 +268,18 @@ string frog_describe_equip_diff(const item_def &item)
             }
         }
         if (scratch_slot < 0)
-            scratch_slot = ENDOFPACK - 1;
+        {
+            for (int i = 0; i < ENDOFPACK; ++i)
+            {
+                if (!item_is_equipped(you.inv[i]))
+                {
+                    scratch_slot = i;
+                    break;
+                }
+            }
+        }
+        if (scratch_slot < 0)
+            return "";
         tmp_idx = scratch_slot;
     }
 

@@ -1194,6 +1194,24 @@ bool melee_attack::handle_phase_damaged()
             sear_defender();
     }
 
+    if (damage_done > 0 && attacker->is_monster())
+    {
+        monster *attk_mon = attacker->as_monster();
+        const int traits = frog_yred_abomination_traits(*attk_mon);
+        if ((traits & FROG_YRED_TRAIT_VAMPIRIC) && attk_mon->alive())
+            attk_mon->heal(max(1, damage_done / 3));
+        if ((traits & FROG_YRED_TRAIT_ACIDIC) && defender->alive())
+            defender->corrode(attk_mon, "its acidic claws");
+    }
+
+    if (damage_done > 0 && defender->is_monster() && attacker->alive())
+    {
+        monster *def_mon = defender->as_monster();
+        const int traits = frog_yred_abomination_traits(*def_mon);
+        if ((traits & FROG_YRED_TRAIT_ACIDIC) && coinflip())
+            attacker->corrode(def_mon, "its acidic hide");
+    }
+
     return true;
 }
 

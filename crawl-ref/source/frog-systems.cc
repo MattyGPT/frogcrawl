@@ -1464,11 +1464,21 @@ spret frog_cast_mirror_shard(const coord_def &target, int pow, bool fail)
 
 spret frog_cast_refracted_blink(const coord_def &target, int pow, bool fail)
 {
+    if (you.no_tele(true))
+    {
+        mpr("You cannot translocate right now!");
+        return spret::abort;
+    }
     monster *mirror = in_bounds(target) ? monster_at(target) : nullptr;
     if (!mirror || mirror->type != MONS_ARCANE_MIRROR || !mirror->friendly()
         || !you.can_see(*mirror))
     {
         mpr("You must target a visible friendly arcane mirror.");
+        return spret::abort;
+    }
+    if (!you.is_habitable(target))
+    {
+        mpr("That mirror hovers over impassable terrain!");
         return spret::abort;
     }
 
@@ -1738,6 +1748,16 @@ bool frog_bt_wing_surge(const coord_def &target)
     {
         mprf("Wing Surge is recharging (%d turns left).",
              you.props[FROG_BT_SURGE_CD_KEY].get_int());
+        return false;
+    }
+    if (you.cannot_move())
+    {
+        mpr("You cannot move to surge on your wings right now!");
+        return false;
+    }
+    if (you.is_constricted())
+    {
+        mpr("You cannot take wing while constricted!");
         return false;
     }
     if (!in_bounds(target) || grid_distance(you.pos(), target) > 3
