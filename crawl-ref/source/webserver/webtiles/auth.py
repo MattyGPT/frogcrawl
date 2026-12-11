@@ -41,7 +41,6 @@ def log_in_as_user(request, username):
         request.set_cookie(
             "login",
             cookie,
-            httponly=True,
             samesite="Lax",
             secure=is_https,
         )

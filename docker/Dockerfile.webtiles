@@ -46,7 +46,8 @@ FROM debian:bookworm-slim AS runtime
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     LANG=C.UTF-8 \
-    LC_ALL=C.UTF-8
+    LC_ALL=C.UTF-8 \
+    FROGCRAWL_STATE_DIR=/var/lib/frogcrawl
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
@@ -77,16 +78,25 @@ COPY --from=builder /src/crawl-ref/source/util/webtiles-init-player.sh /opt/frog
 COPY --from=builder /src/crawl-ref/settings /opt/frogcrawl/crawl-ref/settings
 COPY --from=builder /src/crawl-ref/docs /opt/frogcrawl/crawl-ref/docs
 
-# Serve only FrogCrawl game slots from games.d/frogcrawl.yaml in the container lobby.
+# Serve only FrogCrawl game slots from games.d/frogcrawl.yaml in the container lobby,
+# and symlink all writable runtime dirs into /var/lib/frogcrawl for read_only: true safety.
 RUN rm -f /opt/frogcrawl/crawl-ref/source/webserver/games.d/base.yaml \
   && chmod +x /opt/frogcrawl/crawl-ref/source/util/webtiles-init-player.sh \
+  && rm -rf \
+       /opt/frogcrawl/crawl-ref/source/rcs \
+       /opt/frogcrawl/crawl-ref/source/saves \
+       /opt/frogcrawl/crawl-ref/source/morgues \
   && mkdir -p \
-       /var/lib/frogcrawl \
-       /opt/frogcrawl/crawl-ref/source/rcs/running \
-       /opt/frogcrawl/crawl-ref/source/rcs/ttyrecs \
-       /opt/frogcrawl/crawl-ref/source/saves/frogcrawl-0.1 \
-       /opt/frogcrawl/crawl-ref/source/saves/frogcrawl-sprint \
-       /opt/frogcrawl/crawl-ref/source/saves/frogcrawl-dev \
+       /var/lib/frogcrawl/db \
+       /var/lib/frogcrawl/rcs/running \
+       /var/lib/frogcrawl/rcs/ttyrecs \
+       /var/lib/frogcrawl/morgues \
+       /var/lib/frogcrawl/saves/frogcrawl-0.1 \
+       /var/lib/frogcrawl/saves/frogcrawl-sprint \
+       /var/lib/frogcrawl/saves/frogcrawl-dev \
+  && ln -s /var/lib/frogcrawl/rcs /opt/frogcrawl/crawl-ref/source/rcs \
+  && ln -s /var/lib/frogcrawl/saves /opt/frogcrawl/crawl-ref/source/saves \
+  && ln -s /var/lib/frogcrawl/morgues /opt/frogcrawl/crawl-ref/source/morgues \
   && chown -R frogcrawl:frogcrawl /opt/frogcrawl /var/lib/frogcrawl
 
 USER frogcrawl

@@ -171,6 +171,7 @@ def _rename_user_files(old_user, new_user):
         (os.path.join("rcs", old_user + ".rc"), os.path.join("rcs", new_user + ".rc")),
         (os.path.join("rcs", old_user + ".macro"), os.path.join("rcs", new_user + ".macro")),
         (os.path.join("rcs", old_user), os.path.join("rcs", new_user)),
+        (os.path.join("morgues", old_user), os.path.join("morgues", new_user)),
         (os.path.join("rcs", "ttyrecs", old_user), os.path.join("rcs", "ttyrecs", new_user)),
     ]:
         if os.path.exists(rel_src) and not os.path.exists(rel_dst):
@@ -206,6 +207,15 @@ class ClaimAccountHandler(tornado.web.RequestHandler):
             self.set_status(403)
             self.write(json_encode({"error": "Only guest sessions can be claimed."}))
             return
+
+        # Reject while a live crawl subprocess holds save/rc files open.
+        for s in list(ws_handler.sockets):
+            if getattr(s, "username", None) == old_user and getattr(s, "process", None):
+                self.set_status(409)
+                self.write(json_encode({
+                    "error": "Please save & exit to the lobby before claiming your account.",
+                }))
+                return
 
         try:
             body = json.loads(self.request.body.decode("utf-8") or "{}")
@@ -277,6 +287,7 @@ def reap_idle_guests():
                 pass
         for d in [
             os.path.join("rcs", uname),
+            os.path.join("morgues", uname),
             os.path.join("rcs", "ttyrecs", uname),
         ]:
             try:

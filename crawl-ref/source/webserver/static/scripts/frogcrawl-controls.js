@@ -115,9 +115,9 @@
     btnFull.type = 'button';
     btnFull.addEventListener('click', () => {
       if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {});
+        document.documentElement.requestFullscreen().catch (() => {});
       } else if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
+        document.exitFullscreen().catch (() => {});
       }
     });
     right.appendChild(btnFull);
