@@ -565,7 +565,6 @@ PORTAL_ENTRANCE(DNGN_ENTER_DESOLATION, "crumbling gateway", "enter_desolation", 
 PORTAL_ENTRANCE(DNGN_ENTER_ARENA, "gate leading to Okawaru's Arena", "enter_arena", WHITE),
 PORTAL_ENTRANCE(DNGN_ENTER_CRUCIBLE, "gate leading to the Crucible of Flesh", "enter_crucible", WHITE),
 PORTAL_ENTRANCE(DNGN_ENTER_XOM_ARENA, "gate leading to Xom's Arena", "enter_xom_arena", ETC_RANDOM),
-PORTAL_ENTRANCE(DNGN_ENTER_FROG_PORTAL, "shimmering rift to a pocket realm", "enter_frog_portal", ETC_SHIMMER_BLUE),
 #if TAG_MAJOR_VERSION == 34
 PORTAL_EXIT(DNGN_EXIT_PORTAL_VAULT, "gate leading back out of this place", "exit_portal_vault", ETC_SHIMMER_BLUE),
 #endif
@@ -671,27 +670,23 @@ BRANCH_ENTRANCE(DNGN_ENTER_WITCH_WOOD, "bramble path to the Witch-Wood", "enter_
 BRANCH_EXIT(DNGN_EXIT_WITCH_WOOD, "path back to the Lair", "exit_witch_wood"),
 
 BRANCH_ENTRANCE(DNGN_ENTER_CRYSTAL_CASTLE, "crystalline arch to the Crystal Castle", "enter_crystal_castle"),
-BRANCH_EXIT(DNGN_EXIT_CRYSTAL_CASTLE, "archway back to the Depths", "exit_crystal_castle"),
+BRANCH_EXIT(DNGN_EXIT_CRYSTAL_CASTLE, "staircase back out of this branch", "exit_crystal_castle"),
 
 BRANCH_ENTRANCE(DNGN_ENTER_ICKY_CAVE, "slimy crevice to the Icky Cave", "enter_icky_cave"),
-BRANCH_EXIT(DNGN_EXIT_ICKY_CAVE, "crevice back to the Dungeon", "exit_icky_cave"),
-
 BRANCH_ENTRANCE(DNGN_ENTER_TIDAL_CAVE, "sea-carved tunnel to the Tidal Cave", "enter_tidal_cave"),
-BRANCH_EXIT(DNGN_EXIT_TIDAL_CAVE, "tunnel back to the Dungeon", "exit_tidal_cave"),
-
 BRANCH_ENTRANCE(DNGN_ENTER_TROLL_CAVE, "boulder-choked mouth to the Troll Cave", "enter_troll_cave"),
-BRANCH_EXIT(DNGN_EXIT_TROLL_CAVE, "passage back to the Dungeon", "exit_troll_cave"),
-
 BRANCH_ENTRANCE(DNGN_ENTER_SNOW_CASTLE, "frosted gate to the Snow Castle", "enter_snow_castle"),
-BRANCH_EXIT(DNGN_EXIT_SNOW_CASTLE, "gate back to the Lair", "exit_snow_castle"),
-
 BRANCH_ENTRANCE(DNGN_ENTER_LONELY_MOUNTAIN, "gilded cavern to the Lonely Mountain", "enter_lonely_mountain"),
-BRANCH_EXIT(DNGN_EXIT_LONELY_MOUNTAIN, "cavern back to the Lair", "exit_lonely_mountain"),
-
 BRANCH_ENTRANCE(DNGN_ENTER_ANTI_MAGIC_CAVE, "iron archway to the Anti-Magic Cave", "enter_anti_magic_cave"),
 BRANCH_ENTRANCE(DNGN_ENTER_DARK_CAVE, "shadowy fissure to the Dark Cave", "enter_dark_cave"),
 BRANCH_ENTRANCE(DNGN_ENTER_DRAGONS_LAIR, "volcanic chasm to the Dragon's Lair", "enter_dragons_lair"),
-BRANCH_EXIT(DNGN_EXIT_FROG_BRANCH, "staircase back out of this branch", "exit_frog_branch"),
+BRANCH_ENTRANCE(DNGN_ENTER_NUMENOR, "sunken arch to Numenor", "enter_numenor"),
+BRANCH_ENTRANCE(DNGN_ENTER_RLYEH, "non-Euclidean portal to R'lyeh", "enter_rlyeh"),
+BRANCH_ENTRANCE(DNGN_ENTER_OLYMPUS, "celestial stairs to Mount Olympus", "enter_olympus"),
+BRANCH_ENTRANCE(DNGN_ENTER_ASGARD, "rainbow bridge to Asgard", "enter_asgard"),
+BRANCH_ENTRANCE(DNGN_ENTER_PYRAMIDAL_MOUND, "sunlit tomb gate to the Pyramidal Mound", "enter_pyramidal_mound"),
+BRANCH_ENTRANCE(DNGN_ENTER_MOUNT_MERU, "lotus gateway to Mount Meru", "enter_mount_meru"),
+BRANCH_ENTRANCE(DNGN_ENTER_THRONE_OF_CHAOS, "Chaos Gate to the Throne of Chaos", "enter_throne_of_chaos"),
 
 #define ALTAR(enum, name, vaultname, colour)\
 {\

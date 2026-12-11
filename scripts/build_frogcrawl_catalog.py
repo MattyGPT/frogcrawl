@@ -73,6 +73,13 @@ DEFAULT_FLOOR_WALL = {
     "BRANCH_DARK_CAVE": ({"a": 0, "c": 11, "r": 0, "tint": "9098B8"}, {"a": 0, "c": 12, "r": 1, "tint": "FFFFFF"}),
     "BRANCH_DRAGONS_LAIR": ({"a": 0, "c": 17, "r": 0, "tint": "FF9880"}, {"a": 0, "c": 14, "r": 1, "tint": "FFFFFF"}),
     "BRANCH_FROG_PORTAL": ({"a": 0, "c": 12, "r": 0, "tint": "A8FFC8"}, {"a": 0, "c": 3, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_NUMENOR": ({"a": 0, "c": 14, "r": 0, "tint": "A0E8FF"}, {"a": 0, "c": 15, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_RLYEH": ({"a": 0, "c": 16, "r": 0, "tint": "98FF98"}, {"a": 0, "c": 7, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_OLYMPUS": ({"a": 0, "c": 1, "r": 0, "tint": "FFF8E0"}, {"a": 0, "c": 10, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_ASGARD": ({"a": 0, "c": 9, "r": 0, "tint": "D8F0FF"}, {"a": 0, "c": 2, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_PYRAMIDAL_MOUND": ({"a": 0, "c": 13, "r": 0, "tint": "FFE8A0"}, {"a": 0, "c": 10, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_MOUNT_MERU": ({"a": 0, "c": 10, "r": 0, "tint": "FFE0FF"}, {"a": 0, "c": 4, "r": 1, "tint": "FFFFFF"}),
+    "BRANCH_THRONE_OF_CHAOS": ({"a": 0, "c": 12, "r": 0, "tint": "E090FF"}, {"a": 0, "c": 3, "r": 1, "tint": "FFFFFF"}),
 }
 
 FROG_BRANCH_META = {
@@ -135,6 +142,41 @@ FROG_BRANCH_META = {
         "guardian": "7 Timed Portal Bosses",
         "rewards": ["Warrens / Hideout / Chameleon / Eyrie / Old Castle / Battlefield / Disaster Area"],
         "rec_xl": "XL 5-25",
+    },
+    "BRANCH_NUMENOR": {
+        "guardian": "Jormungand",
+        "rewards": ["Sunken Rune", "Drowned Relics"],
+        "rec_xl": "XL 25-27",
+    },
+    "BRANCH_RLYEH": {
+        "guardian": "Great Cthulhu",
+        "rewards": ["Eldritch Rune", "Purified Mutation Catalyst"],
+        "rec_xl": "XL 26-27",
+    },
+    "BRANCH_OLYMPUS": {
+        "guardian": "Zeus",
+        "rewards": ["Olympian Rune", "Olympian Set Capstone"],
+        "rec_xl": "XL 24-27",
+    },
+    "BRANCH_ASGARD": {
+        "guardian": "Odin",
+        "rewards": ["Aesir Rune", "Asgardian Armaments"],
+        "rec_xl": "XL 24-27",
+    },
+    "BRANCH_PYRAMIDAL_MOUND": {
+        "guardian": "Amun",
+        "rewards": ["Pharaonic Rune", "Archmage Set Capstone"],
+        "rec_xl": "XL 24-27",
+    },
+    "BRANCH_MOUNT_MERU": {
+        "guardian": "Indra",
+        "rewards": ["Devic Rune", "Celestial Relics"],
+        "rec_xl": "XL 24-27",
+    },
+    "BRANCH_THRONE_OF_CHAOS": {
+        "guardian": "Oberon & The Serpent of Chaos",
+        "rewards": ["Serpent Slayer Crown (Chaos Ascended)"],
+        "rec_xl": "XL 27 (Orb or 5+ Runes)",
     },
 }
 

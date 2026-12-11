@@ -8,6 +8,7 @@
 #include "env.h"
 #include "frog-systems.h"
 #include "frogcrawl.h"
+#include "hiscores.h"
 #include "item-name.h"
 #include "item-prop.h"
 #include "jobs.h"
@@ -15,6 +16,7 @@
 #include "monster.h"
 #include "ng-init-branches.h"
 #include "options.h"
+#include "orb.h"
 #include "player.h"
 #include "player-equip.h"
 #include "religion.h"
@@ -741,4 +743,119 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     you.species = SP_SILENT_SPECTRE;
     REQUIRE(you.silence_radius() == 3);
     REQUIRE_FALSE(cannot_read_item_reason().empty());
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl v0.2 Wave 3 extended, pantheons, chaos gate & serpent slayer",
+                 "[single-file]")
+{
+    // 1. All 7 Wave 3 branches & 6 new runes registered under NUM_FEATURES <= 256.
+    REQUIRE(NUM_FEATURES <= 256);
+    REQUIRE(branches[BRANCH_NUMENOR].numlevels == 3);
+    REQUIRE(branches[BRANCH_RLYEH].numlevels == 4);
+    REQUIRE(branches[BRANCH_OLYMPUS].numlevels == 3);
+    REQUIRE(branches[BRANCH_ASGARD].numlevels == 3);
+    REQUIRE(branches[BRANCH_PYRAMIDAL_MOUND].numlevels == 3);
+    REQUIRE(branches[BRANCH_MOUNT_MERU].numlevels == 3);
+    REQUIRE(branches[BRANCH_THRONE_OF_CHAOS].numlevels == 2);
+
+    REQUIRE(string(rune_type_name(RUNE_SUNKEN)) == "sunken");
+    REQUIRE(string(rune_type_name(RUNE_ELDRITCH)) == "eldritch");
+    REQUIRE(string(rune_type_name(RUNE_OLYMPIAN)) == "olympian");
+    REQUIRE(string(rune_type_name(RUNE_AESIR)) == "aesir");
+    REQUIRE(string(rune_type_name(RUNE_PHARAONIC)) == "pharaonic");
+    REQUIRE(string(rune_type_name(RUNE_DEVIC)) == "devic");
+    REQUIRE(rune_location(RUNE_SUNKEN) == BRANCH_NUMENOR);
+    REQUIRE(rune_location(RUNE_ELDRITCH) == BRANCH_RLYEH);
+    REQUIRE(rune_location(RUNE_OLYMPIAN) == BRANCH_OLYMPUS);
+    REQUIRE(rune_location(RUNE_AESIR) == BRANCH_ASGARD);
+    REQUIRE(rune_location(RUNE_PHARAONIC) == BRANCH_PYRAMIDAL_MOUND);
+    REQUIRE(rune_location(RUNE_DEVIC) == BRANCH_MOUNT_MERU);
+
+    // 2. All 6 Wave 3 bosses registered.
+    init_monsters();
+    init_mon_name_cache();
+    REQUIRE(get_monster_by_name("Jormungand") == MONS_JORMUNGAND);
+    REQUIRE(get_monster_by_name("Great Cthulhu") == MONS_GREAT_CTHULHU);
+    REQUIRE(get_monster_by_name("Zeus") == MONS_ZEUS);
+    REQUIRE(get_monster_by_name("Odin") == MONS_ODIN);
+    REQUIRE(get_monster_by_name("Amun") == MONS_AMUN);
+    REQUIRE(get_monster_by_name("Indra") == MONS_INDRA);
+
+    // 3. Pantheon rotation across World Presets (2-of-4 Curated, 4-of-4 Frog-Forward & Grand Atlas).
+    set_frog_world_preset(FROG_WORLD_CURATED);
+    auto br_cur = create_brentry();
+    int pan_cur = (br_cur[BRANCH_OLYMPUS].is_valid() ? 1 : 0)
+                + (br_cur[BRANCH_ASGARD].is_valid() ? 1 : 0)
+                + (br_cur[BRANCH_PYRAMIDAL_MOUND].is_valid() ? 1 : 0)
+                + (br_cur[BRANCH_MOUNT_MERU].is_valid() ? 1 : 0);
+    REQUIRE(pan_cur == 2);
+    REQUIRE(br_cur[BRANCH_NUMENOR].is_valid());
+    REQUIRE(br_cur[BRANCH_RLYEH].is_valid());
+    REQUIRE(br_cur[BRANCH_THRONE_OF_CHAOS].is_valid());
+
+    set_frog_world_preset(FROG_WORLD_FROG_FORWARD);
+    auto br_ff = create_brentry();
+    REQUIRE(br_ff[BRANCH_OLYMPUS].is_valid());
+    REQUIRE(br_ff[BRANCH_ASGARD].is_valid());
+    REQUIRE(br_ff[BRANCH_PYRAMIDAL_MOUND].is_valid());
+    REQUIRE(br_ff[BRANCH_MOUNT_MERU].is_valid());
+    REQUIRE(br_ff[BRANCH_NUMENOR].is_valid());
+    REQUIRE(br_ff[BRANCH_RLYEH].is_valid());
+    REQUIRE(br_ff[BRANCH_THRONE_OF_CHAOS].is_valid());
+
+    // 4. Chaos Gate Orb/5-Rune lock & Serpent Slayer crown.
+    you.runes.reset();
+    you.chapter = CHAPTER_ORB_HUNTING;
+    REQUIRE_FALSE(frog_can_enter_throne_of_chaos());
+    you.runes.set(RUNE_BRAMBLE);
+    you.runes.set(RUNE_CRYSTAL);
+    you.runes.set(RUNE_FROST);
+    you.runes.set(RUNE_HOARD);
+    REQUIRE_FALSE(frog_can_enter_throne_of_chaos());
+    you.runes.set(RUNE_WYRM);
+    REQUIRE(frog_can_enter_throne_of_chaos());
+    you.runes.reset();
+    you.chapter = CHAPTER_ESCAPING;
+    REQUIRE(frog_can_enter_throne_of_chaos());
+    you.chapter = CHAPTER_ORB_HUNTING;
+
+    REQUIRE_FALSE(frog_is_serpent_slayer());
+    frog_mark_serpent_slayer();
+    REQUIRE(frog_is_serpent_slayer());
+    REQUIRE(frog_morgue_settings_line().find("Serpent Slayer") != string::npos);
+
+    // Persisted scorefile_entry tracks frog_serpent_slayer independently of live you.props.
+    you.props.erase(FROG_SERPENT_SLAYER_KEY);
+    REQUIRE_FALSE(frog_is_serpent_slayer());
+
+    scorefile_entry se_slayer;
+    REQUIRE(se_slayer.parse("v=0.35.0:name=Hero:ktyp=winning:frog_serpent_slayer=1"));
+    REQUIRE(se_slayer.death_description(scorefile_entry::DDV_NORMAL)
+            .find("Chaos Ascended (Serpent Slayer)") != string::npos);
+    scorefile_entry se_copy = se_slayer;
+    REQUIRE(se_copy.raw_string().find("frog_serpent_slayer=1") != string::npos);
+
+    frog_mark_serpent_slayer();
+    scorefile_entry se_normal;
+    REQUIRE(se_normal.parse("v=0.35.0:name=OldWin:ktyp=winning"));
+    REQUIRE(se_normal.death_description(scorefile_entry::DDV_NORMAL)
+            .find("Chaos Ascended") == string::npos);
+    REQUIRE(se_normal.raw_string().find("frog_serpent_slayer") == string::npos);
+
+    // 5. All 7 Wave 3 G travel hotkeys collision-free across ALL connected branches.
+    REQUIRE(branches[BRANCH_NUMENOR].travel_shortcut == '9');
+    REQUIRE(branches[BRANCH_RLYEH].travel_shortcut == '0');
+    REQUIRE(branches[BRANCH_OLYMPUS].travel_shortcut == '=');
+    REQUIRE(branches[BRANCH_ASGARD].travel_shortcut == '#');
+    REQUIRE(branches[BRANCH_PYRAMIDAL_MOUND].travel_shortcut == '@');
+    REQUIRE(branches[BRANCH_MOUNT_MERU].travel_shortcut == '/');
+    REQUIRE(branches[BRANCH_THRONE_OF_CHAOS].travel_shortcut == ':');
+    set<char> seen_shortcuts;
+    for (branch_iterator it; it; ++it)
+    {
+        if (branch_is_unfinished(it->id) || !is_connected_branch(it->id))
+            continue;
+        REQUIRE(seen_shortcuts.insert(it->travel_shortcut).second);
+    }
 }

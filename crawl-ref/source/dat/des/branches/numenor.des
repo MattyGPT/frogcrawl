@@ -1,0 +1,114 @@
+###############################################################################
+# numenor.des: Entries, arrival, submerged temple halls, and Jormungand's
+#              Abyssal Trench for FrogCrawl's Numenor (3 floors off Zot:1;
+#              Sunken Rune).
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function numenor_theme(e)
+  e.tile("x = wall_shoals")
+  e.tile("c = wall_marble")
+  e.ftile(".1234567890+$*|%@<>OJ = floor_sandstone")
+  e.ftile("' = floor_marble")
+end
+
+function numenor_sunken_loot(e)
+  e.kitem("O = sunken rune of Zot")
+  e.kitem("W = demon trident good_item / trishula good_item / " ..
+               "ring of willpower good_item / any amulet good_item")
+  e.kitem("| = superb_item")
+  e.kitem("* = star_item")
+end
+}}
+
+NAME:   numenor_entry_dummy
+TAGS:   numenor_entry transparent
+KFEAT:  O = enter_numenor
+MAP
+O
+ENDMAP
+
+NAME:   numenor_entry_sunken_arch
+TAGS:   numenor_entry patrolling no_monster_gen transparent
+MONS:   merfolk avatar / merfolk javelineer, storm dragon / titan w:3
+KFEAT:  O = enter_numenor
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: numenor_theme(_G)
+MAP
+  wwcccww
+ wW..1..Ww
+ c.W'''W.c
+ c.'2O1'.c
+ c.W'''W.c
+ wW..@..Ww
+  ...@@..
+ENDMAP
+
+NAME:   numenor_arrival_sanctuary
+TAGS:   uniq_numenor_entry patrolling no_monster_gen
+PLACE:  Numenor:1
+ORIENT: float
+MONS:   merfolk javelineer, merfolk aquamancer
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: numenor_theme(_G)
+MAP
+ccccccccccccc
+cwwWWWWWWWwwc
+cwW..1.1..Wwc
+cW...'{...Wwc
+cW...2.2..Wwc
+cwWW.....WWwc
+cccc..@..cccc
+ENDMAP
+
+default-depth: Numenor
+
+NAME:   numenor_drowned_colonnade
+TAGS:   patrolling no_monster_gen no_pool_fixup
+WEIGHT: 15
+MONS:   merfolk avatar, merfolk javelineer, kraken / titan
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: numenor_theme(_G)
+MAP
+ccccccccccccccc
+cwww..1.1..wwwc
++..W..'''..W..+
+c..W.2.*.2.W..c
++..W..'''..W..+
+cwww..3.3..wwwc
+ccccccccccccccc
+ENDMAP
+
+default-depth:
+
+NAME:   numenor_end_jormungand_trench
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  Numenor:$
+ORIENT: float
+WEIGHT: 20
+MONS:   merfolk javelineer, merfolk aquamancer, merfolk avatar
+MONS:   kraken, titan / storm dragon
+KMONS:  J = Jormungand
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: numenor_theme(_G)
+: numenor_sunken_loot(_G)
+MAP
+ccccccccccccccccccccccccccc
+ccwwc..W....O....|...*cwwcc
+cwcc'....4...W...4....'ccwc
+cwc'..3....5.J.5....3..'cwc
+cwc'....ww.......ww....'cwc
+cwc'..4.wW..'''..Ww.4..'cwc
+cwc'....WW..'''..WW....'cwc
+cwc'..2..W.......W..2..'cwc
+cwcc'....c..3.3..c....'ccwc
+ccwwc..1...........1..cwwcc
+ccccccccc+++++++++ccccccccc
+        c...@@@...c
+ENDMAP

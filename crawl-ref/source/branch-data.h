@@ -496,7 +496,7 @@ const Branch branches[NUM_BRANCHES] =
 
     { BRANCH_ICKY_CAVE, BRANCH_DUNGEON, 5, 8, 2, 7,
       brflag::none,
-      DNGN_ENTER_ICKY_CAVE, DNGN_EXIT_ICKY_CAVE, NUM_FEATURES,
+      DNGN_ENTER_ICKY_CAVE, DNGN_EXIT_CAMELOT, NUM_FEATURES,
       "Icky Cave", "the Icky Cave", "IckyCave",
       "A pungent wave of acid and ooze greets you as you descend into the Icky Cave.",
       LIGHTGREEN, GREEN,
@@ -506,7 +506,7 @@ const Branch branches[NUM_BRANCHES] =
 
     { BRANCH_TIDAL_CAVE, BRANCH_DUNGEON, 5, 8, 3, 8,
       brflag::none,
-      DNGN_ENTER_TIDAL_CAVE, DNGN_EXIT_TIDAL_CAVE, NUM_FEATURES,
+      DNGN_ENTER_TIDAL_CAVE, DNGN_EXIT_CAMELOT, NUM_FEATURES,
       "Tidal Cave", "the Tidal Cave", "TidalCave",
       "Cold salt spray echoes through the flooded grottoes of the Tidal Cave.",
       LIGHTBLUE, CYAN,
@@ -516,7 +516,7 @@ const Branch branches[NUM_BRANCHES] =
 
     { BRANCH_TROLL_CAVE, BRANCH_DUNGEON, 9, 12, 3, 12,
       brflag::none,
-      DNGN_ENTER_TROLL_CAVE, DNGN_EXIT_TROLL_CAVE, NUM_FEATURES,
+      DNGN_ENTER_TROLL_CAVE, DNGN_EXIT_CAMELOT, NUM_FEATURES,
       "Troll Cave", "the Troll Cave", "TrollCave",
       "Deep guttural bellows rumble through the boulder-strewn halls of the Troll Cave.",
       BROWN, LIGHTGREY,
@@ -526,7 +526,7 @@ const Branch branches[NUM_BRANCHES] =
 
     { BRANCH_SNOW_CASTLE, BRANCH_LAIR, 2, 4, 4, 15,
       brflag::none,
-      DNGN_ENTER_SNOW_CASTLE, DNGN_EXIT_SNOW_CASTLE, NUM_FEATURES,
+      DNGN_ENTER_SNOW_CASTLE, DNGN_EXIT_WITCH_WOOD, NUM_FEATURES,
       "Snow Castle", "the Snow Castle", "SnowCastle",
       "Biting polar gales howl across the glacial ramparts of the Snow Castle.",
       WHITE, LIGHTCYAN,
@@ -536,7 +536,7 @@ const Branch branches[NUM_BRANCHES] =
 
     { BRANCH_LONELY_MOUNTAIN, BRANCH_LAIR, 2, 4, 4, 15,
       brflag::none,
-      DNGN_ENTER_LONELY_MOUNTAIN, DNGN_EXIT_LONELY_MOUNTAIN, NUM_FEATURES,
+      DNGN_ENTER_LONELY_MOUNTAIN, DNGN_EXIT_WITCH_WOOD, NUM_FEATURES,
       "Lonely Mountain", "the Lonely Mountain", "LonelyMountain",
       "Glittering veins of gold and ancient smoke linger inside the Lonely Mountain.",
       YELLOW, LIGHTRED,
@@ -546,7 +546,7 @@ const Branch branches[NUM_BRANCHES] =
 
     { BRANCH_ANTI_MAGIC_CAVE, BRANCH_VAULTS, 2, 3, 3, 20,
       brflag::none,
-      DNGN_ENTER_ANTI_MAGIC_CAVE, DNGN_EXIT_FROG_BRANCH, NUM_FEATURES,
+      DNGN_ENTER_ANTI_MAGIC_CAVE, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
       "Anti-Magic Cave", "the Anti-Magic Cave", "AntiMagicCave",
       "A heavy, leaden hush dampens the arcane weave as you enter the Anti-Magic Cave.",
       LIGHTGREY, DARKGREY,
@@ -556,7 +556,7 @@ const Branch branches[NUM_BRANCHES] =
 
     { BRANCH_DARK_CAVE, BRANCH_DEPTHS, 2, 3, 3, 23,
       brflag::none,
-      DNGN_ENTER_DARK_CAVE, DNGN_EXIT_FROG_BRANCH, NUM_FEATURES,
+      DNGN_ENTER_DARK_CAVE, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
       "Dark Cave", "the Dark Cave", "DarkCave",
       "Pitch-black gloom swallows your light as you step into the Dark Cave.",
       DARKGREY, MAGENTA,
@@ -566,7 +566,7 @@ const Branch branches[NUM_BRANCHES] =
 
     { BRANCH_DRAGONS_LAIR, BRANCH_DEPTHS, 3, 4, 4, 25,
       brflag::none,
-      DNGN_ENTER_DRAGONS_LAIR, DNGN_EXIT_FROG_BRANCH, NUM_FEATURES,
+      DNGN_ENTER_DRAGONS_LAIR, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
       "Dragon's Lair", "the Dragon's Lair", "DragonsLair",
       "Waves of volcanic heat and the thunderous roar of ancient wyrms shake the cavern!",
       LIGHTRED, RED,
@@ -576,12 +576,82 @@ const Branch branches[NUM_BRANCHES] =
 
     { BRANCH_FROG_PORTAL, NUM_BRANCHES, -1, -1, 1, 15,
       brflag::no_x_level_travel | brflag::no_items,
-      DNGN_ENTER_FROG_PORTAL, DNGN_EXIT_PORTAL_VAULT, NUM_FEATURES,
+      DNGN_ENTER_PORTAL_VAULT, DNGN_EXIT_PORTAL_VAULT, NUM_FEATURES,
       "Frog Portal", "a strange pocket realm", "FrogPortal",
       "You step through the shimmering rift into a pocket realm!",
       LIGHTGREEN, LIGHTCYAN,
       '+', {}, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
       {}
+    },
+
+    { BRANCH_NUMENOR, BRANCH_ZOT, 1, 1, 3, 28,
+      brflag::none,
+      DNGN_ENTER_NUMENOR, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
+      "Numenor", "sunken Numenor", "Numenor",
+      "Ancient marble colonnades rise from abyssal surf as you enter sunken Numenor.",
+      LIGHTCYAN, BLUE,
+      '9', { RUNE_SUNKEN }, branch_noise::loud, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_ZOT }
+    },
+
+    { BRANCH_RLYEH, BRANCH_ZOT, 2, 3, 4, 30,
+      brflag::none,
+      DNGN_ENTER_RLYEH, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
+      "R'lyeh", "R'lyeh", "Rlyeh",
+      "Impossible angles warp the horizon as cyclopean R'lyeh closes around you!",
+      GREEN, LIGHTGREEN,
+      '0', { RUNE_ELDRITCH }, branch_noise::quiet, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_ZOT }
+    },
+
+    { BRANCH_OLYMPUS, BRANCH_DEPTHS, 4, 4, 3, 28,
+      brflag::none,
+      DNGN_ENTER_OLYMPUS, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
+      "Mount Olympus", "Mount Olympus", "Olympus",
+      "Thunder crackles along gleaming marble pillars atop Mount Olympus.",
+      WHITE, YELLOW,
+      '=', { RUNE_OLYMPIAN }, branch_noise::loud, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DEPTHS }
+    },
+
+    { BRANCH_ASGARD, BRANCH_DEPTHS, 4, 4, 3, 28,
+      brflag::none,
+      DNGN_ENTER_ASGARD, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
+      "Asgard", "Asgard", "Asgard",
+      "Hoarfrost and war-horns greet you across the frosted halls of Asgard.",
+      LIGHTBLUE, WHITE,
+      '#', { RUNE_AESIR }, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DEPTHS }
+    },
+
+    { BRANCH_PYRAMIDAL_MOUND, BRANCH_DEPTHS, 4, 4, 3, 29,
+      brflag::none,
+      DNGN_ENTER_PYRAMIDAL_MOUND, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
+      "Pyramidal Mound", "the Pyramidal Mound", "PyramidalMound",
+      "Blazing solar hieroglyphs seal the sandstone vaults of the Pyramidal Mound.",
+      YELLOW, BROWN,
+      '@', { RUNE_PHARAONIC }, branch_noise::quiet, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DEPTHS }
+    },
+
+    { BRANCH_MOUNT_MERU, BRANCH_DEPTHS, 4, 4, 3, 29,
+      brflag::none,
+      DNGN_ENTER_MOUNT_MERU, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
+      "Mount Meru", "Mount Meru", "MountMeru",
+      "Radiant tempest clouds swirl around the golden terraces of Mount Meru.",
+      LIGHTMAGENTA, YELLOW,
+      '/', { RUNE_DEVIC }, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DEPTHS }
+    },
+
+    { BRANCH_THRONE_OF_CHAOS, BRANCH_ZOT, 5, 5, 2, 32,
+      brflag::none,
+      DNGN_ENTER_THRONE_OF_CHAOS, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
+      "Throne of Chaos", "the Throne of Chaos", "ThroneOfChaos",
+      "Reality fractures in prismatic fire as you cross into the Throne of Chaos!",
+      MAGENTA, LIGHTMAGENTA,
+      ':', {}, branch_noise::loud, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_ZOT }
     },
 
 };

@@ -30,6 +30,7 @@
 #include "end.h"
 #include "english.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "initfile.h"
 #include "item-prop.h"
 #include "item-status-flag-type.h"
@@ -782,6 +783,7 @@ void scorefile_entry::init_from(const scorefile_entry &se)
     num_runes          = se.num_runes;
     gems_found         = se.gems_found;
     gems_intact        = se.gems_intact;
+    frog_serpent_slayer = se.frog_serpent_slayer;
     kills              = se.kills;
     maxed_skills       = se.maxed_skills;
     fifteen_skills     = se.fifteen_skills;
@@ -1098,6 +1100,7 @@ void scorefile_entry::init_with_fields()
     num_runes      = fields->int_field("nrune");
     gems_found     = fields->int_field("fgem");
     gems_intact    = fields->int_field("igem");
+    frog_serpent_slayer = fields->int_field("frog_serpent_slayer") != 0;
 
     kills = fields->int_field("kills");
     maxed_skills = fields->str_field("maxskills");
@@ -1200,6 +1203,8 @@ void scorefile_entry::set_base_xlog_fields() const
         fields->add_field("fgem", "%d", gems_found);
     if (gems_intact)
         fields->add_field("igem", "%d", gems_intact);
+    if (frog_serpent_slayer)
+        fields->add_field("frog_serpent_slayer", "1");
 
     fields->add_field("kills", "%d", kills);
     if (!maxed_skills.empty())
@@ -1568,6 +1573,7 @@ void scorefile_entry::reset()
     num_runes            = 0;
     gems_found           = 0;
     gems_intact          = 0;
+    frog_serpent_slayer  = false;
     kills                = 0;
     maxed_skills.clear();
     fifteen_skills.clear();
@@ -1680,6 +1686,7 @@ void scorefile_entry::init(time_t dt)
     num_diff_runes = num_runes;
     gems_found     = ::gems_found();
     gems_intact    = gems_found - gems_lost();
+    frog_serpent_slayer = ::frog_is_serpent_slayer();
 
     // If calc_score didn't exist, or returned true as its second value,
     // use the default formula.
@@ -2426,7 +2433,10 @@ string scorefile_entry::death_description(death_desc_verbosity verbosity) const
         break;
 
     case KILLED_BY_WINNING:
-        desc += terse? "escaped" : "Escaped with the Orb";
+        if (frog_serpent_slayer)
+            desc += terse ? "chaos ascended" : "Chaos Ascended (Serpent Slayer) - Escaped with the Orb";
+        else
+            desc += terse? "escaped" : "Escaped with the Orb";
         if (num_runes < 1 && gems_found < 1)
             desc += "!";
         break;

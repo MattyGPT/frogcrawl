@@ -148,6 +148,7 @@ private:
     int         potions_used;       // Number of potions used.
     string      seed;               // Game seed: use string here for simplicity
                                     // even though the seed is really uint64_t
+    bool        frog_serpent_slayer; // Slew The Serpent of Chaos in Throne of Chaos.
 
     mutable unique_ptr<xlog_fields> fields;
 

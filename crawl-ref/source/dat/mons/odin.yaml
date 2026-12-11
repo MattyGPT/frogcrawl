@@ -1,0 +1,22 @@
+name: "Odin"
+enum: odin
+glyph: {char: "C", colour: white}
+flags: [fighter, see_invis, speaks, warm_blood, unique, male]
+resists: {cold: 3, elec: 1, poison: 1, neg: 2}
+exp: 4600
+genus: giant
+will: 200
+attacks:
+ - {type: hit, flavour: cold, damage: 44}
+ - {type: hit, damage: 34}
+hd: 25
+hp_10x: 3100
+ac: 22
+ev: 14
+spells: ice_fiend
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: giant
+shape: humanoid
+tile: frost_giant

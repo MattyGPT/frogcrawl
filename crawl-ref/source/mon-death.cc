@@ -32,6 +32,7 @@
 #include "env.h"
 #include "evoke.h"
 #include "fineff.h"
+#include "frogcrawl.h"
 #include "frog-systems.h"
 #include "god-abil.h"
 #include "god-companions.h"
@@ -1256,6 +1257,12 @@ void fire_monster_death_event(monster* mons,
         return;
 
     los_monster_died(mons);
+
+    if (type == MONS_SERPENT_OF_CHAOS && !mons->is_summoned() && !polymorph
+        && player_in_branch(BRANCH_THRONE_OF_CHAOS))
+    {
+        frog_mark_serpent_slayer();
+    }
 
     if (type == MONS_ROYAL_JELLY && !mons->is_summoned() && !polymorph)
     {

@@ -1,0 +1,106 @@
+###############################################################################
+# pyramidal_mound.des: Mythic Pantheon Branch 3 -- Pyramidal Mound (3 floors
+#                      off Depths:4; Amun, the Sun Sovereign + Pharaonic Rune
+#                      + Archmage's Regalia Set capstone).
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function pyramidal_mound_theme(e)
+  e.tile("x = wall_tomb")
+  e.tile("c = wall_sandstone")
+  e.ftile(".1234567890+$*|%@<>OA = floor_tomb")
+  e.ftile("' = floor_metal_gold")
+end
+
+function pyramidal_capstone_loot(e)
+  e.kitem("O = pharaonic rune of Zot")
+  e.kitem("M = any magical staff good_item / robe good_item / " ..
+               "hat good_item / randbook numspells:4")
+  e.kitem("| = superb_item")
+  e.kitem("* = star_item")
+end
+}}
+
+NAME:   pyramidal_mound_entry_dummy
+TAGS:   pyramidal_mound_entry transparent
+KFEAT:  O = enter_pyramidal_mound
+MAP
+O
+ENDMAP
+
+NAME:   pyramidal_mound_entry_obelisk
+TAGS:   pyramidal_mound_entry patrolling no_monster_gen transparent
+MONS:   guardian mummy / mummy priest, royal mummy w:4 / sphinx marauder
+KFEAT:  O = enter_pyramidal_mound
+: pyramidal_mound_theme(_G)
+MAP
+  xxxxxxx
+ xx..1..xx
+ x.c'''c.x
+ x.'2O1'.x
+ x.c'''c.x
+ xx++c++xx
+   ..@..
+ENDMAP
+
+NAME:   pyramidal_mound_arrival_antechamber
+TAGS:   uniq_pyramidal_mound_entry patrolling no_monster_gen
+PLACE:  PyramidalMound:1
+ORIENT: float
+MONS:   guardian mummy, mummy priest
+: pyramidal_mound_theme(_G)
+MAP
+xxxxxxxxxxxxx
+x..1..c..1..x
+x....'''....x
+x..c..{..c..x
+x....2.2....x
+xxxx+++++xxxx
+    ..@..
+ENDMAP
+
+default-depth: PyramidalMound
+
+NAME:   pyramidal_mound_solar_chamber
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   guardian mummy, mummy priest, royal mummy / bennu
+: pyramidal_mound_theme(_G)
+MAP
+xxxxxxxxxxxxxxx
+x..1..c*c..1..x
++..c..'3'..c..+
+x....2'''2....x
++..c..'''..c..+
+x..1..c.c..1..x
+xxxxxxxxxxxxxxx
+ENDMAP
+
+default-depth:
+
+NAME:   pyramidal_mound_end_amun_sanctum
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  PyramidalMound:$
+ORIENT: float
+WEIGHT: 20
+MONS:   guardian mummy, bennu, mummy priest, sphinx marauder, royal mummy
+KMONS:  A = Amun
+KFEAT:  G = granite_statue
+: pyramidal_mound_theme(_G)
+: pyramidal_capstone_loot(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxx
+xxccx..M....O....|...*xccxx
+xcxx'....4...G...4....'xxcx
+xcx'..3....5.A.5....3..'xcx
+xcx'....G.........G....'xcx
+xcx'..4.G...'''...G.4..'xcx
+xcx'....G...'''...G....'xcx
+xcx'..2.............2..'xcx
+xcxx'....c..3.3..c....'xxcx
+xxccx..1...........1..xccxx
+xxxxxxxxx+++++++++xxxxxxxxx
+        x...@@@...x
+ENDMAP

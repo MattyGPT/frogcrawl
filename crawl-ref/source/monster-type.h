@@ -1495,6 +1495,12 @@ enum monster_type                      // env.mons[].type
     MONS_THORONDOR,
     MONS_KHAMUL,
     MONS_GODZILLA,
+    MONS_JORMUNGAND,
+    MONS_GREAT_CTHULHU,
+    MONS_ZEUS,
+    MONS_ODIN,
+    MONS_AMUN,
+    MONS_INDRA,
 
     NUM_MONSTERS,               // used for polymorph
 

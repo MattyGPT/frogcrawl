@@ -1,0 +1,105 @@
+###############################################################################
+# asgard.des: Mythic Pantheon Branch 2 -- Asgard (3 floors off Depths:4;
+#             Odin, the Allfather + Aesir Rune + Bifrost frost citadel).
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function asgard_theme(e)
+  e.tile("x = wall_icy_stone")
+  e.tile("c = wall_marble")
+  e.ftile(".1234567890+$*|%@<>OD = floor_metal_silver")
+  e.ftile("' = floor_ice")
+end
+
+function asgard_capstone_loot(e)
+  e.kitem("O = aesir rune of Zot")
+  e.kitem("S = kite shield good_item / tower shield good_item / " ..
+               "halberd good_item / bardiche good_item")
+  e.kitem("| = superb_item")
+  e.kitem("* = star_item")
+end
+}}
+
+NAME:   asgard_entry_dummy
+TAGS:   asgard_entry transparent
+KFEAT:  O = enter_asgard
+MAP
+O
+ENDMAP
+
+NAME:   asgard_entry_bifrost_gate
+TAGS:   asgard_entry patrolling no_monster_gen transparent
+MONS:   frost giant / angel, blizzard demon / ice fiend w:3
+KFEAT:  O = enter_asgard
+: asgard_theme(_G)
+MAP
+  ccccccc
+ cc..1..cc
+ c.x'''x.c
+ c.'2O1'.c
+ c.x'''x.c
+ cc++c++cc
+   ..@..
+ENDMAP
+
+NAME:   asgard_arrival_bifrost
+TAGS:   uniq_asgard_entry patrolling no_monster_gen
+PLACE:  Asgard:1
+ORIENT: float
+MONS:   frost giant, angel / daeva
+: asgard_theme(_G)
+MAP
+ccccccccccccc
+c..1..x..1..c
+c....'''....c
+c..x..{..x..c
+c....2.2....c
+cccc+++++cccc
+    ..@..
+ENDMAP
+
+default-depth: Asgard
+
+NAME:   asgard_valhalla_hall
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   frost giant, blizzard demon, angel / ice fiend w:4
+: asgard_theme(_G)
+MAP
+ccccccccccccccc
+c..1..x*x..1..c
++..x..'3'..x..+
+c....2'''2....c
++..x..'''..x..+
+c..1..x.x..1..c
+ccccccccccccccc
+ENDMAP
+
+default-depth:
+
+NAME:   asgard_end_odins_hall
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  Asgard:$
+ORIENT: float
+WEIGHT: 20
+MONS:   frost giant, blizzard demon, angel, daeva, ice fiend
+KMONS:  D = Odin
+KFEAT:  G = granite_statue
+: asgard_theme(_G)
+: asgard_capstone_loot(_G)
+MAP
+ccccccccccccccccccccccccccc
+ccxxc..S....O....|...*cxxcc
+cxcc'....4...G...4....'ccxc
+cxc'..3....5.D.5....3..'cxc
+cxc'....G.........G....'cxc
+cxc'..4.G...'''...G.4..'cxc
+cxc'....G...'''...G....'cxc
+cxc'..2.............2..'cxc
+cxcc'....c..3.3..c....'ccxc
+ccxxc..1...........1..cxxcc
+ccccccccc+++++++++ccccccccc
+        c...@@@...c
+ENDMAP

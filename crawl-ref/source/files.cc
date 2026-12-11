@@ -1106,8 +1106,11 @@ static int _get_dest_stair_type(dungeon_feature_type stair_taken,
 
     if (feat_is_branch_exit(stair_taken))
     {
-        if (stair_taken == DNGN_EXIT_FROG_BRANCH && old_branch < NUM_BRANCHES)
+        if (old_branch < NUM_BRANCHES
+            && branches[old_branch].exit_stairs == stair_taken)
+        {
             return branches[old_branch].entry_stairs;
+        }
         for (branch_iterator it; it; ++it)
             if (it->exit_stairs == stair_taken)
                 return it->entry_stairs;
@@ -1864,9 +1867,16 @@ static const vector<branch_type> branch_generation_order =
     BRANCH_CRYSTAL_CASTLE,
     BRANCH_DARK_CAVE,
     BRANCH_DRAGONS_LAIR,
+    BRANCH_OLYMPUS,
+    BRANCH_ASGARD,
+    BRANCH_PYRAMIDAL_MOUND,
+    BRANCH_MOUNT_MERU,
     BRANCH_VESTIBULE,
     BRANCH_ELF,
     BRANCH_ZOT,
+    BRANCH_NUMENOR,
+    BRANCH_RLYEH,
+    BRANCH_THRONE_OF_CHAOS,
     BRANCH_SLIME,
     BRANCH_TOMB,
     BRANCH_TARTARUS,

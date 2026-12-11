@@ -723,7 +723,7 @@ static level_id _travel_destination(const dungeon_feature_type how,
 
     // Markers might be deleted when removing portals.
     const string dst = env.markers.property_at(you.pos(), MAT_ANY, "dst");
-    if (how == DNGN_ENTER_FROG_PORTAL)
+    if (how == DNGN_ENTER_PORTAL_VAULT)
     {
         const string fp_dest =
             env.markers.property_at(you.pos(), MAT_ANY, "frog_portal_dest");
@@ -1355,12 +1355,7 @@ level_id stair_destination(dungeon_feature_type feat, const string &dst,
 #if TAG_MAJOR_VERSION == 34
     case DNGN_ENTER_PORTAL_VAULT:
         if (dst.empty())
-        {
-            if (for_real)
-                die("portal without a destination");
-            else
-                return level_id();
-        }
+            return level_id(BRANCH_FROG_PORTAL);
         try
         {
             return level_id::parse_level_id(dst);

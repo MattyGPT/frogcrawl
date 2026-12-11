@@ -12,8 +12,8 @@
 # TODO: Fill disconnected areas as per [Mantis->9044].
 #
 NAME:   layout_basic
-DEPTH:  D, Snake, Crypt, Depths, Zot, Pan, Camelot, CrystalCastle, SnowCastle, TrollCave, AntiMagicCave, DarkCave
-WEIGHT: 35 (D), 15 (Snake), 10 (Crypt), 20 (Depths), 20 (Zot), 15 (Pan), 15 (Camelot), 15 (CrystalCastle), 15 (SnowCastle), 15 (TrollCave), 20 (AntiMagicCave), 15 (DarkCave)
+DEPTH:  D, Snake, Crypt, Depths, Zot, Pan, Camelot, CrystalCastle, SnowCastle, TrollCave, AntiMagicCave, DarkCave, Olympus, Asgard, PyramidalMound, MountMeru, ThroneOfChaos
+WEIGHT: 35 (D), 15 (Snake), 10 (Crypt), 20 (Depths), 20 (Zot), 15 (Pan), 15 (Camelot), 15 (CrystalCastle), 15 (SnowCastle), 15 (TrollCave), 20 (AntiMagicCave), 15 (DarkCave), 20 (Olympus), 20 (Asgard), 20 (PyramidalMound), 20 (MountMeru), 20 (ThroneOfChaos)
 ORIENT: encompass
 TAGS:   overwritable layout allow_dup unrand layout_type_rooms
 TAGS:   no_rotate no_vmirror no_hmirror

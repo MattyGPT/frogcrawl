@@ -183,6 +183,41 @@ void tile_default_flv(branch_type br, tile_flavour &flv)
         flv.floor = TILE_FLOOR_VOLCANIC;
         return;
 
+    case BRANCH_NUMENOR:
+        flv.wall  = TILE_WALL_SHOALS;
+        flv.floor = TILE_FLOOR_SANDSTONE;
+        return;
+
+    case BRANCH_RLYEH:
+        flv.wall  = TILE_WALL_ABYSS_GREEN;
+        flv.floor = TILE_FLOOR_GULCH;
+        return;
+
+    case BRANCH_OLYMPUS:
+        flv.wall  = TILE_WALL_MARBLE;
+        flv.floor = TILE_FLOOR_W_MARBLE;
+        return;
+
+    case BRANCH_ASGARD:
+        flv.wall  = TILE_WALL_ICE;
+        flv.floor = TILE_FLOOR_ICE;
+        return;
+
+    case BRANCH_PYRAMIDAL_MOUND:
+        flv.wall  = TILE_WALL_TOMB;
+        flv.floor = TILE_FLOOR_TOMB;
+        return;
+
+    case BRANCH_MOUNT_MERU:
+        flv.wall  = TILE_WALL_SNAKE;
+        flv.floor = TILE_FLOOR_SNAKE_C;
+        return;
+
+    case BRANCH_THRONE_OF_CHAOS:
+        flv.wall  = TILE_WALL_ZOT_CYAN;
+        flv.floor = TILE_FLOOR_ZOT_DIAMONDS;
+        return;
+
     case BRANCH_TARTARUS:
         flv.wall  = TILE_WALL_COBALT_ROCK;
         flv.floor = TILE_FLOOR_BLACK_COBALT;

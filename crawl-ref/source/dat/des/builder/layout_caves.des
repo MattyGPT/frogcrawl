@@ -289,8 +289,8 @@ validate {{
 # TODO: Widen the paths for Spider.
 #
 NAME:   layout_cave_pods
-DEPTH:  D:4-, Lair, Snake, Spider, WitchWood, IckyCave, TidalCave, TrollCave, LonelyMountain, DarkCave, DragonsLair
-WEIGHT: 5, 15 (Lair), 20 (WitchWood), 20 (IckyCave), 20 (TidalCave), 20 (TrollCave), 20 (LonelyMountain), 20 (DarkCave), 20 (DragonsLair)
+DEPTH:  D:4-, Lair, Snake, Spider, WitchWood, IckyCave, TidalCave, TrollCave, LonelyMountain, DarkCave, DragonsLair, Numenor, Rlyeh
+WEIGHT: 5, 15 (Lair), 20 (WitchWood), 20 (IckyCave), 20 (TidalCave), 20 (TrollCave), 20 (LonelyMountain), 20 (DarkCave), 20 (DragonsLair), 20 (Numenor), 20 (Rlyeh)
 ORIENT: encompass
 TAGS:   overwritable layout allow_dup unrand layout_type_open_caves
 {{

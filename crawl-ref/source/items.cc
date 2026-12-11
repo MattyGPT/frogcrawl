@@ -4132,6 +4132,24 @@ colour_t item_def::rune_colour() const
         case RUNE_WYRM:                     // wyrm
             return ETC_FIRE;
 
+        case RUNE_SUNKEN:                   // sunken
+            return ETC_WATER;
+
+        case RUNE_ELDRITCH:                 // eldritch
+            return ETC_MUTAGENIC;
+
+        case RUNE_OLYMPIAN:                 // olympian
+            return ETC_ELECTRICITY;
+
+        case RUNE_AESIR:                    // aesir
+            return ETC_ICE;
+
+        case RUNE_PHARAONIC:                // pharaonic
+            return ETC_GOLD;
+
+        case RUNE_DEVIC:                    // devic
+            return ETC_HOLY;
+
         case RUNE_SHOALS:                   // barnacled
             return ETC_WATER;
 

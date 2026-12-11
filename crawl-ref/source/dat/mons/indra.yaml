@@ -1,0 +1,23 @@
+name: "Indra"
+enum: indra
+glyph: {char: "A", colour: lightblue}
+flags: [fighter, flies, see_invis, speaks, unique, male]
+resists: {elec: 3, fire: 1, poison: 1, neg: 3}
+exp: 4900
+holiness: [holy]
+will: 200
+attacks:
+ - {type: hit, flavour: elec, damage: 44}
+ - {type: hit, damage: 32}
+hd: 26
+hp_10x: 3250
+ac: 22
+ev: 16
+spells: seraph
+shout: shout
+intelligence: human
+speed: 12
+uses: weapons_armour
+size: large
+shape: humanoid_winged
+tile: seraph

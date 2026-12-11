@@ -1,0 +1,23 @@
+name: "Jormungand"
+enum: jormungand
+glyph: {char: "S", colour: lightcyan}
+flags: [see_invis, speaks, unique]
+resists: {cold: 2, elec: 2, poison: 1, corr: 1}
+exp: 4200
+genus: snake
+habitat: amphibious
+will: 200
+attacks:
+ - {type: bite, flavour: poison, damage: 46}
+ - {type: constrict, flavour: constrict, damage: 30}
+ - {type: tail_slap, damage: 34}
+hd: 24
+hp_10x: 3100
+ac: 18
+ev: 12
+spells: kraken
+shout: roar
+intelligence: human
+size: giant
+shape: snake
+tile: kraken

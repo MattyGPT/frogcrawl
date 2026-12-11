@@ -2264,6 +2264,8 @@ static string _overview_screen_title(int sw)
                          frog_world_preset_name(frog_world_preset()).c_str());
     if (frog_coffee_break())
         text += " [Coffee-Break]";
+    if (frog_is_serpent_slayer())
+        text += "   <lightmagenta>[Chaos Ascended: Serpent Slayer]</lightmagenta>";
     text += "\n";
 
     return text;

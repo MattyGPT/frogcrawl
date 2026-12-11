@@ -1,0 +1,119 @@
+###############################################################################
+# rlyeh.des: Entries, arrival, non-Euclidean eldritch halls with Mutagenic Fog,
+#            and Great Cthulhu's Sunken Vault for FrogCrawl's R'lyeh
+#            (4 floors off Zot:2-3; Eldritch Rune + Purified Mutation Catalyst).
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function rlyeh_theme(e)
+  e.tile("x = wall_abyss_green")
+  e.tile("c = wall_snake")
+  e.ftile(".1234567890+$*|%@<>OC = floor_swamp")
+  e.ftile("' = floor_gulch")
+  e.ftile("} = floor_gulch_catalyst")
+end
+
+function rlyeh_eldritch_loot(e)
+  e.kitem("O = eldritch rune of Zot")
+  e.kitem("R = scroll of acquirement pre_id / randbook disc:hexes / " ..
+               "any talisman good_item")
+  e.kitem("| = superb_item")
+  e.kitem("* = star_item")
+end
+}}
+
+NAME:   rlyeh_entry_dummy
+TAGS:   rlyeh_entry transparent
+KFEAT:  O = enter_rlyeh
+MAP
+O
+ENDMAP
+
+NAME:   rlyeh_entry_non_euclidean_gate
+TAGS:   rlyeh_entry patrolling no_monster_gen transparent
+MONS:   starcursed mass / neqoxec, tentacled monstrosity / cacodemon
+KFEAT:  O = enter_rlyeh
+MARKER: O = lua:fog_machine { \
+             cloud_type = "mutagenic fog", \
+             pow_min = 6, pow_max = 10, delay = 40, \
+             size = 2, walk_dist = 1, spread_rate = 25 }
+: rlyeh_theme(_G)
+MAP
+  xxxxxxx
+ xx..1..xx
+ x.c'''c.x
+ x.'2O1'.x
+ x.c'''c.x
+ xx..@..xx
+   ..@..
+ENDMAP
+
+NAME:   rlyeh_arrival_monolith
+TAGS:   uniq_rlyeh_entry patrolling no_monster_gen
+PLACE:  Rlyeh:1
+ORIENT: float
+MONS:   neqoxec, starcursed mass
+: rlyeh_theme(_G)
+MAP
+xxxxxxxxxxxxx
+x..1..c..1..x
+x....'''....x
+x..c..{..c..x
+x....2.2....x
+xxxx.....xxxx
+    ..@..
+ENDMAP
+
+default-depth: Rlyeh
+
+NAME:   rlyeh_shifting_sanctum
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   starcursed mass, neqoxec / cacodemon, tentacled monstrosity / ancient lich
+KFEAT:  W = shallow_water
+: rlyeh_theme(_G)
+MAP
+xxxxxxxxxxxxxxx
+x..1..W*W..1..x
++..c..'3'..c..+
+x....2'''2....x
++..c..'''..c..+
+x..1..W.W..1..x
+xxxxxxxxxxxxxxx
+ENDMAP
+
+default-depth:
+
+NAME:   rlyeh_end_cthulhu_vault
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  Rlyeh:$
+ORIENT: float
+WEIGHT: 20
+MONS:   starcursed mass, neqoxec, cacodemon, tentacled monstrosity
+MONS:   ancient lich / dread lich / orb of fire w:3
+KMONS:  C = Great Cthulhu
+KFEAT:  } = purified_mutation_catalyst
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+MARKER: C = lua:fog_machine { \
+             cloud_type = "mutagenic fog", \
+             pow_min = 6, pow_max = 10, delay = 45, \
+             size = 2, walk_dist = 1, spread_rate = 20 }
+: rlyeh_theme(_G)
+: rlyeh_eldritch_loot(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+xxWWx..R....O....}..|...xWWxx
+xWxx'....4....*....4....'xxWx
+xWx'..3....5..C..5....3..'xWx
+xWx'....c...........c....'xWx
+xWx'..4.c....'''....c.4..'xWx
+xWx'....ww...'''...ww....'xWx
+xWx'..2..W.........W..2..'xWx
+xWxx'....c...3.3...c....'xxWx
+xxWWx..1.............1..xWWxx
+xxxxxxxxxx+++++++++xxxxxxxxxx
+        x...@@@...x
+ENDMAP
