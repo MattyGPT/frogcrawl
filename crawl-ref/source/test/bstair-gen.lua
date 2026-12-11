@@ -20,4 +20,5 @@ end
 test_branch_stair_places(niters,
                  { { "Depths:$", "enter_zot" },
                    { "Depths:2", "enter_pandemonium" },
-                   { "Depths:1", "enter_hell" } })
+                   { "Depths:1", "enter_hell" },
+                   { "Zot:$", "enter_throne_of_chaos" } })

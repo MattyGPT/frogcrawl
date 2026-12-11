@@ -8,6 +8,7 @@
 #include "env.h"
 #include "frog-systems.h"
 #include "frogcrawl.h"
+#include "hiscores.h"
 #include "item-name.h"
 #include "item-prop.h"
 #include "jobs.h"
@@ -823,6 +824,24 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     frog_mark_serpent_slayer();
     REQUIRE(frog_is_serpent_slayer());
     REQUIRE(frog_morgue_settings_line().find("Serpent Slayer") != string::npos);
+
+    // Persisted scorefile_entry tracks frog_serpent_slayer independently of live you.props.
+    you.props.erase(FROG_SERPENT_SLAYER_KEY);
+    REQUIRE_FALSE(frog_is_serpent_slayer());
+
+    scorefile_entry se_slayer;
+    REQUIRE(se_slayer.parse("v=0.35.0:name=Hero:ktyp=winning:frog_serpent_slayer=1"));
+    REQUIRE(se_slayer.death_description(scorefile_entry::DDV_NORMAL)
+            .find("Chaos Ascended (Serpent Slayer)") != string::npos);
+    scorefile_entry se_copy = se_slayer;
+    REQUIRE(se_copy.raw_string().find("frog_serpent_slayer=1") != string::npos);
+
+    frog_mark_serpent_slayer();
+    scorefile_entry se_normal;
+    REQUIRE(se_normal.parse("v=0.35.0:name=OldWin:ktyp=winning"));
+    REQUIRE(se_normal.death_description(scorefile_entry::DDV_NORMAL)
+            .find("Chaos Ascended") == string::npos);
+    REQUIRE(se_normal.raw_string().find("frog_serpent_slayer") == string::npos);
 
     // 5. All 7 Wave 3 G travel hotkeys collision-free across ALL connected branches.
     REQUIRE(branches[BRANCH_NUMENOR].travel_shortcut == '9');
