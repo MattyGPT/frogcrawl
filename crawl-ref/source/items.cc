@@ -20,6 +20,7 @@
 #include "arena.h"
 #include "artefact.h"
 #include "art-enum.h"
+#include "frogcrawl.h"
 #include "beam.h"
 #include "bitary.h"
 #include "branch.h"
@@ -1719,6 +1720,9 @@ static void _got_item(item_def& item)
 
 void get_gold(const item_def& item, int quant, bool quiet)
 {
+    if (you.species == SP_GOBLIN && you.experience_level >= 7 && quant > 0)
+        quant = div_rand_round(quant * 115, 100);
+
     you.attribute[ATTR_GOLD_FOUND] += quant;
 
     if (you_worship(GOD_ZIN))
@@ -2461,6 +2465,13 @@ static bool _merge_items_into_inv(item_def &it, int quant_got,
     {
         get_gold(it, quant_got, quiet);
         return true;
+    }
+
+    // FrogCrawl: Goblin XL 7 Scavenger's Eye auto-identifies potions & scrolls.
+    if (you.species == SP_GOBLIN && you.experience_level >= 7
+        && (it.base_type == OBJ_POTIONS || it.base_type == OBJ_SCROLLS))
+    {
+        identify_item(it);
     }
     if (it.base_type == OBJ_BOOKS)
     {
@@ -4105,6 +4116,12 @@ colour_t item_def::rune_colour() const
 
         case RUNE_SWAMP:                    // decaying
             return ETC_DECAY;
+
+        case RUNE_BRAMBLE:                  // bramble
+            return ETC_POISON;
+
+        case RUNE_CRYSTAL:                  // crystal
+            return ETC_CRYSTAL;
 
         case RUNE_SHOALS:                   // barnacled
             return ETC_WATER;

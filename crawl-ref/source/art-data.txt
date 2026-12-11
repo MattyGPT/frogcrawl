@@ -2268,6 +2268,17 @@ TILE:    urand_spider
 TILE_EQ: SPIDER
 DESCRIP: Part of the Shadowstalker's Kit set (2pc: Stealth++, See Invis; 3pc: +5 EV, +20% stab damage, Shadow Step).
 
+ENUM:    DIAMOND_EDGE
+NAME:    Diamond Edge
+OBJ:     OBJ_WEAPONS/WPN_DOUBLE_SWORD
+PLUS:    +10
+BRAND:   SPWPN_HEAVY
+SLAY:    4
+COLOUR:  LIGHTCYAN
+TILE:    urand_diamond_edge
+TILE_EQ: CRYSTAL_SPEAR
+DESCRIP: A razor-sharp blade hewn from the Diamond Dragon's hoard. Cuts cleanly through heavy armour.
+
 # This entry must always be last.
 ENUM:   DUMMY2
 NAME:   DUMMY UNRANDART 2

@@ -1,0 +1,21 @@
+name: "Shelob"
+enum: shelob
+glyph: {char: "s", colour: magenta}
+flags: [web_immune, see_invis, unique, female]
+resists: {fire: -1, poison: 1}
+exp: 2350
+species: broodmother
+will: 120
+attacks:
+ - {type: bite, flavour: poison, damage: 32}
+ - {type: sting, flavour: poison, damage: 22}
+hd: 18
+hp_10x: 1950
+ac: 12
+ev: 14
+spells: orb_spider
+intelligence: human
+speed: 11
+size: giant
+shape: arachnid
+tile: shelob

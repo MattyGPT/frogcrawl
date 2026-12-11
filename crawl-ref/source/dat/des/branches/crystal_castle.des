@@ -1,0 +1,174 @@
+###############################################################################
+# crystal_castle.des: Entries, arrival, transparent glass-wall galleries, and
+#                     Diamond Dragon Sanctum for FrogCrawl's Crystal Castle
+#                     branch (3 floors off Depths:1-2; alt 3rd-rune branch).
+#
+#  <<1>>   Branch entries (Depths:1-2)
+#  <<2>>   CrystalCastle:1 arrival vestibule
+#  <<3>>   Mid-floor transparent crystal vaults with velvet-curtain LOS pockets
+#  <<4>>   CrystalCastle:$ End Vault (The Crystal Sanctum + Diamond Dragon)
+#
+#  Requires PR-3 engine hooks documented in INTEGRATION_NOTES.md:
+#    - BRANCH_CRYSTAL_CASTLE ("CrystalCastle", short "Crys", 3 floors)
+#    - DNGN_ENTER_CRYSTAL_CASTLE ("enter_crystal_castle")
+#    - RUNE_CRYSTAL ("crystal rune of Zot")
+#    - Monsters: prism golem, glass stalker, refraction weaver,
+#                ethereal dragon, The Diamond Dragon
+#    - Feature: velvet_curtain (opaque stone/wall LOS break w/ custom tile)
+#    - Unrand/Sets: diamond edge, Archmage's Regalia set pieces
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function crystal_castle_theme(e)
+  e.tile("b = wall_depths_crystal")
+  e.tile("m = wall_crystal_squares")
+  e.ftile(".1234567890+$*|%@<>O = floor_crystal")
+  e.ftile("' = floor_crystal_squares")
+end
+
+function crystal_sanctum_loot(e)
+  e.kitem("O = crystal rune of Zot")
+  e.kitem("D = diamond edge / quick blade good_item / double sword good_item")
+  e.kitem("A = scroll of acquirement pre_id")
+  e.kitem("| = superb_item")
+  e.kitem("* = star_item")
+end
+}}
+
+###############################################################################
+# <<1>> Crystal Castle branch entries (placed in Depths:1-2)
+###############################################################################
+
+NAME:   crystal_castle_entry_dummy
+TAGS:   crystal_castle_entry transparent
+KFEAT:  O = enter_crystal_castle
+MAP
+O
+ENDMAP
+
+NAME:   crystal_castle_entry_prism_gate
+TAGS:   crystal_castle_entry patrolling no_monster_gen transparent
+MONS:   prism golem, glass stalker
+KFEAT:  O = enter_crystal_castle
+KFEAT:  m = clear_rock_wall
+KFEAT:  b = clear_stone_wall
+: crystal_castle_theme(_G)
+MAP
+  mmmmmmm
+ m..1.1..m
+ m.b'''b.m
+ m.'bOb'.m
+ m..2.2..m
+ mmm+++mmm
+   ..@..
+ENDMAP
+
+###############################################################################
+# <<2>> CrystalCastle:1 arrival vestibule
+###############################################################################
+
+NAME:   crystal_castle_arrival_prism
+TAGS:   uniq_crystal_castle_entry patrolling no_monster_gen
+PLACE:  CrystalCastle:1
+ORIENT: float
+MONS:   prism golem, glass stalker
+KFEAT:  m = clear_rock_wall
+KFEAT:  v = rock_wall
+TILE:   v = wall_marble
+: crystal_castle_theme(_G)
+MAP
+mmmmmmmmmmmmm
+m..v.....v..m
+m..v..{..v..m
+m...........m
+m.1.m...m.1.m
+m.....2.....m
+mmmmm+++mmmmm
+    ..@..
+ENDMAP
+
+###############################################################################
+# <<3>> Crystal Castle mid-floor glass-wall vaults
+###############################################################################
+
+default-depth: CrystalCastle
+
+NAME:   crystal_castle_mirror_hall
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   refraction weaver, glass stalker, prism golem
+KFEAT:  m = clear_rock_wall
+KFEAT:  b = clear_stone_wall
+KFEAT:  v = rock_wall
+TILE:   v = wall_marble
+: crystal_castle_theme(_G)
+MAP
+mmmmmmmmmmmmmmm
+m.1...m*m...1.m
++..v..m'm..v..+
+m..v...2...v..m
++.....m'm.....+
+m.3...m+m...3.m
+mmmmmmmmmmmmmmm
+ENDMAP
+
+NAME:   crystal_castle_ethereal_atrium
+TAGS:   patrolling no_monster_gen
+WEIGHT: 10
+MONS:   ethereal dragon, refraction weaver, prism golem
+KFEAT:  m = clear_rock_wall
+KFEAT:  b = clear_stone_wall
+KFEAT:  v = rock_wall
+TILE:   v = wall_marble
+: crystal_castle_theme(_G)
+MAP
+bbbbbbbbbbbbbbb
+b...m..*..m...b
+b.2.m.v.v.m.2.b
++...+.'.'.+...+
+b.3.m.'1'.m.3.b
+b...m..|..m...b
+bbbbbb+++bbbbbb
+ENDMAP
+
+###############################################################################
+# <<4>> CrystalCastle:$ End Vault -- The Crystal Sanctum
+###############################################################################
+
+default-depth:
+
+NAME:   crystal_castle_end_diamond_sanctum
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  CrystalCastle:$
+ORIENT: float
+WEIGHT: 20
+MONS:   prism golem, glass stalker, refraction weaver, ethereal dragon
+KMONS:  Z = The Diamond Dragon
+KFEAT:  m = clear_rock_wall
+KFEAT:  b = clear_stone_wall
+KFEAT:  v = rock_wall
+TILE:   v = wall_marble
+# Purified Mutation Catalyst (DCSS 0.35.0 Gulch feature -- swap to exact
+# purified_mutation_catalyst feature name when wired in PR-3)
+KFEAT:  P = stone_arch
+: crystal_castle_theme(_G)
+: crystal_sanctum_loot(_G)
+MAP
+bbbbbbbbbbbbbbbbbbbbbbbbb
+bm''*..D....O....A..|''mb
+bm'm.....v.....v.....m'mb
+bm'm..3..v..Z..v..3..m'mb
+bm'm.................m'mb
+bm'mmm..v...P...v..mmm'mb
+bm....m...........m....mb
+bm.2..+.....4.....+..2.mb
+bm....m...........m....mb
+bm.v..mmm++...++mmm..v.mb
+bm.v.......1.1.......v.mb
+bm.......m.....m.......mb
+bm..3....m..2..m....3..mb
+bbbbbbbbb+++++++bbbbbbbbb
+        b..@@@..b
+ENDMAP

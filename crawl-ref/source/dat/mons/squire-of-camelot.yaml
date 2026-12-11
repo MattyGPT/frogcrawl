@@ -1,0 +1,19 @@
+name: "squire of camelot"
+enum: squire_of_camelot
+glyph: {char: "p", colour: lightgrey}
+flags: [fighter, speaks, warm_blood]
+exp: 360
+species: human
+will: 40
+attacks:
+ - {type: hit, damage: 18}
+hd: 9
+hp_10x: 520
+ac: 8
+ev: 10
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: medium
+shape: humanoid
+tile: human

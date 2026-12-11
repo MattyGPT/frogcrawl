@@ -3389,6 +3389,72 @@ void level_change(bool skip_attribute_increase)
                 }
                 break;
 
+            case SP_HYDRA:
+                if (you.experience_level == 9 || you.experience_level == 18)
+                {
+                    you.equipment.update();
+                    mprf(MSGCH_INTRINSIC_GAIN,
+                         "Your extra neck matures — you can now wear %d amulets!",
+                         frog_hydra_amulet_slots());
+                }
+                if (you.experience_level % 4 == 0 && you.experience_level <= 24)
+                {
+                    mprf(MSGCH_INTRINSIC_GAIN,
+                         "Another hydra head sprouts (%d heads total)!",
+                         frog_hydra_head_count());
+                }
+                break;
+
+            case SP_GOBLIN:
+                if (you.experience_level == 7)
+                {
+                    mprf(MSGCH_INTRINSIC_GAIN,
+                         "Scavenger's Eye awakened: you now auto-identify potions "
+                         "and scrolls on pickup and find 15%% more gold.");
+                }
+                break;
+
+            case SP_FROG_DRAGON:
+                if (you.experience_level % 2 == 0)
+                {
+                    mprf(MSGCH_INTRINSIC_GAIN, "Your dragon scales thicken.");
+                    you.redraw_armour_class = true;
+                }
+                if (you.experience_level == 5
+                    && frog_dragon_aspect() == FROG_DRAGON_NONE)
+                {
+                    const frog_dragon_aspect_type asp = random_choose(
+                        FROG_DRAGON_FIRE,
+                        FROG_DRAGON_FROST,
+                        FROG_DRAGON_STORM,
+                        FROG_DRAGON_SHADOW);
+                    set_frog_dragon_aspect(asp);
+                    mprf(MSGCH_INTRINSIC_GAIN,
+                         "Your draconic heritage awakens: you evolve into a %s Wyrm "
+                         "(+3 %s aptitude)!",
+                         frog_dragon_aspect_name(asp),
+                         skill_name(frog_dragon_aspect_skill(asp)));
+                }
+                if (you.experience_level == 7)
+                {
+                    you.equipment.update();
+                    mprf(MSGCH_INTRINSIC_GAIN,
+                         "You grow to Medium size and can now wear dragon barding!");
+                }
+                else if (you.experience_level == 15)
+                    mprf(MSGCH_INTRINSIC_GAIN, "You grow to Large size!");
+                else if (you.experience_level == 20)
+                {
+                    mprf(MSGCH_INTRINSIC_GAIN,
+                         "You ascend into an Elder Wyrm!");
+#ifdef USE_TILE
+                    init_player_doll();
+#endif
+                }
+                else if (you.experience_level == 22)
+                    mprf(MSGCH_INTRINSIC_GAIN, "You grow to Giant size!");
+                break;
+
             case SP_BASE_DRACONIAN:
                 if (you.experience_level >= 7)
                 {
@@ -4504,6 +4570,9 @@ void set_mp(int new_amount)
  */
 int get_real_hp(bool trans, bool drained)
 {
+    if (you.species == SP_FAIRY)
+        return frog_fairy_max_hp(you.experience_level);
+
     int hitp;
 
     hitp  = you.experience_level * 11 / 2 + 8;
@@ -6777,6 +6846,9 @@ int player::racial_ac(bool include_temp) const
 
     if (species == SP_NAGA && !suppress)
         return 100 * experience_level / 3; // max 9
+
+    if (species == SP_FROG_DRAGON && !suppress)
+        return 100 * frog_dragon_scale_ac(experience_level);
 
     return 0;
 }

@@ -38,11 +38,14 @@ local function test_uniques_random(branch, depth, nlevels)
 end
 
 local function run_unique_tests()
-  test_uniques_branch("D", 15)
+  test_uniques_branch("D", 12)
   test_uniques_branch("Depths", 4)
+  test_uniques_branch("Camelot", 3)
+  test_uniques_branch("WitchWood", 4)
+  test_uniques_branch("CrystalCastle", 3)
   test_uniques_branch("Dis", 7)
 
-  for depth = 1, 15 do
+  for depth = 1, 12 do
     test_uniques_blank("D", depth, 1)
     test_uniques_random("D", depth, 1)
   end

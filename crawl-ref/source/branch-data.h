@@ -464,6 +464,36 @@ const Branch branches[NUM_BRANCHES] =
       {}
     },
 
+    { BRANCH_CAMELOT, BRANCH_DUNGEON, 10, 12, 3, 12,
+      brflag::none,
+      DNGN_ENTER_CAMELOT, DNGN_EXIT_CAMELOT, NUM_FEATURES,
+      "Camelot", "Camelot", "Camelot",
+      "You pass beneath the chivalric banners of Camelot.",
+      YELLOW, LIGHTGREY,
+      'K', {}, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DUNGEON }
+    },
+
+    { BRANCH_WITCH_WOOD, BRANCH_LAIR, 2, 4, 4, 15,
+      brflag::none,
+      DNGN_ENTER_WITCH_WOOD, DNGN_EXIT_WITCH_WOOD, NUM_FEATURES,
+      "Witch-Wood", "the Witch-Wood", "WitchWood",
+      "You step into the tangled, whispering canopy of the Witch-Wood.",
+      GREEN, BROWN,
+      'F', { RUNE_BRAMBLE }, branch_noise::quiet, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_LAIR }
+    },
+
+    { BRANCH_CRYSTAL_CASTLE, BRANCH_DEPTHS, 1, 2, 3, 21,
+      brflag::none,
+      DNGN_ENTER_CRYSTAL_CASTLE, DNGN_EXIT_CRYSTAL_CASTLE, NUM_FEATURES,
+      "Crystal Castle", "the Crystal Castle", "CrystalCastle",
+      "Prismatic light refracts across translucent walls as you enter the Crystal Castle.",
+      LIGHTCYAN, WHITE,
+      'B', { RUNE_CRYSTAL }, branch_noise::normal, DEFAULT_MON_DIE_SIZE,
+      { BRANCH_DEPTHS }
+    },
+
 };
 
 /*

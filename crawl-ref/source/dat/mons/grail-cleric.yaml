@@ -1,0 +1,20 @@
+name: "grail cleric"
+enum: grail_cleric
+glyph: {char: "p", colour: yellow}
+flags: [speaks, warm_blood]
+exp: 610
+species: human
+will: 80
+attacks:
+ - {type: hit, damage: 15}
+hd: 11
+hp_10x: 640
+ac: 8
+ev: 11
+spells: orc_priest
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: medium
+shape: humanoid
+tile: deep_elf_high_priest

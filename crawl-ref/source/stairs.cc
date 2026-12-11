@@ -22,6 +22,7 @@
 #include "dungeon.h"
 #include "env.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-companions.h"
 #include "god-passive.h" // passive_t::slow_abyss
@@ -122,6 +123,9 @@ bool check_next_floor_warning()
 
     const string target_warning = _target_exclusion_warning();
     const string bezotting_warning = _bezotting_warning(next_level_id.branch);
+    const string frog_warning = (next_level_id.branch != you.where_are_you)
+                                ? frog_branch_entry_warning(next_level_id.branch)
+                                : "";
 
     if (annotation_warning != "")
         mprf(MSGCH_PROMPT, "%s", annotation_warning.c_str());
@@ -129,10 +133,13 @@ bool check_next_floor_warning()
         mprf(MSGCH_PROMPT, "%s", target_warning.c_str());
     if (bezotting_warning != "")
         mprf(MSGCH_PROMPT, "%s", bezotting_warning.c_str());
+    if (frog_warning != "")
+        mprf(MSGCH_DANGER, "%s", frog_warning.c_str());
 
     const bool might_be_dangerous = annotation_warning != ""
                                  || target_warning != ""
-                                 || bezotting_warning != "";
+                                 || bezotting_warning != ""
+                                 || frog_warning != "";
 
     if (might_be_dangerous
         && !yesno("Enter next level anyway?", true, 'n', true, false))

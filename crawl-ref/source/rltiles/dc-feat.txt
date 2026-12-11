@@ -649,6 +649,12 @@ enter_shoals DNGN_ENTER_SHOALS
 exit_shoals DNGN_EXIT_SHOALS
 enter_slime DNGN_ENTER_SLIME
 exit_slime DNGN_EXIT_SLIME
+enter_elf DNGN_ENTER_CAMELOT
+exit_elf DNGN_EXIT_CAMELOT
+enter_swamp DNGN_ENTER_WITCH_WOOD
+exit_swamp DNGN_EXIT_WITCH_WOOD
+enter_zot_open DNGN_ENTER_CRYSTAL_CASTLE
+return_zot DNGN_EXIT_CRYSTAL_CASTLE
 enter_vaults_closed DNGN_EXIT_VAULTS_CLOSED
 enter_vaults_open DNGN_ENTER_VAULTS
 exit_vaults DNGN_EXIT_VAULTS_OPEN
@@ -1116,3 +1122,7 @@ vine_corner_SW VINE_OVERLAY_SW
 
 %sdir effect
 east_wind OVERLAY_EAST_WIND
+
+%sdir frogcrawl
+reforge_anvil DNGN_REFORGE_ANVIL
+shattered_altar DNGN_SHATTERED_ALTAR

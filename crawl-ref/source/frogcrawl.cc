@@ -435,3 +435,152 @@ string frog_morgue_settings_line()
         line += " | [Grand Atlas]";
     return line;
 }
+
+// ============================================================================
+// PR-3 FrogCrawl Species Mechanics Helpers
+// ============================================================================
+
+int frog_hydra_head_count(int xl)
+{
+    const int eff_xl = xl < 0 ? you.experience_level : xl;
+    return min(10, 4 + max(0, eff_xl) / 4);
+}
+
+int frog_hydra_amulet_slots(int xl)
+{
+    const int eff_xl = xl < 0 ? you.experience_level : xl;
+    if (eff_xl >= 18)
+        return 3;
+    if (eff_xl >= 9)
+        return 2;
+    return 1;
+}
+
+int frog_fairy_max_hp(int xl)
+{
+    const int eff_xl = xl < 0 ? you.experience_level : xl;
+    return max(1, 5 + max(0, eff_xl) / 3);
+}
+
+int frog_fairy_gossamer_cap(int raw_dam)
+{
+    if (raw_dam <= 0)
+        return 0;
+    if (raw_dam <= 25)
+        return 1;
+    if (raw_dam <= 55)
+        return 2;
+    return 3;
+}
+
+size_type frog_dragon_size(int xl)
+{
+    const int eff_xl = xl < 0 ? you.experience_level : xl;
+    if (eff_xl >= 22)
+        return SIZE_GIANT;
+    if (eff_xl >= 15)
+        return SIZE_LARGE;
+    if (eff_xl >= 7)
+        return SIZE_MEDIUM;
+    return SIZE_SMALL;
+}
+
+int frog_dragon_scale_ac(int xl)
+{
+    const int eff_xl = xl < 0 ? you.experience_level : xl;
+    return max(0, eff_xl) / 2;
+}
+
+frog_dragon_aspect_type frog_dragon_aspect()
+{
+    if (!you.props.exists(FROG_DRAGON_ASPECT_KEY))
+        return FROG_DRAGON_NONE;
+    const int raw = you.props[FROG_DRAGON_ASPECT_KEY].get_int();
+    if (raw < 0 || raw >= NUM_FROG_DRAGON_ASPECTS)
+        return FROG_DRAGON_NONE;
+    return static_cast<frog_dragon_aspect_type>(raw);
+}
+
+void set_frog_dragon_aspect(frog_dragon_aspect_type aspect)
+{
+    if (aspect < 0 || aspect >= NUM_FROG_DRAGON_ASPECTS)
+        aspect = FROG_DRAGON_NONE;
+    you.props[FROG_DRAGON_ASPECT_KEY] = static_cast<int>(aspect);
+}
+
+const char *frog_dragon_aspect_name(frog_dragon_aspect_type aspect)
+{
+    switch (aspect)
+    {
+    case FROG_DRAGON_FIRE:   return "Fire";
+    case FROG_DRAGON_FROST:  return "Frost";
+    case FROG_DRAGON_STORM:  return "Storm";
+    case FROG_DRAGON_SHADOW: return "Shadow";
+    default:                 return "Unawakened";
+    }
+}
+
+skill_type frog_dragon_aspect_skill(frog_dragon_aspect_type aspect)
+{
+    switch (aspect)
+    {
+    case FROG_DRAGON_FIRE:   return SK_FIRE_MAGIC;
+    case FROG_DRAGON_FROST:  return SK_ICE_MAGIC;
+    case FROG_DRAGON_STORM:  return SK_AIR_MAGIC;
+    case FROG_DRAGON_SHADOW: return SK_HEXES;
+    default:                 return SK_NONE;
+    }
+}
+
+// ============================================================================
+// PR-3 FrogCrawl Branch Atlas & Anti-YASD Helpers
+// ============================================================================
+
+bool frog_is_frog_branch(branch_type br)
+{
+    switch (br)
+    {
+    case BRANCH_CAMELOT:
+    case BRANCH_WITCH_WOOD:
+    case BRANCH_CRYSTAL_CASTLE:
+        return true;
+    default:
+        return false;
+    }
+}
+
+int frog_branch_min_xl(branch_type br)
+{
+    switch (br)
+    {
+    case BRANCH_CAMELOT:        return 11;
+    case BRANCH_WITCH_WOOD:     return 13;
+    case BRANCH_CRYSTAL_CASTLE: return 18;
+    default:                    return 0;
+    }
+}
+
+const char *frog_branch_reward_hint(branch_type br)
+{
+    switch (br)
+    {
+    case BRANCH_CAMELOT:        return "Reforge Anvil, Set";
+    case BRANCH_WITCH_WOOD:     return "Bramble Rune, Grimoires";
+    case BRANCH_CRYSTAL_CASTLE: return "Crystal Rune, Diamond Edge";
+    default:                    return "";
+    }
+}
+
+string frog_branch_entry_warning(branch_type br)
+{
+    const int min_xl = frog_branch_min_xl(br);
+    if (min_xl <= 0 || you.experience_level >= min_xl)
+        return "";
+
+    const char *name = (br == BRANCH_CAMELOT) ? "Camelot"
+                     : (br == BRANCH_WITCH_WOOD) ? "the Witch-Wood"
+                     : "the Crystal Castle";
+    return make_stringf(
+        "[FROG WARNING] %s is recommended for XL %d+ (you are XL %d; rewards: %s).",
+        name, min_xl, you.experience_level, frog_branch_reward_hint(br));
+}

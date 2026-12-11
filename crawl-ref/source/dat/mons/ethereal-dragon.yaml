@@ -1,0 +1,20 @@
+name: "ethereal dragon"
+enum: ethereal_dragon
+glyph: {char: "D", colour: lightcyan}
+flags: [flies, invis, see_invis]
+resists: {elec: 1, cold: 1, neg: 2}
+exp: 2200
+genus: dragon
+will: 140
+attacks:
+ - {type: bite, damage: 34}
+ - {type: claw, damage: 22}
+hd: 19
+hp_10x: 1900
+ac: 15
+ev: 14
+spells: storm_dragon
+intelligence: human
+size: giant
+shape: quadruped_winged
+tile: pearl_dragon

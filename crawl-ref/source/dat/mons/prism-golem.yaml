@@ -1,0 +1,20 @@
+name: "prism golem"
+enum: prism_golem
+glyph: {char: "8", colour: lightcyan}
+flags: [see_invis]
+resists: {elec: 1, poison: 3, neg: 3}
+exp: 1380
+holiness: [nonliving]
+will: invuln
+attacks:
+ - {type: hit, damage: 32}
+hd: 15
+hp_10x: 1480
+ac: 20
+ev: 6
+spells: polterguardian
+intelligence: brainless
+speed: 9
+size: large
+shape: humanoid
+tile: mirror_crystal

@@ -577,6 +577,17 @@ tileidx_t tilep_species_to_base_tile(int sp, int level)
 #endif
     case SP_GALE_CENTAUR:
         return TILEP_BASE_GALE_CENTAUR;
+    case SP_HYDRA:
+        return TILEP_BASE_HYDRA;
+    case SP_GOBLIN:
+        return TILEP_BASE_GOBLIN;
+    case SP_FAIRY:
+        return TILEP_BASE_FAIRY;
+    case SP_BEHOLDER:
+        return TILEP_BASE_BEHOLDER;
+    case SP_FROG_DRAGON:
+        return level >= 20 ? TILEP_BASE_FROG_DRAGON_ELDER
+                           : TILEP_BASE_FROG_DRAGON;
     default:
         return TILEP_BASE_HUMAN;
     }
@@ -852,6 +863,7 @@ void tilep_job_default(int job, dolls_data *doll)
             break;
 
         case JOB_CONJURER:
+        case JOB_MIRROR_MASTER:
             parts[TILEP_PART_BODY]  = TILEP_BODY_ROBE_MAGENTA;
             parts[TILEP_PART_HELM]  = TILEP_HELM_WIZARD_GRAY;
             parts[TILEP_PART_HAND1] = TILEP_HAND1_STAFF_MAGE2;

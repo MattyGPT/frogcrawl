@@ -3,6 +3,7 @@
 #include "branch.h"
 #include "branch-data.h"
 
+#include "frogcrawl.h"
 #include "item-name.h"
 #include "player.h"
 #include "state.h"
@@ -65,6 +66,9 @@ static const branch_type logical_branch_order[] = {
     BRANCH_XOM_ARENA,
     BRANCH_NECROPOLIS,
     BRANCH_GULCH,
+    BRANCH_CAMELOT,
+    BRANCH_WITCH_WOOD,
+    BRANCH_CRYSTAL_CASTLE,
 };
 COMPILE_CHECK(ARRAYSZ(logical_branch_order) == NUM_BRANCHES);
 
@@ -85,10 +89,12 @@ static const branch_type danger_branch_order[] = {
     BRANCH_ICE_CAVE,
     BRANCH_VOLCANO,
     BRANCH_ORC,
+    BRANCH_CAMELOT,
     BRANCH_SWAMP,
     BRANCH_SHOALS,
     BRANCH_SNAKE,
     BRANCH_SPIDER,
+    BRANCH_WITCH_WOOD,
     BRANCH_VAULTS,
     BRANCH_ELF,
     BRANCH_CRYPT,
@@ -99,6 +105,7 @@ static const branch_type danger_branch_order[] = {
     BRANCH_WIZLAB,
     BRANCH_SLIME,
     BRANCH_DEPTHS,
+    BRANCH_CRYSTAL_CASTLE,
     BRANCH_VESTIBULE,
     BRANCH_ZOT,
     BRANCH_PANDEMONIUM,
@@ -171,12 +178,36 @@ branch_iterator branch_iterator::operator++(int)
 
 vector<branch_type> random_choose_disabled_branches()
 {
-    // You will get one of Shoals/Swamp and one of Spider/Snake.
-    // This way you get one "water" branch and one "poison" branch.
     vector<branch_type> disabled_branch;
 
-    for (int i=0; i < number_of_branch_swap_pairs; i++)
-        disabled_branch.push_back(swap_branches[i][random_choose(0,1)]);
+    const frog_world_preset_type preset = frog_world_preset();
+
+    if (preset == FROG_WORLD_GRAND_ATLAS)
+    {
+        // Grand Atlas: all vanilla & Frog branches spawn simultaneously.
+    }
+    else if (preset == FROG_WORLD_FROG_FORWARD)
+    {
+        // Frog-Forward: guarantee all 3 Frog branches; keep only 1 of 4
+        // vanilla Lair S-branches so total Lair S-branch count stays tight.
+        const int keep_pair = random_choose(0, 1);
+        for (int i = 0; i < number_of_branch_swap_pairs; i++)
+        {
+            if (i == keep_pair)
+                disabled_branch.push_back(swap_branches[i][random_choose(0, 1)]);
+            else
+            {
+                disabled_branch.push_back(swap_branches[i][0]);
+                disabled_branch.push_back(swap_branches[i][1]);
+            }
+        }
+    }
+    else
+    {
+        // Curated Rotation (default): 2 of 4 vanilla Lair S-branches + Frog branches.
+        for (int i = 0; i < number_of_branch_swap_pairs; i++)
+            disabled_branch.push_back(swap_branches[i][random_choose(0, 1)]);
+    }
 
     // Descent mode disables some other branches for dungeon structure reasons
     if (crawl_state.game_is_descent())

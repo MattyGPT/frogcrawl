@@ -1,0 +1,84 @@
+enum: SP_HYDRA
+create_enum: false
+monster: MONS_HYDRA
+name: Hydra
+short_name: Hy
+adjective: Hydran
+genus: Hydra
+difficulty: Advanced
+difficulty_priority: 55
+species_flags:
+  - barding
+  - no_hair
+  - no_feet
+  - no_ears
+aptitudes:
+  xp: -1
+  hp: 2
+  mp_mod: -1
+  wl: 3
+  fighting: 2
+  short_blades: False
+  long_blades: False
+  axes: False
+  maces_and_flails: False
+  polearms: False
+  staves: False
+  ranged weapons: False
+  throwing: False
+  armour: -1
+  dodging: -2
+  stealth: -3
+  shields: False
+  unarmed_combat: 2
+  spellcasting: -2
+  conjurations: -2
+  hexes: -2
+  summoning: -1
+  forgecraft: -3
+  necromancy: -1
+  translocations: -2
+  shapeshifting: -2
+  fire_magic: -2
+  ice_magic: 0
+  air_magic: -2
+  earth_magic: 0
+  alchemy: 1
+  invocations: 0
+  evocations: -1
+can_swim: true
+size: large
+str: 11
+int: 5
+dex: 7
+levelup_stat_frequency: 3
+levelup_stats:
+  - str
+  - dex
+mutations:
+  1:
+    MUT_NO_GRASPING: 1
+    MUT_NO_ARMOUR: 1
+    MUT_POISON_RESISTANCE: 1
+    MUT_FANGS: 3
+fake_mutations:
+  - long: You are a multi-headed hydra with 4 starting heads, growing an extra head every 4 XL (up to 10 heads).
+    short: multi-headed bites
+  - long: You can wear bardings and cloaks, and gain extra amulet slots at XL 9 and XL 18 (up to 3 amulets).
+    short: extra amulet slots
+  - long: Severe fire or slashing blows can temporarily cauterise a head until it regrows.
+    short: cauterisable heads
+recommended_jobs:
+  - berserker
+  - monk
+  - chaos knight
+  - alchemist
+  - shapeshifter
+  - wanderer
+recommended_weapons:
+  - unarmed combat
+
+walking_verb: Slither
+altar_action: bow your heads before
+child_name: Hatchling
+orc_name: Hydrorc

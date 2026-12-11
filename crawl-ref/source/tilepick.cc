@@ -367,6 +367,12 @@ tileidx_t tileidx_feature_base(dungeon_feature_type feat)
         return TILE_DNGN_ENTER_SHOALS;
     case DNGN_ENTER_SLIME:
         return TILE_DNGN_ENTER_SLIME;
+    case DNGN_ENTER_CAMELOT:
+        return TILE_DNGN_ENTER_CAMELOT;
+    case DNGN_ENTER_WITCH_WOOD:
+        return TILE_DNGN_ENTER_WITCH_WOOD;
+    case DNGN_ENTER_CRYSTAL_CASTLE:
+        return TILE_DNGN_ENTER_CRYSTAL_CASTLE;
     case DNGN_ENTER_DEPTHS:
         return TILE_DNGN_ENTER_DEPTHS;
     case DNGN_ENTER_VAULTS:
@@ -428,6 +434,12 @@ tileidx_t tileidx_feature_base(dungeon_feature_type feat)
         return TILE_DNGN_EXIT_SHOALS;
     case DNGN_EXIT_SLIME:
         return TILE_DNGN_EXIT_SLIME;
+    case DNGN_EXIT_CAMELOT:
+        return TILE_DNGN_EXIT_CAMELOT;
+    case DNGN_EXIT_WITCH_WOOD:
+        return TILE_DNGN_EXIT_WITCH_WOOD;
+    case DNGN_EXIT_CRYSTAL_CASTLE:
+        return TILE_DNGN_EXIT_CRYSTAL_CASTLE;
     case DNGN_EXIT_DEPTHS:
         return TILE_DNGN_RETURN_DEPTHS;
     case DNGN_EXIT_VAULTS:
@@ -572,6 +584,10 @@ tileidx_t tileidx_feature_base(dungeon_feature_type feat)
         return TILE_DNGN_WALL_FRIGID;
     case DNGN_PURIFIED_MUTATION_CATALYST:
         return TILE_DNGN_PURIFIED_MUTATION_CATALYST;
+    case DNGN_REFORGE_ANVIL:
+        return TILE_DNGN_REFORGE_ANVIL;
+    case DNGN_SHATTERED_ALTAR:
+        return TILE_DNGN_SHATTERED_ALTAR;
     default:
         return TILE_DNGN_ERROR;
     }
@@ -3705,6 +3721,8 @@ static tileidx_t _tileidx_uncollected_rune(const item_def &item)
     case RUNE_SWAMP:       return TILE_UNCOLLECTED_RUNE_SWAMP;
     case RUNE_SHOALS:      return TILE_UNCOLLECTED_RUNE_SHOALS;
     case RUNE_ELF:         return TILE_UNCOLLECTED_RUNE_ELVEN;
+    case RUNE_BRAMBLE:     return TILE_UNCOLLECTED_RUNE_BRAMBLE;
+    case RUNE_CRYSTAL:     return TILE_UNCOLLECTED_RUNE_CRYSTAL;
 
     case RUNE_FOREST:
     default:               return TILE_MISC_UNCOLLECTED_RUNE_OF_ZOT;
@@ -3739,6 +3757,8 @@ static tileidx_t _tileidx_rune(const item_def &item)
     case RUNE_SWAMP:       return TILE_RUNE_SWAMP;
     case RUNE_SHOALS:      return TILE_RUNE_SHOALS;
     case RUNE_ELF:         return TILE_RUNE_ELVEN;
+    case RUNE_BRAMBLE:     return TILE_RUNE_BRAMBLE;
+    case RUNE_CRYSTAL:     return TILE_RUNE_CRYSTAL;
 
     case RUNE_FOREST:
     default:               return TILE_MISC_RUNE_OF_ZOT;
@@ -5033,6 +5053,12 @@ tileidx_t tileidx_branch(const branch_type br)
         return TILE_DNGN_ENTER_SPIDER;
     case BRANCH_SLIME:
         return TILE_DNGN_ENTER_SLIME;
+    case BRANCH_CAMELOT:
+        return TILE_DNGN_ENTER_CAMELOT;
+    case BRANCH_WITCH_WOOD:
+        return TILE_DNGN_ENTER_WITCH_WOOD;
+    case BRANCH_CRYSTAL_CASTLE:
+        return TILE_DNGN_ENTER_CRYSTAL_CASTLE;
     case BRANCH_VAULTS:
         return TILE_DNGN_ENTER_VAULTS;
     case BRANCH_CRYPT:
@@ -5154,6 +5180,10 @@ static tileidx_t _tileidx_player_job_base(const job_type job)
             return TILEG_JOB_REAVER;
         case JOB_CINDER_ACOLYTE:
             return TILEG_JOB_CINDER_ACOLYTE;
+        case JOB_MIRROR_MASTER:
+            return TILEG_JOB_MIRROR_MASTER;
+        case JOB_NOBLE:
+            return TILEG_JOB_NOBLE;
         default:
             return TILEG_ERROR;
     }
@@ -5229,6 +5259,16 @@ static tileidx_t _tileidx_player_species_base(const species_type species)
             return TILEG_SP_REVENANT;
         case SP_GALE_CENTAUR:
             return TILEG_SP_GALE_CENTAUR;
+        case SP_HYDRA:
+            return TILEG_SP_HYDRA;
+        case SP_GOBLIN:
+            return TILEG_SP_GOBLIN;
+        case SP_FAIRY:
+            return TILEG_SP_FAIRY;
+        case SP_BEHOLDER:
+            return TILEG_SP_BEHOLDER;
+        case SP_FROG_DRAGON:
+            return TILEG_SP_FROG_DRAGON;
         default:
             return TILEP_ERROR;
     }

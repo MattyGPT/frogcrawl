@@ -1,0 +1,21 @@
+name: "Gertrude"
+enum: gertrude
+glyph: {char: "@", colour: lightmagenta}
+flags: [see_invis, speaks, warm_blood, unique, female]
+resists: {poison: 1, neg: 1}
+exp: 2100
+species: human
+will: 140
+attacks:
+ - {type: hit, damage: 22}
+hd: 17
+hp_10x: 1550
+ac: 10
+ev: 15
+spells: deep_elf_sorcerer
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: medium
+shape: humanoid
+tile: erica

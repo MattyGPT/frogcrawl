@@ -20,6 +20,7 @@
 #include "env.h"
 #include "feature.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "libutil.h"
 #include "macro.h"
 #include "menu.h"
@@ -458,7 +459,7 @@ static string _get_unseen_branches()
                     disp += (num_printed_branches % 4) == 0
                             ? "\n"
                             // Each branch entry takes up 20 spaces
-                            : string(20 + 21 - strlen(buffer), ' ');
+                            : string(max(1, 20 + 21 - (int)strlen(buffer)), ' ');
                 }
 
             }
@@ -470,10 +471,57 @@ static string _get_unseen_branches()
     return disp;
 }
 
+static string _get_frog_branch_atlas()
+{
+    string disp;
+    vector<string> rows;
+    for (branch_iterator it; it; ++it)
+    {
+        const branch_type br = it->id;
+        if (!frog_is_frog_branch(br) || !brentry[br].is_valid())
+            continue;
+
+        const int min_xl = frog_branch_min_xl(br);
+        const char *xl_col = you.experience_level < min_xl ? "lightred" : "lightgreen";
+        string loc;
+        if (stair_level.count(br) && !stair_level[br].empty())
+        {
+            level_id lid = find_deepest_explored(level_id(br, 0));
+            loc = make_stringf("(%d/%d) at %s",
+                               lid.depth, brdepth[br],
+                               stair_level[br].begin()->describe(false, true).c_str());
+        }
+        else
+        {
+            const branch_type parent = it->parent_branch;
+            loc = make_stringf("(%s:%d-%d)",
+                               branches[parent].abbrevname,
+                               it->mindepth, it->maxdepth);
+        }
+
+        rows.push_back(make_stringf(
+            " <lightgreen>[FROG]</lightgreen> <yellow>%-14s</yellow> "
+            "<%s>[XL %d+]</%s> <darkgrey>%-18s</darkgrey> %s\n",
+            it->shortname, xl_col, min_xl, xl_col,
+            loc.c_str(), frog_branch_reward_hint(br)));
+    }
+    if (!rows.empty())
+    {
+        disp += make_stringf("\n<lightgreen>FrogCrawl Branch Atlas</lightgreen> "
+                             "<darkgrey>(%s)</darkgrey>:\n",
+                             frog_world_preset_name(frog_world_preset()).c_str());
+        for (const auto &r : rows)
+            disp += r;
+    }
+    return disp;
+}
+
 static string _get_branches(bool display)
 {
     bool any_shafted = false;
-    string disp = _get_seen_branches(display, any_shafted) + _get_unseen_branches();
+    string disp = _get_seen_branches(display, any_shafted)
+                + _get_unseen_branches()
+                + _get_frog_branch_atlas();
     if (any_shafted)
         disp += "\n<darkgrey>*You can no longer be shafted in this branch</darkgrey>\n";
     return disp;

@@ -1,0 +1,24 @@
+enum: JOB_NOBLE
+name: "Noble"
+short_name: Nb
+category: Adventurer
+category_priority: 65
+str: 3
+int: 3
+dex: 3
+equipment:
+  - "robe"
+  - "dagger"
+recommended_species:
+  - human
+  - goblin
+  - draconian
+  - gargoyle
+  - mountain dwarf
+  - demigod
+  - coglin
+skills:
+  fighting: 1
+  dodging: 1
+  spellcasting: 1
+create_enum: true

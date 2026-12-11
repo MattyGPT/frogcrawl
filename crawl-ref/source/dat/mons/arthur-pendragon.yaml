@@ -1,0 +1,22 @@
+name: "Arthur Pendragon"
+enum: arthur_pendragon
+glyph: {char: "@", colour: yellow}
+flags: [fighter, see_invis, speaks, warm_blood, unique, male]
+resists: {fire: 1, cold: 1, neg: 2}
+exp: 1950
+species: human
+will: 140
+attacks:
+ - {type: hit, damage: 38}
+ - {type: hit, damage: 24}
+hd: 16
+hp_10x: 1750
+ac: 22
+ev: 14
+spells: vault_warden
+shout: shout
+intelligence: human
+uses: starting_equipment
+size: medium
+shape: humanoid
+tile: arthur_pendragon

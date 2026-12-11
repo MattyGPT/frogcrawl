@@ -18,6 +18,7 @@
 #include "english.h"
 #include "env.h"
 #include "fight.h"
+#include "frogcrawl.h"
 #include "frog-systems.h"
 #include "god-abil.h" // RU_SAC_XP_LEVELS
 #include "god-conduct.h"
@@ -160,7 +161,9 @@ bool player::is_habitable_feat(dungeon_feature_type actual_grid) const
 
 size_type player::body_size(size_part_type psize, bool base) const
 {
-    const auto charsize = species::size(species, psize);
+    const auto charsize = (species == SP_FROG_DRAGON)
+                          ? frog_dragon_size(experience_level)
+                          : species::size(species, psize);
     if (base)
         return charsize;
     else

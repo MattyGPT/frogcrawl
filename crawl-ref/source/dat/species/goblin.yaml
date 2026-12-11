@@ -1,0 +1,72 @@
+enum: SP_GOBLIN
+create_enum: false
+monster: MONS_GOBLIN
+name: Goblin
+short_name: Go
+adjective: Goblinish
+genus: Goblin
+difficulty: Intermediate
+difficulty_priority: 35
+aptitudes:
+  xp: 2
+  hp: -2
+  mp_mod: 0
+  wl: 4
+  fighting: 1
+  short_blades: 3
+  long_blades: 1
+  axes: 1
+  maces_and_flails: 1
+  polearms: 1
+  staves: 1
+  ranged weapons: 2
+  throwing: 2
+  armour: 0
+  dodging: 3
+  stealth: 3
+  shields: 1
+  unarmed_combat: 1
+  spellcasting: 2
+  conjurations: 1
+  hexes: 2
+  summoning: 1
+  forgecraft: 1
+  necromancy: 1
+  translocations: 1
+  shapeshifting: 1
+  fire_magic: 1
+  ice_magic: 1
+  air_magic: 1
+  earth_magic: 1
+  alchemy: 1
+  invocations: 5
+  evocations: 3
+size: small
+str: 7
+int: 7
+dex: 7
+levelup_stat_frequency: 28
+levelup_stats: []
+fake_mutations:
+  - long: Your base attributes never increase from experience levels, forcing you to rely on high aptitudes, gear, and divine favour.
+    short: static base attributes
+  - long: You gain piety 20% faster and channel divine abilities with heightened potency.
+    short: devout opportunist
+  - long: At XL 7 you automatically identify potions and scrolls on pickup and find 15% more gold.
+    short: scavenger's eye (XL 7)
+recommended_jobs:
+  - brigand
+  - berserker
+  - chaos knight
+  - cinder acolyte
+  - artificer
+  - hunter
+  - stalker
+  - noble
+recommended_weapons:
+  - short blades
+  - maces and flails
+  - axes
+  - long blades
+
+orc_name: Goblorc

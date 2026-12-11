@@ -613,6 +613,9 @@ static void _setup_generic(const newgame_def& ng,
     // This function depends on stats and mutations being finalised.
     give_items_skills(ng);
 
+    if (you.char_class == JOB_NOBLE)
+        you.gold = 320;
+
     roll_demonspawn_mutations();
     if (you.has_mutation(MUT_MULTILIVED))
         you.lives = 1;

@@ -1,0 +1,37 @@
+enum: JOB_MIRROR_MASTER
+name: "Mirror-Master"
+short_name: Mm
+category: Mage
+category_priority: 45
+str: 0
+int: 8
+dex: 4
+# Drop-in DCSS 0.35.0 spell placeholders so job-gen.py compiles immediately.
+# Once PR-3 adds the 4 Mirror spells in spl-data.h, swap to:
+#   - SPELL_CREATE_MIRROR
+#   - SPELL_SEEKER_RAY
+#   - SPELL_MIRROR_SWAP
+#   - SPELL_SHATTER_MIRROR
+spells:
+  - SPELL_SEARING_RAY
+  - SPELL_BLINK
+  - SPELL_FULMINANT_PRISM
+  - SPELL_TELEPORT_OTHER
+equipment:
+  - "robe"
+  - "dagger"
+  - "scroll of blinking q:2"
+recommended_species:
+  - deep elf
+  - beholder
+  - fairy
+  - tengu
+  - spriggan
+  - djinni
+  - gale centaur
+skills:
+  conjurations: 3
+  translocations: 3
+  spellcasting: 2
+  dodging: 1
+create_enum: true

@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 
+#include "branch-type.h"
+#include "size-type.h"
 #include "skill-type.h"
 
 using std::string;
@@ -53,6 +55,16 @@ enum frog_flavor_mode_type
     NUM_FROG_FLAVOR_MODES,
 };
 
+enum frog_dragon_aspect_type
+{
+    FROG_DRAGON_NONE = 0,
+    FROG_DRAGON_FIRE,
+    FROG_DRAGON_FROST,
+    FROG_DRAGON_STORM,
+    FROG_DRAGON_SHADOW,
+    NUM_FROG_DRAGON_ASPECTS,
+};
+
 struct frog_personality_def
 {
     frog_personality_type id;
@@ -73,7 +85,8 @@ struct frog_personality_def
 #define FROG_AOO_MODE_KEY     "frog_aoo_mode"
 #define FROG_ZOT_CLOCK_KEY    "frog_zot_clock"
 #define FROG_FLAVOR_MODE_KEY  "frog_flavor_mode"
-#define FROG_COFFEE_BREAK_KEY "frog_coffee_break"
+#define FROG_COFFEE_BREAK_KEY  "frog_coffee_break"
+#define FROG_DRAGON_ASPECT_KEY "frog_dragon_aspect"
 
 const frog_personality_def &get_frog_personality_def(frog_personality_type pers);
 vector<frog_personality_type> all_frog_personalities();
@@ -120,3 +133,21 @@ bool frog_can_smash_altar();
 int frog_lucky_loot_bonus();
 int frog_xp_scale_pct();
 string frog_morgue_settings_line();
+
+// PR-3 FrogCrawl species mechanics helpers.
+int frog_hydra_head_count(int xl = -1);
+int frog_hydra_amulet_slots(int xl = -1);
+int frog_fairy_max_hp(int xl = -1);
+int frog_fairy_gossamer_cap(int raw_dam);
+size_type frog_dragon_size(int xl = -1);
+int frog_dragon_scale_ac(int xl = -1);
+frog_dragon_aspect_type frog_dragon_aspect();
+void set_frog_dragon_aspect(frog_dragon_aspect_type aspect);
+const char *frog_dragon_aspect_name(frog_dragon_aspect_type aspect);
+skill_type frog_dragon_aspect_skill(frog_dragon_aspect_type aspect);
+
+// PR-3 FrogCrawl branch atlas & Anti-YASD metadata helpers.
+bool frog_is_frog_branch(branch_type br);
+int frog_branch_min_xl(branch_type br);
+const char *frog_branch_reward_hint(branch_type br);
+string frog_branch_entry_warning(branch_type br);

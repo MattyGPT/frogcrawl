@@ -1,0 +1,19 @@
+name: "knight errant"
+enum: knight_errant
+glyph: {char: "p", colour: white}
+flags: [fighter, speaks, warm_blood]
+exp: 560
+species: human
+will: 60
+attacks:
+ - {type: hit, damage: 24}
+hd: 11
+hp_10x: 780
+ac: 14
+ev: 9
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: medium
+shape: humanoid
+tile: vault_guard

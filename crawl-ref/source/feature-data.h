@@ -663,6 +663,15 @@ BRANCH_EXIT(DNGN_EXIT_SPIDER, "crawl-hole back to the Lair", "exit_spider_nest")
 BRANCH_ENTRANCE(DNGN_ENTER_DEPTHS, "staircase to the Depths", "enter_depths"),
 BRANCH_EXIT(DNGN_EXIT_DEPTHS, "staircase back to the Dungeon", "exit_depths"),
 
+BRANCH_ENTRANCE(DNGN_ENTER_CAMELOT, "staircase to Camelot", "enter_camelot"),
+BRANCH_EXIT(DNGN_EXIT_CAMELOT, "staircase back to the Dungeon", "exit_camelot"),
+
+BRANCH_ENTRANCE(DNGN_ENTER_WITCH_WOOD, "bramble path to the Witch-Wood", "enter_witch_wood"),
+BRANCH_EXIT(DNGN_EXIT_WITCH_WOOD, "path back to the Lair", "exit_witch_wood"),
+
+BRANCH_ENTRANCE(DNGN_ENTER_CRYSTAL_CASTLE, "crystalline arch to the Crystal Castle", "enter_crystal_castle"),
+BRANCH_EXIT(DNGN_EXIT_CRYSTAL_CASTLE, "archway back to the Depths", "exit_crystal_castle"),
+
 #define ALTAR(enum, name, vaultname, colour)\
 {\
     enum, name, vaultname,\
@@ -815,6 +824,20 @@ FOUNTAIN(DNGN_RUNELIGHT, "runelight", "runelight", ETC_DISJUNCTION),
     DCHAR_WALL, DCHAR_FLOOR,
     COLOUR_IS(ETC_ICE),
     FFT_OPAQUE | FFT_WALL | FFT_SOLID, MF_WALL,
+},
+
+{
+    DNGN_REFORGE_ANVIL, "Reforge Anvil", "reforge_anvil",
+    DCHAR_ALTAR, NUM_DCHAR_TYPES,
+    COLOUR_AND_MAP(YELLOW),
+    FFT_NOTABLE, MF_FEATURE,
+},
+
+{
+    DNGN_SHATTERED_ALTAR, "shattered altar", "shattered_altar",
+    DCHAR_ALTAR, NUM_DCHAR_TYPES,
+    COLOUR_AND_MAP(DARKGREY),
+    FFT_NONE, MF_FEATURE,
 },
 
 };

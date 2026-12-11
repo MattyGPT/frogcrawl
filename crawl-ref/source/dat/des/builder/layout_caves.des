@@ -289,8 +289,8 @@ validate {{
 # TODO: Widen the paths for Spider.
 #
 NAME:   layout_cave_pods
-DEPTH:  D:4-, Lair, Snake, Spider
-WEIGHT: 5, 15 (Lair)
+DEPTH:  D:4-, Lair, Snake, Spider, WitchWood
+WEIGHT: 5, 15 (Lair), 20 (WitchWood)
 ORIENT: encompass
 TAGS:   overwritable layout allow_dup unrand layout_type_open_caves
 {{

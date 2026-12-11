@@ -184,6 +184,17 @@ cat9
 cat3 FELID_SILLY
 cat6
 cat10
+%sdir frogcrawl
+%rim 1
+fairy_player FAIRY
+beholder BEHOLDER
+dragon_hatchling FROG_DRAGON
+dragon_elder_wyrm FROG_DRAGON_ELDER
+%sdir mon/dragons
+hydra4 HYDRA
+%sdir mon/humanoids
+goblin GOBLIN
+%rim 0
 %sdir player/base
 %end_ctg
 

@@ -128,8 +128,19 @@ void tile_default_flv(branch_type br, tile_flavour &flv)
     case BRANCH_BLADE:
 #endif
     case BRANCH_ELF:
+    case BRANCH_CAMELOT:
         flv.wall  = TILE_WALL_HALL;
         flv.floor = TILE_FLOOR_HALL;
+        return;
+
+    case BRANCH_WITCH_WOOD:
+        flv.wall  = TILE_WALL_VINES;
+        flv.floor = TILE_FLOOR_MOSS;
+        return;
+
+    case BRANCH_CRYSTAL_CASTLE:
+        flv.wall  = TILE_WALL_ZOT_CYAN;
+        flv.floor = TILE_FLOOR_CRYSTAL;
         return;
 
     case BRANCH_TARTARUS:

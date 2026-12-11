@@ -1,0 +1,20 @@
+name: "eldritch treant"
+enum: eldritch_treant
+glyph: {char: "P", colour: brown}
+flags: [see_invis]
+resists: {fire: -1, poison: 3}
+exp: 1150
+holiness: [plant]
+will: 100
+attacks:
+ - {type: hit, damage: 34}
+hd: 15
+hp_10x: 1480
+ac: 14
+ev: 5
+spells: spriggan_druid
+intelligence: human
+speed: 8
+size: giant
+shape: plant
+tile: thorn_hunter

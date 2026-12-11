@@ -2603,6 +2603,9 @@ bool gain_piety(int original_gain, int denominator, bool should_scale_piety)
     if (should_scale_piety && frog_personality() == PERS_PIOUS)
         pgn = div_rand_round(pgn * 125, 100);
 
+    if (should_scale_piety && you.species == SP_GOBLIN)
+        pgn = div_rand_round(pgn * 120, 100);
+
     pgn = div_rand_round(pgn, denominator);
     while (pgn-- > 0)
         _gain_piety_point();
