@@ -651,6 +651,7 @@ jobs:
       - name: Download all packaged desktop archives
         uses: actions/download-artifact@v4
         with:
+          pattern: frogcrawl-*
           path: dist/release
           merge-multiple: true
 
