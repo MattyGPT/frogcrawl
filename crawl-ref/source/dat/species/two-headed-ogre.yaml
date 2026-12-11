@@ -55,10 +55,8 @@ mutations:
     MUT_WIELD_OFFHAND: 1
     MUT_TOUGH_SKIN: 1
 fake_mutations:
-  - long: Your two heads allow you to dual-wield two weapons and wear two amulets simultaneously, though you cannot use shields.
+  - long: Your two heads allow you to dual-wield two one-handed weapons effortlessly and wear two amulets simultaneously, though you cannot use shields.
     short: dual weapons & two amulets
-  - long: Your massive size lets you swing heavy one-handed and giant clubs in both hands with reduced offhand delay penalty.
-    short: twin-headed might
 recommended_jobs:
   - fighter
   - gladiator

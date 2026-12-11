@@ -253,11 +253,13 @@ ENDMAP
 
 NAME:   frog_portal_disaster_area_entry
 DEPTH:  Depths:2-4
-: if frog_parody_enabled() then
 CHANCE: 350
-: else
-CHANCE: 0
-: end
+veto {{
+  if crawl.game_started() and not frog_parody_enabled() then
+    return true
+  end
+  return false
+}}
 : frog_portal_entry_setup(_G, "disaster_area", "disaster_area",
 :   "A Geiger counter clicks wildly beside a rusted steel blast door!",
 :   "The rusted blast door grinds shut forever.", 750, 950)
