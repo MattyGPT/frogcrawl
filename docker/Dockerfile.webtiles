@@ -1,0 +1,97 @@
+# syntax=docker/dockerfile:1
+# FrogCrawl WebTiles — Pinned Debian Bookworm + Python 3.11 + Tornado 6.4.2
+# Builds DCSS 0.35.0-based FrogCrawl with WEBTILES=1 USE_DGAMELAUNCH=1.
+
+FROM debian:bookworm-slim AS builder
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    bison \
+    flex \
+    pkg-config \
+    perl \
+    python3 \
+    python3-yaml \
+    liblua5.4-dev \
+    libsqlite3-dev \
+    libncursesw5-dev \
+    libpng-dev \
+    zlib1g-dev \
+    ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY crawl-ref /src/crawl-ref
+
+# Provide version metadata when building without .git in the Docker context.
+ARG FROGCRAWL_VERSION=0.35.0
+RUN test -f /src/crawl-ref/source/util/release_ver \
+  || echo "${FROGCRAWL_VERSION}" > /src/crawl-ref/source/util/release_ver \
+  && echo "${FROGCRAWL_VERSION}" > /src/crawl-ref/source/webserver/webtiles/version.txt
+
+WORKDIR /src/crawl-ref/source
+RUN make -j"$(nproc)" -o webserver/webtiles/version.txt WEBTILES=1 USE_DGAMELAUNCH=1
+
+RUN mkdir -p /tmp/builddb-dir \
+  && TERM=dumb ./crawl -dir /tmp/builddb-dir -builddb \
+  && rm -rf /tmp/builddb-dir
+
+
+FROM debian:bookworm-slim AS runtime
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    python3-yaml \
+    liblua5.4-0 \
+    libsqlite3-0 \
+    libncursesw6 \
+    zlib1g \
+    libpng16-16 \
+    sqlite3 \
+    ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+COPY crawl-ref/source/webserver/requirements/base.py3.txt /tmp/base.py3.txt
+RUN pip3 install --no-cache-dir --break-system-packages -r /tmp/base.py3.txt \
+  && rm -f /tmp/base.py3.txt
+
+RUN groupadd -g 1000 frogcrawl \
+  && useradd -u 1000 -g 1000 -m -s /bin/sh frogcrawl
+
+WORKDIR /opt/frogcrawl/crawl-ref/source
+
+COPY --from=builder /src/crawl-ref/source/crawl /opt/frogcrawl/crawl-ref/source/crawl
+COPY --from=builder /src/crawl-ref/source/dat /opt/frogcrawl/crawl-ref/source/dat
+COPY --from=builder /src/crawl-ref/source/webserver /opt/frogcrawl/crawl-ref/source/webserver
+COPY --from=builder /src/crawl-ref/source/util/webtiles-init-player.sh /opt/frogcrawl/crawl-ref/source/util/webtiles-init-player.sh
+COPY --from=builder /src/crawl-ref/settings /opt/frogcrawl/crawl-ref/settings
+COPY --from=builder /src/crawl-ref/docs /opt/frogcrawl/crawl-ref/docs
+
+# Serve only FrogCrawl game slots from games.d/frogcrawl.yaml in the container lobby.
+RUN rm -f /opt/frogcrawl/crawl-ref/source/webserver/games.d/base.yaml \
+  && chmod +x /opt/frogcrawl/crawl-ref/source/util/webtiles-init-player.sh \
+  && mkdir -p \
+       /opt/frogcrawl/crawl-ref/source/rcs/running \
+       /opt/frogcrawl/crawl-ref/source/rcs/ttyrecs \
+       /opt/frogcrawl/crawl-ref/source/saves/frogcrawl-0.1 \
+       /opt/frogcrawl/crawl-ref/source/saves/frogcrawl-sprint \
+       /opt/frogcrawl/crawl-ref/source/saves/frogcrawl-dev \
+  && chown -R frogcrawl:frogcrawl /opt/frogcrawl
+
+USER frogcrawl
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=3)" || exit 1
+
+CMD ["python3", "webserver/server.py"]

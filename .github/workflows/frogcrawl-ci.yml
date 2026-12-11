@@ -1,0 +1,98 @@
+name: FrogCrawl CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Static Lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check whitespace & bracing
+        working-directory: crawl-ref/source
+        run: |
+          util/checkwhite -n
+          util/unbrace -n
+      - name: Lint description databases
+        working-directory: crawl-ref/source
+        run: util/db_lint
+      - name: Validate FrogCrawl WebTiles YAML
+        run: |
+          python3 -c "import yaml; data = yaml.safe_load(open('crawl-ref/source/webserver/games.d/frogcrawl.yaml')); assert 'games' in data and len(data['games']) >= 3"
+
+  build-and-test:
+    name: WebTiles Build, Catch2 & Lua Smoke Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+            build-essential bison flex pkg-config perl python3 python3-yaml \
+            liblua5.4-dev libsqlite3-dev libncursesw5-dev libpng-dev zlib1g-dev \
+            ccache gdb
+      - name: Set up ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: frogcrawl-webtiles-ubuntu24
+          restore-keys: |
+            frogcrawl-webtiles-ubuntu24
+      - name: Prepend ccache to PATH
+        run: |
+          echo "/usr/lib/ccache" >> "$GITHUB_PATH"
+          sudo /usr/sbin/update-ccache-symlinks
+      - name: Build production WEBTILES=1 USE_DGAMELAUNCH=1
+        working-directory: crawl-ref/source
+        run: |
+          make -j"$(nproc)" WEBTILES=1 USE_DGAMELAUNCH=1
+          ./crawl -version
+      - name: Run post-codegen tiledef lint
+        working-directory: crawl-ref/source
+        run: util/tiledef_lint
+      - name: Build & run Catch2 unit tests
+        working-directory: crawl-ref/source
+        run: make -j"$(nproc)" FULLDEBUG=1 catch2-tests
+      - name: Build FULLDEBUG WEBTILES=1 & run Lua smoke tests
+        working-directory: crawl-ref/source
+        env:
+          TERM: dumb
+        run: |
+          make -j"$(nproc)" WEBTILES=1 FULLDEBUG=1
+          ./crawl -builddb
+          ./crawl -test rune-gen
+          ./crawl -test bstair-gen
+          ./crawl -test mut_species
+
+  docker-webtiles:
+    name: Docker WebTiles Image Smoke Check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Debian Bookworm WebTiles Docker image
+        run: docker build -f docker/Dockerfile.webtiles -t frogcrawl-webtiles:ci .
+      - name: Smoke-test container binary & WebTiles config load
+        run: |
+          docker run --rm frogcrawl-webtiles:ci ./crawl -version
+          docker run --rm frogcrawl-webtiles:ci python3 -c "
+          import sys
+          sys.path.insert(0, 'webserver')
+          import config
+          from webtiles import config as wt_config
+          wt_config.init_config_from_module(config)
+          wt_config.server_path = config.server_path
+          wt_config.load_game_data()
+          ids = list(wt_config.games.keys())
+          print('Loaded WebTiles games:', ids)
+          assert ids == ['frogcrawl-0.1', 'frogcrawl-sprint', 'frogcrawl-dev'], ids
+          "

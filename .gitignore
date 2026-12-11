@@ -6,3 +6,7 @@
 *.sublime-workspace
 *.sublime-project
 games.d/
+!crawl-ref/source/webserver/games.d/
+crawl-ref/source/webserver/games.d/*
+!crawl-ref/source/webserver/games.d/base.yaml
+!crawl-ref/source/webserver/games.d/frogcrawl.yaml
