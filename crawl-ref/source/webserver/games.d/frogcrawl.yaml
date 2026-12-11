@@ -1,0 +1,50 @@
+# FrogCrawl WebTiles game slot definitions.
+# Loaded automatically from crawl-ref/source/webserver/games.d/ by webtiles.load_games.
+#
+# Save-compatibility policy (see docs/CROSS_GAME_SYNC.md):
+# - frogcrawl-0.1 & frogcrawl-sprint keep TAG_MAJOR_VERSION 34 frozen across 0.1.x.
+# - frogcrawl-dev tracks trunk previews where major updates may reset saves.
+#
+# Uses the reserved `base` metatemplate so this file works cleanly both standalone
+# (e.g. inside docker/Dockerfile.webtiles) and alongside upstream base.yaml.
+
+templates:
+  - id: frogcrawl-base
+    template: base
+    crawl_binary: ./crawl
+    rcfile_path: ./rcs/
+    macro_path: ./rcs/
+    morgue_path: ./rcs/%n
+    socket_path: ./rcs
+    inprogress_path: ./rcs/running
+    ttyrec_path: ./rcs/ttyrecs/%n
+    client_path: ./webserver/game_data/
+    morgue_url: null
+    show_save_info: true
+    allowed_with_hold: true
+
+  - id: frogcrawl-stable
+    template: frogcrawl-base
+    version: "0.1"
+    dir_path: ./saves/frogcrawl-0.1
+
+  - id: frogcrawl-trunk
+    template: frogcrawl-base
+    version: "dev"
+    dir_path: ./saves/frogcrawl-dev
+
+games:
+  - id: frogcrawl-0.1
+    template: frogcrawl-stable
+    name: "FrogCrawl v%v (Stable)"
+
+  - id: frogcrawl-sprint
+    template: frogcrawl-stable
+    name: "FrogCrawl Sprints (v%v)"
+    dir_path: ./saves/frogcrawl-sprint
+    options:
+      - -sprint
+
+  - id: frogcrawl-dev
+    template: frogcrawl-trunk
+    name: "FrogCrawl Dev (Trunk)"

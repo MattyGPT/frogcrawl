@@ -1,108 +1,87 @@
-[![Build Status](https://github.com/crawl/crawl/workflows/Build/badge.svg)](https://github.com/crawl/crawl/actions/)
+# FrogCrawl
 
-# Dungeon Crawl Stone Soup
+**FrogCrawl** is a GPLv2+ fork of **Dungeon Crawl Stone Soup `0.35.0` ("Winds of Chaos")** that expands DCSS's tight tactical loop with multi-floor **FrogComposband** dungeon branches across every game tier, **10 balanced Frog Personalities**, iconic **Frog / Kimchi / BCadren** species & backgrounds, and the sharpest mechanical highs of **Kimchi Crawl** and **BCadrenCrawl**.
 
-Dungeon Crawl Stone Soup is a game of dungeon exploration, combat and magic, involving characters of diverse skills, worshipping deities of great power and caprice. To win, you'll need to be a master of tactics and strategy, and prevail against overwhelming odds.
+FrogCrawl is the sibling game to **[CrawlBand](https://crawlband.org)** ([`MattyGPT/crawlband`](https://github.com/MattyGPT/crawlband)):
+- **CrawlBand** (`crawlband.org`) starts from Frog/FroxComposband and brings in DCSS `0.35` anti-tedium ergonomics, CC0 tiles, and Sprints in a client-side WASM PWA.
+- **FrogCrawl** (`frogcrawl.crawlband.org`) starts from DCSS `0.35.0` and brings in multi-floor FrogComposband branches, personalities, and Kimchi/BCadren tactical depth on live WebTiles + native desktop builds.
 
-## Contents
+---
 
-1. [How to Play](#how-to-play)
-3. [Community](#community)
-5. [How you can help](#how-you-can-help)
-4. [License and history information](#license-and-history-information)
+## Attribution & License
 
-## How to Play
+- **Engine & Source Code (`GPL-2.0-or-later`):** Forked from **[Dungeon Crawl Stone Soup](https://github.com/crawl/crawl)** (`stone_soup-0.35` / `0.35.0`). See [`LICENSE`](LICENSE) and [`crawl-ref/CREDITS.txt`](crawl-ref/CREDITS.txt) for upstream copyright and contributor credits.
+- **Artwork & Custom Tiles (`CC0-1.0`):** Uses DCSS's CC0 tile library (`rltiles/`) and original `CC0-1.0` FrogCrawl sprites shared cleanly with CrawlBand.
+- **Design Inspirations (Clean-Room Implementation):**
+  - **[FrogComposband](https://github.com/sulkasormi/frogcomposband)** & **[FroxComposband](https://github.com/Gliktch/froxcomposband)** — multi-floor dungeon world, personalities, iconic species & bosses (re-authored clean-room in DCSS C++/YAML/Lua; **zero** 1997 Angband C files enter this repository — see [`docs/CROSS_GAME_SYNC.md`](docs/CROSS_GAME_SYNC.md)).
+  - **[Kimchi Crawl](https://github.com/kimjoy2002/crawl)** — Altar Smashing, non-destructive slot-suppression mechanics, streamlined combat hooks.
+  - **[BCadrenCrawl](https://github.com/Bcadren/crawl)** — Dual-wielding extensions, branded caster staves, ranged sweet-spot & ricochet mechanics, Pakellas & elemental terrain interactions.
 
-For information on how to install the game, please visit [the installation documentation](crawl-ref/INSTALL.md).
+---
 
-If you'd like to dive in immediately, we suggest one of:
+## Building Locally (Linux)
 
-* Start a game and pick a tutorial (select tutorial in the game menu),
-* Read [quickstart.md](crawl-ref/docs/quickstart.md) (in the [docs/](crawl-ref/docs/) directory), or
-* For the studious, [read Crawl's full manual](crawl-ref/docs/crawl_manual.rst).
+### Prerequisites
 
-There is also an ingame list of frequently asked questions which you can access by typing
-`?Q`.
+**Debian / Ubuntu (recommended / CI parity):**
+```sh
+sudo apt-get update && sudo apt-get install -y \
+  build-essential bison flex pkg-config perl python3 python3-yaml \
+  liblua5.4-dev libsqlite3-dev libncursesw5-dev libpng-dev zlib1g-dev ccache
+# Optional (native SDL2 desktop TILES=1):
+sudo apt-get install -y libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libfreetype6-dev fonts-dejavu
+```
 
-#### Internet Play
+**Arch Linux / Omarchy (rolling release):**
+DCSS `0.35.0` targets **Lua 5.4**. On rolling distros where system `lua` has moved to Lua 5.5, initialize the vendored `contrib/lua` submodule before building:
+```sh
+git submodule update --init crawl-ref/source/contrib/lua
+```
+When compiling with **GCC 16+**, pass `NOWERROR=y` (GCC 16 emits one new `-Wmaybe-uninitialized` warning in `tileweb.cc`).
 
-You can play Crawl online, competing with other players or watching them. Click "Play Online Now!" on [the Crawl homepage](https://crawl.develz.org/) to find your closest server. You can play in your browser or over SSH.
+### Compile & Test Gates
 
-#### Offline Play
+All commands run from `crawl-ref/source/`:
 
-Both classical ASCII and tiles (GUI) versions of Crawl are available to [download for Linux, Windows and OS X](https://crawl.develz.org/download.htm).
+```sh
+cd crawl-ref/source
 
-## Community
+# 1. Production WebTiles binary
+make -j$(nproc) WEBTILES=1 NOWERROR=y
+# (For dgamelaunch / Docker WebTiles servers, add USE_DGAMELAUNCH=1)
 
-* Our official homepage: [crawl.develz.org](https://crawl.develz.org/)
-  * Online webtiles play
-  * Offline downloads
-  * Our community forum: [tavern.dcss.io](https://tavern.dcss.io/)
-* [/r/roguelikes Discord](https://discord.gg/S5F2H32)
-* The [/r/dcss subreddit](https://www.reddit.com/r/dcss/)
-* IRC: #crawl on Libera (or #crawl-dev to chat development)
+# 2. Static lint checks
+util/checkwhite -n
+util/unbrace -n
+util/db_lint
+util/tiledef_lint   # run after codegen/build
 
-## How you can help
+# 3. C++ Catch2 unit tests (67 test cases / 9,303 assertions at baseline)
+make -j$(nproc) FULLDEBUG=1 NOWERROR=y catch2-tests
 
-If you like the game and you want to help make it better, there are a number
-of ways to do so. For a detailed guide to the crawl workflow, look at
-the [contributor's guide](crawl-ref/docs/develop/contribution-process.md).
+# 4. FULLDEBUG WebTiles binary & Lua integration smoke tests
+make -j$(nproc) WEBTILES=1 FULLDEBUG=1 NOWERROR=y
+TERM=dumb ./crawl -builddb
+TERM=dumb ./crawl -test rune-gen
+TERM=dumb ./crawl -test bstair-gen
+TERM=dumb ./crawl -test mut_species
+```
 
-### Reporting bugs
+---
 
-At any time, there will be bugs -- finding and reporting them is a great help.
-Many of the online servers host the regularly updated development version. Bugs
-should be reported to [our github issue
-tracker](https://github.com/crawl/crawl/issues). Thoughtful ideas on how to
-improve interface or gameplay are welcome, but it's often best to
-[discuss](#community) changes before opening an issue or pull request.
+## Docker WebTiles Container
 
-### Map making
-Crawl creates levels by combining many hand-made (but often randomised) maps,
-known as *vaults*. Making them is fun and easy. It's best to start with simple
-entry vaults: see [simple.des](crawl-ref/source/dat/des/arrival/simple.des) for
-examples. You can also read [the level-design manual](crawl-ref/docs/develop/levels/introduction.txt) for more help.
+A pinned **Debian Bookworm + Python 3.11 + Tornado 6.4.2** WebTiles image builds and runs FrogCrawl cleanly without host Python or compiler drift:
 
-If you're ambitious, you can create new vaults for anywhere in the game. If
-you've made some vaults, you can test them on your own system (no compiling
-needed) and submit them via a github pull request. See the [contributor's guide](crawl-ref/docs/develop/contribution-process.md) for details.
+```sh
+docker build -f docker/Dockerfile.webtiles -t frogcrawl-webtiles:dev .
+docker run --rm -p 8080:8080 frogcrawl-webtiles:dev
+```
 
-### Monster Speech & Item Descriptions
-Monster speech provides a lot of flavour. Just like vaults, varied speech depends
-upon a large set of entries. Speech syntax is effective but unusual, so you may want to read [the formatting guide](crawl-ref/docs/develop/monster_speech.txt).
+Game slots are configured in [`crawl-ref/source/webserver/games.d/frogcrawl.yaml`](crawl-ref/source/webserver/games.d/frogcrawl.yaml) (`frogcrawl-0.1`, `frogcrawl-sprint`, `frogcrawl-dev`).
 
-Current item descriptions can be read in-game with `?/` or out-of-game
-them in [dat/descript/](crawl-ref/source/dat/descript/). The following conventions should be more or less obeyed:
-* Descriptions ought to contain flavour text, ideally pointing out major weaknesses/strengths.
-* No numbers, please.
-* Citations are okay, but try to stay away from the most generic ones.
+---
 
-### Tiles
-We're always open to improvements to existing tiles or variants of often-used
-tiles (eg floor tiles). If you want to give this a shot, please [contact us](#community). In case you drew some tiles of your own, you can simply share
-them with a developer or submit them via a github pull request. See the
-[contributor's guide](crawl-ref/docs/develop/contribution-process.md) for
-details.
+## Governance & Cross-Game Sync
 
-### Patches
-For developers (both existing & aspiring!), you can download/fork the source code and write patches. Bug fixes as well as new features are very much welcome.
-
-For large changes, it's always a good idea to [talk with the dev team](#community) first, to see if any plans already exist and if your suggestion is likely to be accepted.
-
-Please be sure to read [docs/develop/coding_conventions.md](crawl-ref/docs/develop/coding_conventions.md) too.
-
-## License and history information
-
-Crawl is licensed as GPLv2+. See [LICENSE](LICENSE) for the full text.
-
-Crawl is a descendant of Linley's Dungeon Crawl. The final alpha of Linley's Dungeon Crawl (v4.1) was released by Brent Ross in 2005. Since 2006, the Dungeon Crawl Stone Soup team has continued development. [CREDITS.txt](crawl-ref/CREDITS.txt) contains a full list of contributors.
-
-Crawl uses the following open source packages; thanks to their developers:
-
-* The Lua scripting language, for in-game functionality and user macros ([license](crawl-ref/docs/license/lualicense.txt)).
-* The PCRE library, for regular expressions ([license](crawl-ref/docs/license/pcre_license.txt)).
-* The SQLite library, as a database engine ([license](https://www.sqlite.org/copyright.html)).
-* The SDL and SDL_image libraries, for tiles display ([license](crawl-ref/docs/license/lgpl.txt)).
-* The libpng library, for tiles image loading ([license](crawl-ref/docs/license/libpng-LICENSE.txt)).
-
-Thank you, and have fun crawling!
+See [`docs/CROSS_GAME_SYNC.md`](docs/CROSS_GAME_SYNC.md) for the **GPLv2+ / CC0-1.0 vs. 1997 Angband license firewall**, `TAG_MAJOR_VERSION 34` save-compatibility rules, and the portal JSON catalog sync contract with [`MattyGPT/crawlband`](https://github.com/MattyGPT/crawlband).
