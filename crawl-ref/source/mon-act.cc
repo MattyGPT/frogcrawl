@@ -23,6 +23,7 @@
 #include "english.h" // apostrophise
 #include "fight.h"
 #include "fineff.h"
+#include "frog-systems.h"
 #include "frogcrawl.h"
 #include "ghost.h"
 #include "god-abil.h" // GOZAG_GOLD_AURA_KEY

@@ -26,6 +26,7 @@
 #include "env.h"
 #include "evoke.h"
 #include "fight.h"
+#include "frog-systems.h"
 #include "god-conduct.h"
 #include "god-item.h"
 #include "god-passive.h"
@@ -1401,7 +1402,7 @@ bool try_equip_item(item_def& item, bool instant)
     // We do the actual swap later, so that we don't swap weapons on a
     // cancelled equip.
     bool need_weapon_swap = false;
-    if (is_offhand(item) && you.has_mutation(MUT_WIELD_OFFHAND))
+    if (is_offhand(item) && frog_can_dual_wield())
     {
         vector<item_def*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
         if (weapons.size() == 2)

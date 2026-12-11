@@ -35,6 +35,7 @@
 #include "exercise.h"
 #include "fight.h"
 #include "fineff.h"
+#include "frog-systems.h"
 #include "god-abil.h"
 #include "god-companions.h"
 #include "god-conduct.h"
@@ -649,6 +650,14 @@ static vector<ability_def> &_get_ability_list()
         { ABIL_RU_APOCALYPSE, "Apocalypse",
             8, 0, 0, -1, {fail_basis::invo},
             abflag::exhaustion | abflag::max_hp_drain },
+
+#if TAG_MAJOR_VERSION == 34
+        // Pakellas
+        { ABIL_PAKELLAS_DEVICE_SURGE, "Device Surge",
+            3, 0, 0, -1, {fail_basis::evo}, abflag::none },
+        { ABIL_PAKELLAS_SUPERCHARGE, "Supercharge",
+            4, 0, 0, -1, {fail_basis::evo}, abflag::exhaustion },
+#endif
 
         { ABIL_RU_SACRIFICE_PURITY, "Sacrifice Purity",
             0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
@@ -4160,6 +4169,19 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
             return spret::abort;
         you.increase_duration(DUR_EXHAUSTED, 30 + random2(20));
         break;
+
+#if TAG_MAJOR_VERSION == 34
+    case ABIL_PAKELLAS_DEVICE_SURGE:
+        if (!frog_pakellas_device_surge())
+            return spret::abort;
+        break;
+
+    case ABIL_PAKELLAS_SUPERCHARGE:
+        if (!frog_pakellas_supercharge())
+            return spret::abort;
+        you.increase_duration(DUR_EXHAUSTED, 20 + random2(10));
+        break;
+#endif
 
     case ABIL_USKAYAW_STOMP:
         if (!uskayaw_stomp())

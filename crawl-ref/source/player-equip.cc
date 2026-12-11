@@ -13,6 +13,7 @@
 #include "delay.h"
 #include "english.h" // conjugate_verb
 #include "env.h"
+#include "frog-systems.h"
 #include "god-abil.h"
 #include "god-conduct.h"
 #include "god-item.h"
@@ -101,14 +102,14 @@ int count = 0;
         }
         else if (you.has_mutation(MUT_NO_GRASPING))
             NO_SLOT("You can't hold anything in your paws.")
-        // Coglins get a SLOT_WEAPON_OR_OFFHAND instead.
-        else if (you.has_mutation(MUT_WIELD_OFFHAND))
+        // Coglins and FrogCrawl dual-wielders get a SLOT_WEAPON_OR_OFFHAND instead.
+        else if (frog_can_dual_wield())
             return 0;
 
         return 1;
 
     case SLOT_WEAPON_OR_OFFHAND:
-        if (you.has_mutation(MUT_WIELD_OFFHAND))
+        if (frog_can_dual_wield())
             return 1;
 
         return 0;

@@ -2,12 +2,21 @@
 
 #include "AppHdr.h"
 
+#include "art-enum.h"
+#include "artefact.h"
 #include "branch.h"
+#include "env.h"
+#include "frog-systems.h"
 #include "frogcrawl.h"
+#include "item-prop.h"
+#include "monster.h"
 #include "ng-init-branches.h"
 #include "options.h"
 #include "player.h"
+#include "player-equip.h"
+#include "religion.h"
 #include "skills.h"
+#include "spl-util.h"
 #include "store.h"
 #include "tag-version.h"
 #include "tags.h"
@@ -218,4 +227,215 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(loaded[FROG_AOO_MODE_KEY].get_bool() == true);
     REQUIRE(loaded[FROG_ZOT_CLOCK_KEY].get_int() == FROG_ZOT_OFF);
     REQUIRE(loaded[FROG_COFFEE_BREAK_KEY].get_bool() == true);
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl PR-2 dual-wielding, retaliation cap, and altar smashing",
+                 "[single-file]")
+{
+    you.species = SP_HUMAN;
+    REQUIRE(frog_can_dual_wield());
+
+    item_def w1, w2;
+    w1.base_type = OBJ_WEAPONS;
+    w1.sub_type = WPN_SHORT_SWORD;
+    w2.base_type = OBJ_WEAPONS;
+    w2.sub_type = WPN_DAGGER;
+
+    // Non-Coglin dual-wield penalty scales down with skill (7 -> 2).
+    you.skills[SK_SHORT_BLADES] = 0;
+    you.skill_points[SK_SHORT_BLADES] = 0;
+    const int low_pen = frog_dual_wield_delay_penalty(&w1, &w2);
+    REQUIRE(low_pen == 7);
+    you.skills[SK_SHORT_BLADES] = 20;
+    you.skill_points[SK_SHORT_BLADES] =
+        skill_exp_needed(20, SK_SHORT_BLADES, SP_HUMAN);
+    const int high_pen = frog_dual_wield_delay_penalty(&w1, &w2);
+    REQUIRE(high_pen == 2);
+
+    // Coglin mutation keeps 0 dual-wield penalty.
+    you.mutation[MUT_WIELD_OFFHAND] = 1;
+    REQUIRE(frog_dual_wield_delay_penalty(&w1, &w2) == 0);
+    you.mutation[MUT_WIELD_OFFHAND] = 0;
+
+    // Once-per-turn retaliation cap.
+    you.num_turns = 42;
+    frog_reset_retaliation_cap();
+    REQUIRE(frog_retaliation_allowed());
+    REQUIRE_FALSE(frog_retaliation_allowed());
+    you.num_turns = 43;
+    REQUIRE(frog_retaliation_allowed());
+
+    // Kimchi Altar Smashing: scaling up to +7 total stats and +1 Will, forfeited on worship.
+    you.religion = GOD_NO_GOD;
+    set_frog_personality(PERS_ORDINARY);
+    you.props[FROG_ALTARS_SMASHED_KEY] = 12;
+    REQUIRE(frog_altars_smashed() == 12);
+    REQUIRE(frog_altar_smash_stat_bonus(STAT_STR)
+            + frog_altar_smash_stat_bonus(STAT_INT)
+            + frog_altar_smash_stat_bonus(STAT_DEX) == 7);
+    REQUIRE(frog_altar_smash_will_bonus() == WL_PIP);
+
+    frog_forfeit_altar_smash_bonuses();
+    REQUIRE(frog_altars_smashed() == 0);
+    REQUIRE(frog_altar_smash_stat_bonus(STAT_STR) == 0);
+    REQUIRE(frog_altar_smash_will_bonus() == 0);
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl PR-2 Pakellas, branded staves, ranged, curses, shred, bridges",
+                 "[single-file]")
+{
+    // Zero-decay Pakellas enabled & active.
+    REQUIRE_FALSE(is_unavailable_god(GOD_PAKELLAS));
+    you.religion = GOD_PAKELLAS;
+    you.raw_piety = piety_breakpoint(1);
+    you.max_magic_points = 20;
+    you.magic_points = 10;
+    REQUIRE(player_mp_regen() == 0);
+    frog_pakellas_on_kill(10);
+    REQUIRE(you.magic_points > 10);
+    REQUIRE(frog_pakellas_evoke_power_mult() == 125);
+    REQUIRE(frog_pakellas_device_surge());
+    REQUIRE(frog_pakellas_evoke_power_mult() == 150);
+    REQUIRE(frog_pakellas_consume_surge());
+    REQUIRE(frog_pakellas_evoke_power_mult() == 125);
+
+    you.inv[0].clear();
+    you.inv[0].base_type = OBJ_WANDS;
+    you.inv[0].sub_type = WAND_FLAME;
+    you.inv[0].quantity = 1;
+    you.inv[0].charges = 4;
+    REQUIRE(frog_pakellas_supercharge());
+    REQUIRE(you.inv[0].charges == 7);
+
+    // 6 Branded Caster Staves.
+    for (int b = FROG_STAFF_WARPED; b < NUM_FROG_STAFF_BRANDS; ++b)
+    {
+        const auto brand = static_cast<frog_staff_brand_type>(b);
+        REQUIRE(frog_staff_brand_name(brand).size() > 0);
+    }
+    item_def &staff = you.inv[1];
+    staff.clear();
+    staff.base_type = OBJ_STAVES;
+    staff.sub_type = STAFF_FIRE;
+    staff.quantity = 1;
+    staff.pos = ITEM_IN_INVENTORY;
+    staff.link = 1;
+    frog_set_staff_brand(staff, FROG_STAFF_SCOPED);
+    REQUIRE(frog_get_staff_brand(staff) == FROG_STAFF_SCOPED);
+    you.equipment.add(staff, SLOT_WEAPON);
+    REQUIRE(frog_player_has_staff_brand(FROG_STAFF_SCOPED));
+
+    frog_set_staff_brand(staff, FROG_STAFF_SHIELDED);
+    REQUIRE(frog_shielded_staff_sh() >= 6);
+
+    init_spell_descs();
+    frog_set_staff_brand(staff, FROG_STAFF_ENERGETIC);
+    const int base_l5 = spell_mana(SPELL_FIREBALL, false);
+    REQUIRE(spell_mana(SPELL_FIREBALL, true) == max(1, base_l5 - 1));
+
+    frog_set_staff_brand(staff, FROG_STAFF_WARPED);
+    REQUIRE(spell_mana(SPELL_FIREBALL, true) == base_l5 + 1);
+
+    // Ranged Sweet-Spot & Piercing Crossbows.
+    REQUIRE(frog_ranged_sweet_spot_mult(1) == 85);
+    REQUIRE(frog_ranged_sweet_spot_mult(2) == 100);
+    REQUIRE(frog_ranged_sweet_spot_mult(3) == 115);
+    REQUIRE(frog_ranged_sweet_spot_mult(5) == 115);
+    REQUIRE(frog_ranged_sweet_spot_mult(6) == 100);
+
+    item_def xbow;
+    xbow.base_type = OBJ_WEAPONS;
+    xbow.sub_type = WPN_ARBALEST;
+    REQUIRE(frog_is_piercing_crossbow(&xbow));
+
+    // Trade-Off Curses.
+    frog_set_tradeoff_curse(staff, FROG_CURSE_BLOODLUST);
+    REQUIRE(frog_get_tradeoff_curse(staff) == FROG_CURSE_BLOODLUST);
+    REQUIRE(frog_player_has_tradeoff_curse(FROG_CURSE_BLOODLUST));
+    REQUIRE(you.slaying(false, false) >= 6);
+    frog_set_tradeoff_curse(staff, FROG_CURSE_NONE);
+
+    // Elemental Immunity Shredding.
+    monster mon;
+    mon.type = MONS_FIRE_ELEMENTAL;
+    REQUIRE(frog_shredded_res(mon, 3) == 3);
+    frog_apply_immunity_shred(mon, 1);
+    REQUIRE(frog_immunity_shred_stacks(mon) == 1);
+    REQUIRE(frog_shredded_res(mon, 3) == 2);
+    frog_apply_immunity_shred(mon, 5);
+    REQUIRE(frog_immunity_shred_stacks(mon) == 3);
+    REQUIRE(frog_shredded_res(mon, 3) == 1);
+
+    // Wind-Up & Slot-Suppression primitives.
+    frog_start_windup(mon, coord_def(10, 10));
+    REQUIRE(frog_is_winding_up(mon));
+    REQUIRE(frog_windup_target(mon) == coord_def(10, 10));
+    frog_clear_windup(mon);
+    REQUIRE_FALSE(frog_is_winding_up(mon));
+
+    frog_suppress_jewellery(8);
+    REQUIRE(frog_jewellery_suppressed_turns() == 8);
+    frog_tick_jewellery_suppression();
+    REQUIRE(frog_jewellery_suppressed_turns() == 7);
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl PR-2 Multi-Piece Artifact Sets, Bunker Shield, Bridges & Reforge",
+                 "[single-file]")
+{
+    you.species = SP_HUMAN;
+    you.religion = GOD_NO_GOD;
+    set_frog_personality(PERS_ORDINARY);
+
+    // Equip 3pc Golem Mech-Panoply and verify 2pc & 3pc bonuses.
+    const int base_ac = you.armour_class_scaled(100);
+    item_def &helm = you.inv[2];
+    helm.clear();
+    make_item_unrandart(helm, UNRAND_GOLEM_HELM);
+    helm.pos = ITEM_IN_INVENTORY;
+    helm.link = 2;
+    item_def &plate = you.inv[3];
+    plate.clear();
+    make_item_unrandart(plate, UNRAND_GOLEM_PLATE);
+    plate.pos = ITEM_IN_INVENTORY;
+    plate.link = 3;
+    item_def &gloves = you.inv[4];
+    gloves.clear();
+    make_item_unrandart(gloves, UNRAND_GOLEM_GAUNTLETS);
+    gloves.pos = ITEM_IN_INVENTORY;
+    gloves.link = 4;
+
+    REQUIRE(frog_item_artifact_set(helm) == FROG_SET_GOLEM);
+    you.equipment.add(helm, SLOT_HELMET);
+    you.equipment.add(plate, SLOT_BODY_ARMOUR);
+    REQUIRE(frog_set_equipped_count(FROG_SET_GOLEM) == 2);
+    REQUIRE(frog_set_ac_bonus() == 4);
+    REQUIRE(frog_set_rf_bonus() == 1);
+    REQUIRE(frog_set_rcorr());
+    REQUIRE_FALSE(frog_set_clarity());
+    REQUIRE(frog_bunker_cooldown_turns() == 15);
+
+    you.equipment.add(gloves, SLOT_GLOVES);
+    REQUIRE(frog_set_equipped_count(FROG_SET_GOLEM) == 3);
+    REQUIRE(frog_set_ac_bonus() == 8);
+    REQUIRE(frog_set_hp_bonus() == 20);
+    REQUIRE(frog_set_clarity());
+    REQUIRE(frog_bunker_cooldown_turns() == 7);
+    REQUIRE(you.armour_class_scaled(100) > base_ac);
+
+    // Reforge Anvil: gold deduction, +2 enchant, single-reforge guard.
+    you.gold = 1000;
+    item_def sword;
+    sword.base_type = OBJ_WEAPONS;
+    sword.sub_type = WPN_LONG_SWORD;
+    sword.quantity = 1;
+    sword.plus = 2;
+    sword.brand = SPWPN_NORMAL;
+    REQUIRE(frog_reforge_item(sword, 500, SPWPN_FLAMING));
+    REQUIRE(you.gold == 500);
+    REQUIRE(sword.plus == 4);
+    REQUIRE(sword.brand == SPWPN_FLAMING);
+    REQUIRE_FALSE(frog_reforge_item(sword, 500, SPWPN_FREEZING));
 }

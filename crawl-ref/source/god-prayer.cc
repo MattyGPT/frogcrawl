@@ -10,6 +10,8 @@
 #include "describe-god.h"
 #include "env.h"
 #include "fprop.h"
+#include "frog-systems.h"
+#include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-item.h"
 #include "god-passive.h"
@@ -227,6 +229,17 @@ void try_god_conversion(god_type god)
 
     if (you_worship(GOD_NO_GOD) || god != you.religion)
     {
+        if (you_worship(GOD_NO_GOD) && frog_can_smash_altar()
+            && feat_is_altar(env.grid(you.pos()))
+            && yesno(make_stringf("Smash the altar of %s instead of worshipping?",
+                                  god_name(god).c_str()).c_str(),
+                     false, 'n'))
+        {
+            if (frog_smash_altar(you.pos(), false))
+                you.turn_is_over = true;
+            return;
+        }
+
         // consider conversion
         you.turn_is_over = true;
         // But if we don't convert then god_pitch

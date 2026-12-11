@@ -26,6 +26,7 @@
 #include "evoke.h"
 #include "exercise.h"
 #include "fineff.h"
+#include "frog-systems.h"
 #include "god-conduct.h"
 #include "god-item.h"
 #include "god-passive.h" // passive_t::convert_orcs
@@ -4814,6 +4815,10 @@ void melee_attack::do_spines()
         if (!monster_los_is_valid(defender->as_monster(), attacker))
             return;
 
+        // FrogCrawl: once-per-turn passive retaliation cap for players.
+        if (attacker->is_player() && !frog_retaliation_allowed())
+            return;
+
         const bool cactus = defender->type == MONS_CACTUS_GIANT;
         if (attacker->alive() && (cactus || one_chance_in(3)))
         {
@@ -5324,6 +5329,12 @@ int melee_attack::calc_damage()
 
 bool melee_attack::apply_damage_brand(const char *what)
 {
+    if (attacker->is_player() && defender && defender->is_monster()
+        && weapon && frog_get_staff_brand(*weapon) == FROG_STAFF_FLAYED)
+    {
+        frog_apply_immunity_shred(*defender->as_monster(), 1);
+    }
+
     // Staff damage overrides any brands
     bool ret = apply_staff_damage() || attack::apply_damage_brand(what);
 
