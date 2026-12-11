@@ -47,7 +47,9 @@ static const vector<spell_type> spellbook_templates[] =
 {   // Book of Conjurations
     SPELL_MAGIC_DART,
     SPELL_SEARING_RAY,
+    SPELL_MIRROR_SHARD,
     SPELL_FULMINANT_PRISM,
+    SPELL_SHATTER_MIRRORS,
 },
 
 {   // Book of Flames
@@ -82,9 +84,11 @@ static const vector<spell_type> spellbook_templates[] =
 },
 
 {   // Book of Spatial Translocations
+    SPELL_PLACE_MIRROR,
     SPELL_BLINK,
     SPELL_MOMENTUM_STRIKE,
     SPELL_BECKONING,
+    SPELL_REFRACTED_BLINK,
 },
 
 {   // Book of Hexes

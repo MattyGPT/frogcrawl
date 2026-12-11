@@ -1921,6 +1921,9 @@ static void _get_rune(const item_def& it, bool quiet)
     if (!you.runes[it.sub_type])
         you.runes.set(it.sub_type);
 
+    frog_emit_web_fx("rune", you.pos(), runes_in_pack(),
+                     make_stringf("%s rune", rune_type_name(it.sub_type)).c_str());
+
     if (!quiet)
     {
         flash_view_delay(UA_PICKUP, rune_colour(it.sub_type), 300);

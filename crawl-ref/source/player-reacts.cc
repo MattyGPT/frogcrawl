@@ -1427,6 +1427,8 @@ void player_reacts()
         return;
 
     frog_tick_jewellery_suppression();
+    frog_tick_possessor_cooldown();
+    frog_tick_bt_cooldowns();
 
     if (you.did_east_wind > 0)
         --you.did_east_wind;

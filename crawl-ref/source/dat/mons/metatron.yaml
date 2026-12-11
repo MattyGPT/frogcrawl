@@ -1,0 +1,24 @@
+name: "Metatron the Voice of Heaven"
+enum: metatron
+glyph: {char: "A", colour: white}
+flags: [flies, fighter, see_invis, speaks, unique]
+resists: {fire: 2, cold: 2, elec: 3, poison: 1, neg: 3}
+exp: 6200
+holiness: [holy]
+will: 200
+attacks:
+ - {type: hit, flavour: elec, damage: 48}
+ - {type: hit, damage: 38}
+ - {type: hit, damage: 30}
+hd: 28
+hp_10x: 3800
+ac: 26
+ev: 16
+spells: seraph
+shout: shout
+intelligence: human
+speed: 12
+uses: weapons_armour
+size: giant
+shape: humanoid_winged
+tile: seraph

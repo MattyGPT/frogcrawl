@@ -620,7 +620,7 @@ def parse_spells(source_dir: Path) -> list[dict]:
                 "level": int(level_s),
                 "power_cap": int(cap_s),
                 "schools": schools,
-                "desc": descs.get(name.lower(), "")[:340],
+                "desc": descs.get(name.lower() + " spell", descs.get(name.lower(), ""))[:340],
             }
         )
     return out
@@ -642,17 +642,30 @@ def parse_gods(source_dir: Path) -> list[dict]:
             continue
         seen.add(ge)
         idx += 1
-        pretty = ge.replace("GOD_", "").replace("_", " ").title()
+        pretty = (
+            "Bahamut & Tiamat"
+            if ge == "GOD_BAHAMUT_TIAMAT"
+            else ge.replace("GOD_", "").replace("_", " ").title()
+        )
         desc = descs.get(pretty.lower(), "")
+        gflags = ["ZERO_PIETY_DECAY"]
+        if ge == "GOD_BAHAMUT_TIAMAT":
+            gflags.append("BCADREN_V03")
+        elif ge == "GOD_KIKUBAAQUDGHA":
+            gflags.append("RITUAL_KIKU_V03")
+        elif ge == "GOD_YREDELEMNUL":
+            gflags.append("TWISTED_YRED_V03")
+        elif ge == "GOD_PAKELLAS":
+            gflags.append("FROGCRAWL_PAKELLAS")
         out.append(
             {
                 "id": idx,
                 "enum": ge,
                 "name": pretty,
-                "category": "DCSS 0.35 / FrogCrawl God",
+                "category": "BCadren / FrogCrawl v0.3 God" if ge == "GOD_BAHAMUT_TIAMAT" else "DCSS 0.35 / FrogCrawl God",
                 "depth": 1,
                 "notes": desc[:360] if desc else f"Deity {pretty} (zero piety decay in DCSS 0.35).",
-                "flags": ["ZERO_PIETY_DECAY"],
+                "flags": gflags,
                 "sprite": {"a": 2, "c": 22, "r": 0, "tint": "79BF95"},
             }
         )
@@ -671,11 +684,15 @@ def parse_sprints(source_dir: Path) -> list[dict]:
         m_desc = re.search(r"^DESC:\s*(.+)$", txt, re.M)
         slug = m_name.group(1).strip() if m_name else p.stem
         title = m_desc.group(1).strip() if m_desc else p.stem.replace("_", " ").title()
+        is_frog_sprint = any(
+            k in slug
+            for k in ("frog", "camelot", "serpent", "apex", "crucible", "rlyeh", "forge_of_sets", "ziggurat_blitz")
+        )
         out.append(
             {
                 "slug": slug,
                 "name": title,
-                "category": "FrogCrawl Sprint" if "frog" in slug or "camelot" in slug or "serpent" in slug else "Classic Sprint",
+                "category": "FrogCrawl Sprint" if is_frog_sprint else "Classic Sprint",
                 "duration": "15-30 min",
                 "difficulty": "Standard",
                 "tagline": f"Self-contained FrogCrawl Sprint ({p.name}).",

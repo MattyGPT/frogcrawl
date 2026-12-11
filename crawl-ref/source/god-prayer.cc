@@ -223,8 +223,14 @@ void try_god_conversion(god_type god)
 
     if (god == GOD_ECUMENICAL)
     {
-        _pray_ecumenical_altar();
-        return;
+        const god_type tagged = frog_altar_god_at(you.pos());
+        if (tagged != GOD_ECUMENICAL && tagged != GOD_NO_GOD)
+            god = tagged;
+        else
+        {
+            _pray_ecumenical_altar();
+            return;
+        }
     }
 
     if (you_worship(GOD_NO_GOD) || god != you.religion)

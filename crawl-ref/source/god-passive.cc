@@ -269,6 +269,9 @@ static const vector<god_passive> god_passives[] =
     {
         { 0, passive_t::resist_fire },
     }, // TODO
+
+    // Bahamut & Tiamat
+    { },
 };
 COMPILE_CHECK(ARRAYSZ(god_passives) == NUM_GODS);
 

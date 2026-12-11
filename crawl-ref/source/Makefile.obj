@@ -70,6 +70,7 @@ files.o \
 fineff.o \
 format.o \
 fprop.o \
+frog-equip-diff.o \
 frog-systems.o \
 frogcrawl.o \
 game-options.o \

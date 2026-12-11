@@ -173,3 +173,10 @@ Silent Spectre
 Floating undead phantasms who radiate a permanent aura of silence (radius 3)
 and cast spells silently through it, though they can never read scrolls.
 %%%%
+Possessor
+
+Fragile disembodied souls who inhabit the freshly slain corpses of their foes
+via Possess Corpse, adopting a bounded host vessel scaled to XL and
+Shapeshifting without mutating their core soul. Taking lethal damage inside a
+host shatters the vessel and violently ejects their spirit to safety.
+%%%%

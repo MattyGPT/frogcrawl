@@ -6391,6 +6391,8 @@ int monster::reach_range_bonus() const
     int bonus = 0;
     if (type == MONS_PLAYER_SHADOW && you.form == transformation::aqua)
         bonus += 2;
+    if (frog_yred_abomination_traits(*this) & FROG_YRED_TRAIT_REACHING)
+        bonus += 1;
 
     return bonus;
 }

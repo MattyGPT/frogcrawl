@@ -1264,6 +1264,30 @@ void fire_monster_death_event(monster* mons,
         frog_mark_serpent_slayer();
     }
 
+    if (type == MONS_ANCALAGON && !mons->is_summoned() && !polymorph
+        && (killer == KILL_YOU || killer == KILL_YOU_MISSILE
+            || killer == KILL_YOU_CONF))
+    {
+        frog_bt_on_ancalagon_kill();
+    }
+
+    if (!polymorph && !mons->is_summoned())
+        frog_record_possessable_corpse(*mons);
+
+    if (!polymorph && (killer == KILL_YOU || killer == KILL_YOU_MISSILE))
+    {
+        frog_emit_web_fx("kill", mons->pos(), 0,
+                         mons_is_unique(mons->type)
+                         ? mons->name(DESC_PLAIN).c_str() : nullptr);
+    }
+
+    if (!polymorph && (killer == KILL_YOU || killer == KILL_YOU_MISSILE)
+        && you.props.exists("frog_casting_necro")
+        && you.props["frog_casting_necro"].get_bool())
+    {
+        frog_kiku_on_necro_kill(mons->pos());
+    }
+
     if (type == MONS_ROYAL_JELLY && !mons->is_summoned() && !polymorph)
     {
         you.royal_jelly_dead = true;

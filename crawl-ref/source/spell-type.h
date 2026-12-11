@@ -669,5 +669,9 @@ enum spell_type : int
     SPELL_ICE_THORNS,
     SPELL_SIROCCO,
     SPELL_PLINKING,         // Dummy spell for scroll of plinking
+    SPELL_PLACE_MIRROR,
+    SPELL_MIRROR_SHARD,
+    SPELL_REFRACTED_BLINK,
+    SPELL_SHATTER_MIRRORS,
     NUM_SPELLS
 };

@@ -592,6 +592,8 @@ tileidx_t tilep_species_to_base_tile(int sp, int level)
         return TILEP_BASE_TWO_HEADED_OGRE;
     case SP_SILENT_SPECTRE:
         return TILEP_BASE_SILENT_SPECTRE;
+    case SP_POSSESSOR:
+        return TILEP_BASE_POSSESSOR;
     default:
         return TILEP_BASE_HUMAN;
     }

@@ -1628,6 +1628,7 @@ int player_res_fire(bool allow_random, bool include_temp, bool items)
         rf = 3;
     if (items)
         rf = min(3, rf + frog_set_rf_bonus());
+    rf = min(3, rf + frog_possessor_res_fire() + frog_bt_rf_bonus());
     if (rf > 0 && you.penance[GOD_IGNIS])
         rf = 0;
     if (include_temp && you.duration[DUR_FIRE_VULN])
@@ -1708,6 +1709,7 @@ int player_res_cold(bool allow_random, bool include_temp, bool items)
     rc += you.get_mutation_level(MUT_SHAGGY_FUR, include_temp) == 3 ? 1 : 0;
     if (items)
         rc += frog_set_rc_bonus();
+    rc += frog_possessor_res_cold() + frog_bt_rc_bonus();
 
     if (rc < -3)
         rc = -3;
@@ -1794,6 +1796,8 @@ int player_res_electricity(bool allow_random, bool include_temp, bool items)
             re++;
     }
 
+    re += frog_possessor_res_elec();
+
     if (re > 1)
         re = 1;
 
@@ -1851,6 +1855,8 @@ int player_res_poison(bool allow_random, bool include_temp, bool items, bool for
 
     if (include_temp && you.duration[DUR_RESISTANCE])
         rp++;
+
+    rp += frog_possessor_res_poison();
 
     // Cap rPois at + before Virulence is applied
     // (so carrying multiple rPois effects never directly counters it)
@@ -3341,6 +3347,7 @@ void level_change(bool skip_attribute_increase)
             // No more prompts for this XL past this point.
 
             you.experience_level = new_exp;
+            frog_emit_web_fx("levelup", you.pos(), you.experience_level);
         }
         else  // Character has gained a new level
         {
@@ -3375,6 +3382,7 @@ void level_change(bool skip_attribute_increase)
             crawl_state.stat_gain_prompt = false;
             you.experience_level = new_exp;
             you.max_level = you.experience_level;
+            frog_emit_web_fx("levelup", you.pos(), you.experience_level);
 
 #ifdef USE_TILE_LOCAL
             // In case of intrinsic ability changes.
@@ -4634,6 +4642,7 @@ int get_real_hp(bool trans, bool drained)
     if (trans)
     {
         hitp += frog_set_hp_bonus();
+        hitp += frog_possessor_hp_bonus();
         if (frog_player_has_tradeoff_curse(FROG_CURSE_GLASS_STEP))
             hitp = hitp * 90 / 100;
     }
@@ -7070,6 +7079,8 @@ int player::armour_class_scaled(int scale) const
         AC += 200;
 
     AC += frog_set_ac_bonus() * 100;
+    AC += frog_possessor_ac_bonus() * 100;
+    AC += frog_bt_ac_bonus() * 100;
 
     return AC * scale / 100;
 }
@@ -7612,6 +7623,7 @@ int player_willpower(bool include_temp, bool items)
         rm -= WL_PIP;
 
     rm += frog_altar_smash_will_bonus();
+    rm += frog_bt_will_bonus();
     if (items)
         rm += frog_set_will_bonus();
 

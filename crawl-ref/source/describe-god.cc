@@ -242,6 +242,10 @@ static const char *divine_title[][8] =
     // Ignis -- fire/candles theme
     {"Extinguished",          "Last Ember",             "Glowing Coal",              "Thurifer",
         "Hearthfire",     "Furnace",               "Raging Flame",              "Inferno"},
+
+    // Bahamut & Tiamat -- twin dragon theme
+    {"Scale-Breaker",         "Hatchling",              "Wyrmling",                "Scale-Sworn",
+        "Drake-Caller",   "Twin Aspect",           "Wyrm-Chosen",               "Sovereign of Wyrms"},
 };
 COMPILE_CHECK(ARRAYSZ(divine_title) == NUM_GODS);
 

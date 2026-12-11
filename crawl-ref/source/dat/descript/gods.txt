@@ -712,3 +712,25 @@ Wu Jian extra
 
 These prevent enemies from getting free attacks on you while you move away.
 %%%%
+Bahamut & Tiamat
+
+Bahamut the Platinum Dragon and Tiamat the Chromatic Queen share a fierce twin
+dominion over dragonkind. They welcome Draconians and Dragons at full draconic
+aspect, while permitting worthy mortals to serve under a Mortal Aspect. Their
+piety never decays; they reward slaying strong foes and rival wyrms in
+honorable combat, and forbid turning Necromancy against dragons or harming
+allied dragonkin.
+%%%%
+Bahamut & Tiamat powers
+
+Bahamut & Tiamat thicken their followers' scales with piety, let them attune
+between Platinum (frost and willpower) and Chromatic (fire and amplified
+breath) aspects, call allied drakes and dragons to battle, surge forward on
+gusting wings, and unleash a devastating Twin Breath Nova. At maximum piety
+they grant an elemental blessing and honour slayers of Ancalagon the Black.
+%%%%
+Bahamut & Tiamat wrath
+
+The Twin Dragon Gods punish apostates with alternating tempests of platinum
+frost and chromatic fire, and summon hostile drakes to hunt the traitor down.
+%%%%

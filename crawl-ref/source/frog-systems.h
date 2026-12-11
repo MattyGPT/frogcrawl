@@ -13,7 +13,11 @@
 
 #include "beam-type.h"
 #include "coord-def.h"
+#include "god-type.h"
 #include "item-def.h"
+#include "monster-type.h"
+#include "size-type.h"
+#include "spl-cast.h"
 #include "stat-type.h"
 
 using std::string;
@@ -38,6 +42,17 @@ class monster;
 #define FROG_ANVILS_KEY              "frog_reforge_anvils"
 #define FROG_WINDUP_TARGET_KEY       "frog_windup_target"
 #define FROG_SLOT_SUPPRESS_KEY       "frog_slot_suppress_turns"
+#define FROG_POSSESS_HOST_KEY        "frog_possess_host"
+#define FROG_POSSESS_COOLDOWN_KEY    "frog_possess_cooldown"
+#define FROG_POSSESS_CORPSES_KEY     "frog_possess_corpses"
+#define FROG_MIRROR_SEQ_KEY          "frog_mirror_seq"
+#define FROG_BT_ASPECT_KEY           "frog_bt_aspect"
+#define FROG_BT_ATTUNE_CD_KEY        "frog_bt_attune_cd"
+#define FROG_BT_SURGE_CD_KEY         "frog_bt_surge_cd"
+#define FROG_KIKU_CORPSE_RITUAL_KEY  "kiku_corpse_ritual"
+#define FROG_YRED_TWISTED_PET_KEY    "yred_twisted_pet"
+#define FROG_YRED_TWISTED_TRAITS_KEY "yred_twisted_traits"
+#define FROG_ALTAR_GOD_KEY           "frog_altar_god"
 
 enum frog_staff_brand_type
 {
@@ -164,3 +179,73 @@ void frog_clear_windup(monster &mon);
 void frog_suppress_jewellery(int turns);
 int frog_jewellery_suppressed_turns();
 void frog_tick_jewellery_suppression();
+
+// 13. v0.3 Invariant-Safe Possessor (SP_POSSESSOR)
+monster_type frog_possessor_host();
+int frog_possessor_cooldown();
+void frog_tick_possessor_cooldown();
+void frog_record_possessable_corpse(const monster &mons);
+monster_type frog_possessable_corpse_at(const coord_def &pos);
+int frog_possessor_ac_bonus();
+int frog_possessor_hp_bonus();
+int frog_possessor_uc_bonus();
+size_type frog_possessor_size();
+int frog_possessor_res_fire();
+int frog_possessor_res_cold();
+int frog_possessor_res_elec();
+int frog_possessor_res_poison();
+bool frog_possess_monster_type(monster_type mtype, bool quiet = false);
+bool frog_possess_corpse(const coord_def &target);
+bool frog_leave_possessed_body(bool quiet = false);
+bool frog_possessor_try_lethal_eject();
+bool frog_possessor_host_special(const coord_def &target);
+
+// 14. v0.3 4 Bespoke Mirror-Master Spells
+int frog_count_player_mirrors();
+int frog_mirror_shard_damage(int pow, int bounces);
+spret frog_cast_place_mirror(const coord_def &target, int pow, bool fail);
+spret frog_cast_mirror_shard(const coord_def &target, int pow, bool fail);
+spret frog_cast_refracted_blink(const coord_def &target, int pow, bool fail);
+spret frog_cast_shatter_mirrors(int pow, bool fail);
+
+// 15. v0.3 Bahamut & Tiamat (GOD_BAHAMUT_TIAMAT)
+enum frog_bt_aspect_type
+{
+    FROG_BT_PLATINUM = 0,
+    FROG_BT_CHROMATIC = 1,
+};
+
+bool frog_bt_is_draconic();
+frog_bt_aspect_type frog_bt_aspect();
+int frog_bt_ac_bonus();
+int frog_bt_rf_bonus();
+int frog_bt_rc_bonus();
+int frog_bt_will_bonus();
+int frog_bt_breath_mult_pct();
+void frog_tick_bt_cooldowns();
+bool frog_bt_attune_breath();
+bool frog_bt_summon_drake();
+bool frog_bt_wing_surge(const coord_def &target);
+bool frog_bt_twin_nova(const coord_def &target);
+void frog_bt_on_ancalagon_kill();
+god_type frog_altar_god_at(const coord_def &pos);
+
+// 16. v0.3 Ritual Kikubaaqudgha
+bool frog_kiku_blood_sublimation();
+bool frog_kiku_corpse_ritual_enabled();
+bool frog_kiku_toggle_corpse_ritual();
+void frog_kiku_on_necro_kill(const coord_def &pos);
+
+// 17. v0.3 Twisted Yredelemnul
+enum frog_yred_abom_trait
+{
+    FROG_YRED_TRAIT_NONE       = 0,
+    FROG_YRED_TRAIT_VAMPIRIC   = 1 << 0,
+    FROG_YRED_TRAIT_ACIDIC     = 1 << 1,
+    FROG_YRED_TRAIT_REACHING   = 1 << 2,
+    FROG_YRED_TRAIT_BONE_PLATE = 1 << 3,
+};
+
+monster *frog_yred_find_abomination();
+int frog_yred_abomination_traits(const monster &mon);
+bool frog_yred_twisted_abomination();

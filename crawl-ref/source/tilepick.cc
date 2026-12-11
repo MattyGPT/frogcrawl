@@ -4706,6 +4706,26 @@ tileidx_t tileidx_ability(const ability_type ability)
         return TILEG_ABILITY_BESTIAL_TAKEDOWN;
     case ABIL_BREATHE_RUST:
         return TILEG_ABILITY_BREATHE_RUST;
+    case ABIL_FROG_POSSESS_CORPSE:
+        return TILEG_ABILITY_YRED_BIND_SOUL;
+    case ABIL_FROG_LEAVE_BODY:
+        return TILEG_ABILITY_SIPHON_ESSENCE;
+    case ABIL_FROG_HOST_SPECIAL:
+        return TILEG_ABILITY_BREATHE_ENERGY;
+    case ABIL_BT_ATTUNE_BREATH:
+        return TILEG_ABILITY_BREATHE_FROST;
+    case ABIL_BT_SUMMON_DRAKE:
+        return TILEG_ABILITY_BREATHE_FIRE;
+    case ABIL_BT_WING_SURGE:
+        return TILEG_ABILITY_JUMP;
+    case ABIL_BT_TWIN_NOVA:
+        return TILEG_ABILITY_BREATHE_LIGHTNING;
+    case ABIL_KIKU_BLOOD_SUBLIMATION:
+        return TILEG_ABILITY_KIKU_SIGN_OF_RUIN;
+    case ABIL_KIKU_CORPSE_RITUAL:
+        return TILEG_ABILITY_KIKU_UNEARTH_WRETCHES;
+    case ABIL_YRED_TWISTED_ABOMINATION:
+        return TILEG_ABILITY_YRED_BIND_SOUL;
 
     // Others
     case ABIL_END_TRANSFORMATION:
@@ -5357,6 +5377,8 @@ static tileidx_t _tileidx_player_species_base(const species_type species)
             return TILEG_SP_TWO_HEADED_OGRE;
         case SP_SILENT_SPECTRE:
             return TILEG_SP_SILENT_SPECTRE;
+        case SP_POSSESSOR:
+            return TILEG_SP_POSSESSOR;
         default:
             return TILEP_ERROR;
     }

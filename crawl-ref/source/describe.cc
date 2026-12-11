@@ -40,6 +40,7 @@
 #include "tile-env.h"
 #include "evoke.h"
 #include "fight.h"
+#include "frog-equip-diff.h"
 #include "ghost.h"
 #include "god-abil.h"
 #include "god-item.h"
@@ -3104,7 +3105,10 @@ string get_item_description(const item_def &item,
         else
             description << desc;
         if (verbose && mode != IDM_MONSTER)
+        {
+            description << frog_describe_equip_diff(item);
             _uselessness_desc(description, item);
+        }
         break;
 
     case OBJ_ARMOUR:
@@ -3114,7 +3118,10 @@ string get_item_description(const item_def &item,
         else
             description << desc;
         if (verbose && mode != IDM_MONSTER)
+        {
+            description << frog_describe_equip_diff(item);
             _uselessness_desc(description, item);
+        }
         break;
 
     case OBJ_JEWELLERY:
@@ -3122,7 +3129,10 @@ string get_item_description(const item_def &item,
         if (!desc.empty())
             description << desc;
         if (verbose && mode != IDM_MONSTER)
+        {
+            description << frog_describe_equip_diff(item);
             _uselessness_desc(description, item);
+        }
         break;
 
     case OBJ_BOOKS:
@@ -3172,7 +3182,10 @@ string get_item_description(const item_def &item,
             description << _handedness_string(item);
         }
         if (verbose && mode != IDM_MONSTER)
+        {
+            description << frog_describe_equip_diff(item);
             _uselessness_desc(description, item);
+        }
         break;
 
     case OBJ_MISCELLANY:

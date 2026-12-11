@@ -8,6 +8,7 @@
 #include "ouch.h"
 
 #include "frogcrawl.h"
+#include "frog-systems.h"
 
 #include <cctype>
 #include <cmath>
@@ -1577,7 +1578,14 @@ void ouch(int dam, kill_method_type death_type, mid_t source, const char *aux,
     }
 
     if (you.hp <= 0)
+    {
+        if (frog_possessor_try_lethal_eject())
+        {
+            you.wake_up();
+            return;
+        }
         player_die(death_type, source, dam, aux, death_source_name);
+    }
 }
 
 void player_die(kill_method_type death_type, mid_t source, int dam,

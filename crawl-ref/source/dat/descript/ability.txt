@@ -1128,3 +1128,58 @@ Chaos Eisegesis ability
 
 Harnesses raw chaos (and tempts fate) to cast the following spell without risk
 of failure:
+%%%%
+Possess Corpse ability
+
+Inhabits the recently slain corporeal vessel on your tile or an adjacent tile,
+gaining a bounded host body profile (AC, bonus HP, unarmed power, size, primary
+resistance, and a genus-themed Host Special) scaled to your XL and
+Shapeshifting skill.
+%%%%
+Leave Body ability
+
+Voluntarily departs your inhabited host vessel, returning to your disembodied
+soul form while keeping all equipped items intact.
+%%%%
+Host Special ability
+
+Channels a signature breath, gaze, web, or trample attack derived from the
+genus of your currently possessed host body, scaled by XL and Shapeshifting.
+%%%%
+Breath Attunement ability
+
+Shifts your draconic aspect between Platinum (Bahamut: frost & willpower) and
+Chromatic (Tiamat: fire & +25% breath power).
+%%%%
+Call Dragonkin ability
+
+Calls one or two allied drakes or dragons to fight alongside you, scaling with
+Invocations and piety (up to two active dragonkin at once).
+%%%%
+Wing Surge ability
+
+Surges up to three tiles through the air with a gale of wings, knocking back
+adjacent foes and granting brief flight.
+%%%%
+Twin Breath Nova ability
+
+Unleashes a dual-element cone of Platinum frost-force and Chromatic
+fire-lightning, chilling lava and freezing shallow water in its wake.
+%%%%
+Blood Sublimation ability
+
+Converts a portion of your own vitality (12-18 HP, blocked below 21 HP) directly
+into magical reserves (8-14 MP) for blood-fuelled necromancy.
+%%%%
+Corpse Ritual ability
+
+Toggles Kikubaaqudgha's blood-bone ritual aura. While active, Necromancy spell
+kills spend 1 piety (when at 60+ piety) to detonate bone shrapnel and raise a
+transient undead ally.
+%%%%
+Twisted Abomination ability
+
+Conjures a permanent undead abomination companion that follows you across
+floors and recalls with you. Casting it while your abomination still lives
+grafts a new combat mutation onto its frame (Vampiric Claws, Acidic Hide,
+Reaching Tentacles, or Bone Plating).

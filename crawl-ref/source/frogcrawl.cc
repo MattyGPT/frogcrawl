@@ -16,6 +16,9 @@
 #include "player.h"
 #include "skills.h"
 #include "stringutil.h"
+#ifdef USE_TILE_WEB
+#include "tileweb.h"
+#endif
 
 static const frog_personality_def personality_defs[NUM_FROG_PERSONALITIES] =
 {
@@ -654,4 +657,17 @@ void frog_mark_serpent_slayer()
     mprf(MSGCH_PROMPT,
          "You have slain The Serpent of Chaos! You are crowned Serpent Slayer!");
     mark_milestone("frog.serpent", "slew The Serpent of Chaos!");
+}
+
+void frog_emit_web_fx(const char *kind, const coord_def &pos,
+                      int val, const char *detail)
+{
+#ifdef USE_TILE_WEB
+    tiles.send_frog_fx(kind, pos, val, detail);
+#else
+    UNUSED(kind);
+    UNUSED(pos);
+    UNUSED(val);
+    UNUSED(detail);
+#endif
 }

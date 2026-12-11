@@ -1,0 +1,118 @@
+###############################################################################
+# frog_prestige.des: v0.3 Super-Extended Prestige Portal Vaults
+#
+#   1. Frog Hell (Lucifer, Father of Lies)   -- Zot:3-5 / Hell Vestibule
+#   2. Heaven (Metatron, Voice of Heaven)    -- Zot:3-5 / Depths:4
+#
+# Architecture: Reuses existing BRANCH_FROG_PORTAL + enter_portal_vault /
+# exit_portal_vault (dst = 'FrogPortal') so BOTH prestige vaults require
+# ZERO new DNGN_* features (preserving NUM_FEATURES <= 255!).
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function frog_prestige_entry(e, tag_slug, dest_tag, msg_init, msg_gone)
+  local timeout_turns = crawl.random_range(900, 1200)
+  e.lua_marker('O',
+    timed_marker {
+      disappear = msg_gone,
+      entity = 'staircase',
+      turns = timeout_turns,
+      single_timed = true,
+      floor = "expired_portal",
+      msg = timed_msg {
+        initmsg = { msg_init },
+        finalmsg = msg_gone,
+        verb = 'boom',
+        noisemaker = 'planar gate',
+        ranges = {
+          { 5000, 'distant ' }, { 3000, '' },
+          { 1500, 'urgent ' },  { 0, 'dying ' }
+        }
+      }
+    })
+  e.kfeat("O = enter_portal_vault")
+  e.marker("O = lua:props_marker { dst = 'FrogPortal', frog_portal_dest = '" .. dest_tag .. "' }")
+  e.tags("uniq_frog_portal_" .. tag_slug .. " no_monster_gen transparent")
+end
+
+function frog_prestige_dest(e, dest_tag)
+  e.depth("FrogPortal")
+  e.tags("frog_portal_" .. dest_tag .. " no_monster_gen no_item_gen no_trap_gen no_pool_fixup")
+  e.orient("encompass")
+  e.kfeat("x = permarock_wall")
+  e.kfeat("< = exit_portal_vault")
+end
+}}
+
+###############################################################################
+# 1. FROG HELL -- Lucifer, Father of Lies (Super-Extended Prestige Vault)
+###############################################################################
+
+NAME:   frog_prestige_hell_entry
+DEPTH:  Zot:3-5, Hell
+CHANCE: 350
+: frog_prestige_entry(_G, "frog_hell", "frog_hell",
+:   "Brimstone cracks open! A blazing gate to Lucifer's Inferno beckons!",
+:   "The blazing gate to Lucifer's Inferno collapses into ash.")
+MAP
+O
+ENDMAP
+
+NAME:   frog_prestige_hell_map
+MONS:   brimstone fiend, hell sentinel, executioner / balrug
+MONS:   orb of fire / ancient lich
+KMONS:  L = Lucifer the Father of Lies
+KFEAT:  l = lava
+KFEAT:  } = purified_mutation_catalyst
+KITEM:  A = scroll of acquirement pre_id q:2
+KITEM:  | = superb_item pre_id
+KITEM:  * = star_item pre_id
+TILE:   x = wall_volcanic_red
+FTILE:  .1234L<*A| = floor_metal_infernal
+FTILE:  } = floor_gulch_catalyst
+: frog_prestige_dest(_G, "frog_hell")
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x.|..A..}l..4..3..l..2..x..1..1.x
+x..L..|..+..3..1..+..2..+...{<..x
+x.*..|..*l..4..3..l..2..x..1..1.x
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP
+
+###############################################################################
+# 2. HEAVEN -- Metatron, Voice of Heaven (Super-Extended Prestige Vault)
+###############################################################################
+
+NAME:   frog_prestige_heaven_entry
+DEPTH:  Zot:3-5, Depths:4
+CHANCE: 350
+: frog_prestige_entry(_G, "frog_heaven", "frog_heaven",
+:   "Choirs of brass and thunder herald the opulent Gates of Heaven!",
+:   "The opulent Gates of Heaven ascend out of reach.")
+MAP
+O
+ENDMAP
+
+NAME:   frog_prestige_heaven_map
+MONS:   angel, daeva, pearl dragon, seraph / titan
+KMONS:  M = Metatron the Voice of Heaven
+KFEAT:  m = clear_rock_wall
+KFEAT:  V = reforge_anvil
+KFEAT:  } = purified_mutation_catalyst
+KITEM:  A = scroll of acquirement pre_id q:2
+KITEM:  | = superb_item pre_id
+KITEM:  * = star_item pre_id
+TILE:   x = wall_marble
+TILE:   m = wall_crystal_squares
+FTILE:  .1234M<*A|V = floor_w_marble
+FTILE:  } = floor_gulch_catalyst
+: frog_prestige_dest(_G, "frog_heaven")
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+x.|..A..}m..4..3..m..2..x..1..1.x
+x..M..V..+..3..1..+..2..+...{<..x
+x.*..|..*m..4..3..m..2..x..1..1.x
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ENDMAP

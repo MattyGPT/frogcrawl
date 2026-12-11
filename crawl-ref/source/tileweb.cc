@@ -2703,6 +2703,28 @@ void TilesFramework::json_write_string(const string& name, const string& value)
     json_write_string(value);
 }
 
+void TilesFramework::send_frog_fx(const char *kind, const coord_def &pos,
+                                  int val, const char *detail)
+{
+    if (!m_controlled_from_web || !kind || !*kind)
+        return;
+
+    json_open_object();
+    json_write_string("msg", "frog_fx");
+    json_write_string("kind", kind);
+    if (in_bounds(pos))
+    {
+        json_write_int("x", pos.x);
+        json_write_int("y", pos.y);
+    }
+    if (val != 0)
+        json_write_int("val", val);
+    if (detail && *detail)
+        json_write_string("detail", detail);
+    json_close_object();
+    finish_message();
+}
+
 bool is_tiles()
 {
     return tiles.is_controlled_from_web();

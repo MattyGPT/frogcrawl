@@ -27,6 +27,7 @@
 #include "exercise.h"
 #include "fineff.h"
 #include "frog-systems.h"
+#include "frogcrawl.h"
 #include "god-conduct.h"
 #include "god-item.h"
 #include "god-passive.h" // passive_t::convert_orcs
@@ -1161,6 +1162,17 @@ bool melee_attack::handle_phase_damaged()
     if (!attack::handle_phase_damaged())
         return false;
 
+    if (damage_done > 0 && (attacker->is_player() || defender->is_player()))
+    {
+        const bool is_crit = (stab_attempt && stab_bonus > 0)
+                             || (defender->stat_maxhp() > 0
+                                 && damage_done >= defender->stat_maxhp() * 2 / 5);
+        const char *tag = (stab_attempt && stab_bonus > 0) ? "stab"
+                          : (cleaving ? "cleave" : "crit");
+        frog_emit_web_fx(is_crit ? "crit" : "hit", defender->pos(),
+                         damage_done, is_crit ? tag : nullptr);
+    }
+
     if (attacker->is_player())
     {
         if (you.unrand_equipped(UNRAND_POWER_GLOVES))
@@ -1180,6 +1192,24 @@ bool melee_attack::handle_phase_damaged()
         }
         if (you.form == transformation::sun_scarab && defender->alive() && coinflip())
             sear_defender();
+    }
+
+    if (damage_done > 0 && attacker->is_monster())
+    {
+        monster *attk_mon = attacker->as_monster();
+        const int traits = frog_yred_abomination_traits(*attk_mon);
+        if ((traits & FROG_YRED_TRAIT_VAMPIRIC) && attk_mon->alive())
+            attk_mon->heal(max(1, damage_done / 3));
+        if ((traits & FROG_YRED_TRAIT_ACIDIC) && defender->alive())
+            defender->corrode(attk_mon, "its acidic claws");
+    }
+
+    if (damage_done > 0 && defender->is_monster() && attacker->alive())
+    {
+        monster *def_mon = defender->as_monster();
+        const int traits = frog_yred_abomination_traits(*def_mon);
+        if ((traits & FROG_YRED_TRAIT_ACIDIC) && coinflip())
+            attacker->corrode(def_mon, "its acidic hide");
     }
 
     return true;

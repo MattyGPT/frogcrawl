@@ -1,0 +1,23 @@
+name: "Lucifer the Father of Lies"
+enum: lucifer
+glyph: {char: "&", colour: lightred}
+flags: [flies, fighter, see_invis, speaks, unique, male]
+resists: {fire: 3, cold: 1, elec: 1, poison: 1, neg: 3}
+exp: 6200
+holiness: [demonic]
+will: 200
+attacks:
+ - {type: hit, flavour: fire, damage: 52}
+ - {type: hit, flavour: drain, damage: 38}
+ - {type: claw, damage: 32}
+hd: 28
+hp_10x: 3900
+ac: 24
+ev: 14
+spells: asmodeus
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: giant
+shape: humanoid_winged
+tile: asmodeus

@@ -277,6 +277,8 @@ static forbidden_map divine_prohibitions[] =
     forbidden_map(),
     // GOD_IGNIS,
     forbidden_map(),
+    // GOD_BAHAMUT_TIAMAT,
+    forbidden_map(),
 };
 
 /// A definition of the way in which a god dislikes a conduct being taken.
@@ -481,6 +483,10 @@ static peeve_map divine_peeves[] =
     peeve_map(),
     // GOD_IGNIS,
     peeve_map(),
+    // GOD_BAHAMUT_TIAMAT,
+    {
+        { DID_ATTACK_FRIEND, _on_attack_friend("you attack allies") },
+    },
 };
 
 string get_god_dislikes(god_type which_god)
@@ -989,6 +995,8 @@ static like_map divine_likes[] =
     DEFAULT_KILL_CONDUCT,
     // GOD_IGNIS,
     like_map(),
+    // GOD_BAHAMUT_TIAMAT,
+    DEFAULT_KILL_CONDUCT,
 };
 
 /**
