@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=FrogCrawl
+GenericName=Roguelike Dungeon Crawler (DCSS 0.35 + FrogComposband)
+Comment=Dungeon Crawl Stone Soup 0.35 expanded with FrogComposband multi-floor branches, species, personalities, and Kimchi/BCadrenCrawl systems
+Exec=frogcrawl-tiles
+Icon=frogcrawl
+Terminal=false
+Categories=Game;AdventureGame;RolePlaying;
+Keywords=roguelike;dcss;crawl;frogcrawl;crawlband;dungeon;
+StartupWMClass=crawl

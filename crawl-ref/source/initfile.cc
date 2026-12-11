@@ -4750,11 +4750,16 @@ void get_system_environment()
     // This should end with the appropriate path delimiter.
     SysEnv.crawl_dir = check_string(getenv("CRAWL_DIR"));
 
+#ifdef SAVE_DIR_PATH
+    if (SysEnv.crawl_dir.empty())
+        SysEnv.crawl_dir = SAVE_DIR_PATH;
+#endif
+
 #if defined(TARGET_OS_MACOSX) && !defined(DGAMELAUNCH)
     if (SysEnv.crawl_dir.empty())
     {
         SysEnv.crawl_dir
-            = _user_home_subpath("Library/Application Support/" CRAWL);
+            = _user_home_subpath("Library/Application Support/FrogCrawl");
     }
 #endif
 
@@ -4770,11 +4775,6 @@ void get_system_environment()
 
         SysEnv.crawl_dir = catpath(std::string(path), "/crawl");
     }
-#endif
-
-#ifdef SAVE_DIR_PATH
-    if (SysEnv.crawl_dir.empty())
-        SysEnv.crawl_dir = SAVE_DIR_PATH;
 #endif
 
 #ifdef __ANDROID__

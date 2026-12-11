@@ -1,0 +1,58 @@
+# Maintainer: FrogCrawl Contributors <https://github.com/MattyGPT/frogcrawl>
+pkgname=frogcrawl-bin
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="DCSS 0.35.0 fork expanded with FrogComposband multi-floor branches, species, personalities, and Kimchi/BCadrenCrawl systems"
+arch=('x86_64')
+url="https://crawlband.org/frogcrawl"
+license=('GPL-2.0-or-later' 'CC0-1.0')
+depends=(
+  'sdl2'
+  'sdl2_image'
+  'freetype2'
+  'libpng'
+  'sqlite'
+  'ncurses'
+  'zlib'
+  'ttf-dejavu'
+  'hicolor-icon-theme'
+)
+provides=('frogcrawl')
+conflicts=('frogcrawl' 'frogcrawl-git')
+options=('!debug')
+source=("https://github.com/MattyGPT/frogcrawl/releases/download/v${pkgver}/frogcrawl-v${pkgver}-linux-x86_64.tar.xz")
+sha256sums=('SKIP')
+
+package() {
+    cd "${srcdir}/frogcrawl-v${pkgver}-linux-x86_64"
+
+    install -dm755 "${pkgdir}/usr/lib/frogcrawl"
+    install -Dm755 frogcrawl-tiles "${pkgdir}/usr/lib/frogcrawl/frogcrawl-tiles"
+    install -Dm755 frogcrawl-console "${pkgdir}/usr/lib/frogcrawl/frogcrawl-console"
+    cp -a dat settings docs "${pkgdir}/usr/lib/frogcrawl/"
+    chmod -R a+rX "${pkgdir}/usr/lib/frogcrawl"
+
+    # Thin wrappers keep relative dat/ resolution identical to the portable tarball
+    # while storing user saves cleanly in ~/.frogcrawl.
+    install -dm755 "${pkgdir}/usr/bin"
+    cat > "${pkgdir}/usr/bin/frogcrawl-tiles" << 'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+cd /usr/lib/frogcrawl
+exec ./frogcrawl-tiles -dir "${HOME}/.frogcrawl" "$@"
+EOF
+    cat > "${pkgdir}/usr/bin/frogcrawl" << 'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+cd /usr/lib/frogcrawl
+exec ./frogcrawl-console -dir "${HOME}/.frogcrawl" "$@"
+EOF
+    chmod 755 "${pkgdir}/usr/bin/frogcrawl-tiles" "${pkgdir}/usr/bin/frogcrawl"
+
+    install -Dm644 share/applications/frogcrawl.desktop \
+        "${pkgdir}/usr/share/applications/frogcrawl.desktop"
+    install -Dm644 share/icons/hicolor/scalable/apps/frogcrawl.svg \
+        "${pkgdir}/usr/share/icons/hicolor/scalable/apps/frogcrawl.svg"
+    install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+    install -Dm644 CREDITS.txt "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS.txt"
+}

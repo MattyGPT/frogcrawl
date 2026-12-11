@@ -1,0 +1,749 @@
+name: FrogCrawl Cross-Platform Desktop & Container Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to stage (e.g. v0.2.0)
+        required: true
+        default: v0.2.0
+      publish_release:
+        description: Publish GitHub Release on workflow_dispatch (false = dry-run artifact only)
+        type: boolean
+        default: false
+      push_ghcr:
+        description: Push WebTiles image to GHCR on workflow_dispatch (false = local build/smoke only)
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: frogcrawl-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Preflight Lint & Release Metadata
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      version: ${{ steps.meta.outputs.version }}
+      pkgver: ${{ steps.meta.outputs.pkgver }}
+      should_publish: ${{ steps.meta.outputs.should_publish }}
+      should_push_ghcr: ${{ steps.meta.outputs.should_push_ghcr }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute canonical release metadata
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.release_tag }}"
+            SHOULD_PUBLISH="${{ inputs.publish_release }}"
+            SHOULD_PUSH_GHCR="${{ inputs.push_ghcr }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            SHOULD_PUBLISH="true"
+            SHOULD_PUSH_GHCR="true"
+          fi
+          if ! [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][A-Za-z0-9.]+)?$ ]]; then
+            echo "::error::Release tag '${TAG}' must match vX.Y.Z (optional pre-release suffix)."
+            exit 1
+          fi
+          VER="${TAG#v}"
+          PKGVER="${VER//-/.}"
+          echo "release_tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "version=${VER}" >> "${GITHUB_OUTPUT}"
+          echo "pkgver=${PKGVER}" >> "${GITHUB_OUTPUT}"
+          echo "should_publish=${SHOULD_PUBLISH}" >> "${GITHUB_OUTPUT}"
+          echo "should_push_ghcr=${SHOULD_PUSH_GHCR}" >> "${GITHUB_OUTPUT}"
+          echo "Staged release: tag=${TAG} version=${VER} pkgver=${PKGVER} publish=${SHOULD_PUBLISH} ghcr=${SHOULD_PUSH_GHCR}"
+
+      - name: Static lint & TAG_MAJOR_VERSION check
+        working-directory: crawl-ref/source
+        run: |
+          util/checkwhite -n
+          util/unbrace -n
+          util/db_lint
+          grep -q '^#define TAG_MAJOR_VERSION 34$' tag-version.h
+          python3 -c "import yaml; d = yaml.safe_load(open('webserver/games.d/frogcrawl.yaml')); assert 'games' in d and len(d['games']) >= 3"
+
+  package-linux:
+    name: Package Linux x86_64 Portable (Tiles + Console)
+    needs: [preflight]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    # Build inside Debian Bookworm (glibc 2.36) for wide portability across
+    # Debian 12+, Ubuntu 22.10+/24.04+, Fedora, Arch/Omarchy, and SteamOS.
+    container:
+      image: debian:bookworm
+    env:
+      RELEASE_TAG: ${{ needs.preflight.outputs.release_tag }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - name: Install build & packaging dependencies
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends \
+            ca-certificates git build-essential bison flex pkg-config perl \
+            python3 python3-yaml ccache xz-utils \
+            liblua5.4-dev libsqlite3-dev libncursesw5-dev libpng-dev zlib1g-dev \
+            libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libfreetype6-dev \
+            fonts-dejavu-core
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Initialize contrib/lua submodule for distro-agnostic static Lua 5.4
+        run: |
+          git submodule sync crawl-ref/source/contrib/lua
+          git -c protocol.version=2 submodule update --init --depth=1 crawl-ref/source/contrib/lua
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: frogcrawl-release-linux-bookworm
+          restore-keys: |
+            frogcrawl-release-linux-bookworm
+
+      - name: Configure ccache PATH
+        run: |
+          echo "/usr/lib/ccache" >> "${GITHUB_PATH}"
+          /usr/sbin/update-ccache-symlinks
+
+      - name: Build & stage portable Linux Tiles + Console archive
+        run: |
+          pkg="frogcrawl-${RELEASE_TAG}-linux-x86_64"
+          stage="${GITHUB_WORKSPACE}/dist/${pkg}"
+          rm -rf "${GITHUB_WORKSPACE}/dist"
+          mkdir -p "${stage}"
+
+          # Set release version metadata for clean -version output
+          echo "${VERSION}" > crawl-ref/source/util/release_ver
+
+          # 1. Build Tiles binary (prefix=, bin_prefix=., DATADIR= intentionally empty
+          # so DATA_DIR_PATH is relative to the extracted tarball, never the CI path;
+          # BUILD_LUA=yes statically links Lua 5.4 so the tarball runs on Arch/Fedora/Debian
+          # without Debian-only liblua5.4.so.0; SAVEDIR=~/.frogcrawl isolates saves from DCSS).
+          make -C crawl-ref/source -j"$(nproc)" \
+            TILES=1 COPY_FONTS=yes BUILD_LUA=yes SAVEDIR='~/.frogcrawl' \
+            DESTDIR="${stage}" prefix= bin_prefix=. DATADIR= install
+          mv "${stage}/crawl" "${stage}/frogcrawl-tiles"
+          (cd crawl-ref/source && util/tiledef_lint)
+
+          # 2. Build Console binary (keeps contrib/lua intact, rebuilds core without TILES)
+          make -C crawl-ref/source clean
+          make -C crawl-ref/source -j"$(nproc)" \
+            BUILD_LUA=yes SAVEDIR='~/.frogcrawl'
+          install -m755 crawl-ref/source/crawl "${stage}/frogcrawl-console"
+          strip "${stage}/frogcrawl-console" || true
+
+          # Confirm zero dynamic liblua dependency (Debian liblua5.4.so.0 breaks Arch/Fedora)
+          for bin in "${stage}/frogcrawl-tiles" "${stage}/frogcrawl-console"; do
+            ldd "${bin}"
+            if ldd "${bin}" | grep -q "liblua"; then
+              echo "::error::Unexpected dynamic liblua linkage in ${bin}!"
+              exit 1
+            fi
+          done
+
+          # 3. Guarantee DejaVu fonts are bundled in dat/tiles/ for SDL2 Tiles
+          mkdir -p "${stage}/dat/tiles"
+          for font in DejaVuSans.ttf DejaVuSansMono.ttf; do
+            if [ ! -f "${stage}/dat/tiles/${font}" ]; then
+              src="$(find /usr/share/fonts -name "${font}" | head -n 1)"
+              test -n "${src}"
+              cp -f "${src}" "${stage}/dat/tiles/${font}"
+            fi
+          done
+
+          # 4. Copy docs, licenses, desktop entry & SVG icon
+          cp -f LICENSE README.md "${stage}/"
+          cp -f crawl-ref/CREDITS.txt "${stage}/"
+          mkdir -p "${stage}/share/applications" "${stage}/share/icons/hicolor/scalable/apps"
+          if [ -f packaging/linux/frogcrawl.desktop ]; then
+            cp -f packaging/linux/frogcrawl.desktop "${stage}/share/applications/frogcrawl.desktop"
+          fi
+          cp -f crawl-ref/source/dat/tiles/stone_soup_icon.svg \
+            "${stage}/share/icons/hicolor/scalable/apps/frogcrawl.svg"
+
+          # 5. Add clean portable launcher wrappers
+          cat > "${stage}/play-frogcrawl.sh" << 'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$(dirname "$(readlink -f "$0")")"
+          exec ./frogcrawl-tiles -dir "${HOME}/.frogcrawl" "$@"
+          EOF
+          cat > "${stage}/play-frogcrawl-console.sh" << 'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$(dirname "$(readlink -f "$0")")"
+          exec ./frogcrawl-console -dir "${HOME}/.frogcrawl" "$@"
+          EOF
+          chmod +x "${stage}/play-frogcrawl.sh" "${stage}/play-frogcrawl-console.sh"
+
+          # 6. Headless smoke test both binaries from inside staged directory
+          (
+            cd "${stage}"
+            TERM=dumb ./frogcrawl-console -version
+            SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy ./frogcrawl-tiles -version
+            rm -rf /tmp/fc-linux-smoke && mkdir -p /tmp/fc-linux-smoke
+            TERM=dumb ./frogcrawl-console -dir /tmp/fc-linux-smoke -builddb
+            rm -rf /tmp/fc-linux-smoke
+          )
+
+          tar -C "${GITHUB_WORKSPACE}/dist" -cJf "${GITHUB_WORKSPACE}/dist/${pkg}.tar.xz" "${pkg}"
+          ls -lh "${GITHUB_WORKSPACE}/dist/${pkg}.tar.xz"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frogcrawl-linux-x86_64-${{ needs.preflight.outputs.release_tag }}
+          path: dist/*.tar.xz
+
+  package-arch:
+    name: Package Arch / Omarchy Linux (.pkg.tar.zst)
+    needs: [preflight]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    container:
+      image: archlinux:latest
+    env:
+      RELEASE_TAG: ${{ needs.preflight.outputs.release_tag }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+      PKGVER: ${{ needs.preflight.outputs.pkgver }}
+    steps:
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            base-devel git bison flex pkgconf perl python python-yaml \
+            lua54 sqlite ncurses libpng zlib sdl2 sdl2_image freetype2 \
+            ttf-dejavu zstd ccache
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build & package frogcrawl-bin .pkg.tar.zst
+        run: |
+          echo "${VERSION}" > crawl-ref/source/util/release_ver
+
+          # Build system-installed Tiles + Console binaries.
+          # NOWERROR=y guards against new GCC 16+ pedantic warnings on Arch.
+          make -C crawl-ref/source -j"$(nproc)" \
+            TILES=1 COPY_FONTS=yes NOWERROR=y \
+            prefix=/usr DATADIR=/usr/share/frogcrawl SAVEDIR='~/.frogcrawl'
+          cp -f crawl-ref/source/crawl /tmp/frogcrawl-tiles
+          strip /tmp/frogcrawl-tiles || true
+
+          make -C crawl-ref/source -j"$(nproc)" \
+            TILES=1 COPY_FONTS=yes NOWERROR=y \
+            prefix=/usr DATADIR=/usr/share/frogcrawl SAVEDIR='~/.frogcrawl' \
+            DESTDIR=/tmp/fc-data-stage install-data
+
+          make -C crawl-ref/source clean
+          make -C crawl-ref/source -j"$(nproc)" \
+            NOWERROR=y \
+            prefix=/usr DATADIR=/usr/share/frogcrawl SAVEDIR='~/.frogcrawl'
+          cp -f crawl-ref/source/crawl /tmp/frogcrawl-console
+          strip /tmp/frogcrawl-console || true
+
+          # Verify Arch dynamic linkage & headless -version before packaging
+          ldd /tmp/frogcrawl-tiles /tmp/frogcrawl-console
+          TERM=dumb /tmp/frogcrawl-console -version
+          SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy /tmp/frogcrawl-tiles -version
+          chmod -R a+rX /tmp/fc-data-stage
+
+          useradd -m builder
+          work="/tmp/arch-pkg"
+          rm -rf "${work}" "${GITHUB_WORKSPACE}/dist"
+          mkdir -p "${work}" "${GITHUB_WORKSPACE}/dist"
+
+          cat > "${work}/PKGBUILD" << EOF
+          pkgname=frogcrawl-bin
+          pkgver=${PKGVER}
+          pkgrel=1
+          pkgdesc="DCSS 0.35.0 fork expanded with FrogComposband multi-floor branches, species, personalities, and Kimchi/BCadrenCrawl systems"
+          arch=('x86_64')
+          url="https://crawlband.org/frogcrawl"
+          license=('GPL-2.0-or-later' 'CC0-1.0')
+          depends=('sdl2' 'sdl2_image' 'freetype2' 'libpng' 'lua54' 'sqlite' 'ncurses' 'zlib' 'ttf-dejavu' 'hicolor-icon-theme')
+          provides=('frogcrawl')
+          conflicts=('frogcrawl' 'frogcrawl-git')
+          options=('!debug')
+
+          package() {
+              install -Dm755 /tmp/frogcrawl-tiles "\${pkgdir}/usr/bin/frogcrawl-tiles"
+              install -Dm755 /tmp/frogcrawl-console "\${pkgdir}/usr/bin/frogcrawl"
+              install -dm755 "\${pkgdir}/usr/share/frogcrawl"
+              cp -a /tmp/fc-data-stage/usr/share/frogcrawl/* "\${pkgdir}/usr/share/frogcrawl/"
+              chmod -R a+rX "\${pkgdir}/usr/share/frogcrawl"
+
+              if [ -f "${GITHUB_WORKSPACE}/packaging/linux/frogcrawl.desktop" ]; then
+                  install -Dm644 "${GITHUB_WORKSPACE}/packaging/linux/frogcrawl.desktop" \
+                      "\${pkgdir}/usr/share/applications/frogcrawl.desktop"
+              else
+                  install -Dm644 "${GITHUB_WORKSPACE}/crawl-ref/source/xdg-data/org.develz.Crawl_tiles.desktop" \
+                      "\${pkgdir}/usr/share/applications/frogcrawl.desktop"
+              fi
+
+              install -Dm644 "${GITHUB_WORKSPACE}/crawl-ref/source/dat/tiles/stone_soup_icon.svg" \
+                  "\${pkgdir}/usr/share/icons/hicolor/scalable/apps/frogcrawl.svg"
+              install -Dm644 "${GITHUB_WORKSPACE}/crawl-ref/source/dat/tiles/stone_soup_icon-32x32.png" \
+                  "\${pkgdir}/usr/share/icons/hicolor/32x32/apps/frogcrawl.png"
+              install -Dm644 "${GITHUB_WORKSPACE}/crawl-ref/source/dat/tiles/stone_soup_icon-48x48.png" \
+                  "\${pkgdir}/usr/share/icons/hicolor/48x48/apps/frogcrawl.png"
+              install -Dm644 "${GITHUB_WORKSPACE}/crawl-ref/source/dat/tiles/stone_soup_icon-512x512.png" \
+                  "\${pkgdir}/usr/share/icons/hicolor/512x512/apps/frogcrawl.png"
+              install -Dm644 "${GITHUB_WORKSPACE}/LICENSE" \
+                  "\${pkgdir}/usr/share/licenses/\${pkgname}/LICENSE"
+              install -Dm644 "${GITHUB_WORKSPACE}/crawl-ref/CREDITS.txt" \
+                  "\${pkgdir}/usr/share/licenses/\${pkgname}/CREDITS.txt"
+          }
+          EOF
+
+          chown -R builder:builder "${work}"
+          su - builder -c "cd ${work} && makepkg -f --nodeps"
+          cp "${work}"/frogcrawl-bin-*.pkg.tar.zst "${GITHUB_WORKSPACE}/dist/"
+          ls -lh "${GITHUB_WORKSPACE}/dist/"
+          tar --zstd -tf "${GITHUB_WORKSPACE}"/dist/frogcrawl-bin-*.pkg.tar.zst | head -n 40
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frogcrawl-arch-x86_64-${{ needs.preflight.outputs.release_tag }}
+          path: dist/*.pkg.tar.zst
+
+  package-macos:
+    name: Package macOS Universal (arm64 + x86_64 Tiles .app & Console)
+    needs: [preflight]
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    env:
+      RELEASE_TAG: ${{ needs.preflight.outputs.release_tag }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Initialize official DCSS contrib submodules (static universal libs)
+        shell: bash
+        run: |
+          git submodule sync --recursive
+          git -c protocol.version=2 submodule update --init --force --recursive --depth=1
+
+      - name: Ensure host pkg-config & libpng for rltiles/tilegen + PyYAML (upstream DCSS 0.35 recipe)
+        run: |
+          find /usr/local/bin -type l -exec sh -c 'readlink -f "$1" | grep -q ^/Library/Frameworks/Python.framework/Versions/' _ {} \; -exec rm -v {} \; || true
+          brew list pkg-config >/dev/null 2>&1 || brew install pkg-config
+          brew list libpng >/dev/null 2>&1 || brew install libpng
+          pip3 install --break-system-packages --user pyyaml
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: frogcrawl-release-macos-universal
+          restore-keys: |
+            frogcrawl-release-macos-universal
+
+      - name: Prepend ccache to PATH
+        run: |
+          if command -v brew >/dev/null 2>&1 && [ -d "$(brew --prefix)/opt/ccache/libexec" ]; then
+            echo "$(brew --prefix)/opt/ccache/libexec" >> "${GITHUB_PATH}"
+          fi
+
+      - name: Build Universal (arm64 + x86_64) Tiles FrogCrawl.app & Console tarball
+        run: |
+          echo "${VERSION}" > crawl-ref/source/util/release_ver
+          NCPU="$(sysctl -n hw.ncpu)"
+
+          # 1. Build universal Tiles binary statically linked against contrib/
+          make -C crawl-ref/source -j"${NCPU}" \
+            crawl-universal TILES=y SAVEDIR='~/.frogcrawl'
+
+          rm -rf dist
+          mkdir -p dist
+
+          # Assemble branded FrogCrawl.app (Tiles)
+          app_stage="dist/macos-tiles"
+          app="${app_stage}/FrogCrawl.app"
+          mkdir -p "${app}/Contents/MacOS/contrib" "${app}/Contents/Resources"
+          cp crawl-ref/source/crawl-universal "${app}/Contents/MacOS/FrogCrawl"
+          chmod +x "${app}/Contents/MacOS/FrogCrawl"
+          cp -R crawl-ref/source/contrib/fonts "${app}/Contents/MacOS/contrib/"
+          cp crawl-ref/source/dat/tiles/stone_soup_icon.icns "${app}/Contents/Resources/FrogCrawl.icns"
+          cp -R crawl-ref/settings "${app}/Contents/Resources/settings"
+          cp -R crawl-ref/source/dat "${app}/Contents/Resources/dat"
+          cp -R crawl-ref/docs "${app}/Contents/Resources/docs"
+          cp LICENSE "${app}/Contents/Resources/LICENSE.txt"
+          cp crawl-ref/CREDITS.txt "${app}/Contents/Resources/CREDITS.txt"
+          cp README.md "${app}/Contents/Resources/README.md"
+          rm -rf "${app}/Contents/Resources/docs/obsolete" "${app}/Contents/Resources/docs/template"
+          rm -f "${app}/Contents/Resources/docs/"*.html "${app}/Contents/Resources/docs/"*.pdf "${app}/Contents/Resources/docs/"*.rst
+
+          cat > "${app}/Contents/Info.plist" << EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>NSPrincipalClass</key><string>NSApplication</string>
+            <key>NSHighResolutionCapable</key><true/>
+            <key>CFBundleDevelopmentRegion</key><string>English</string>
+            <key>CFBundleName</key><string>FrogCrawl</string>
+            <key>CFBundleDisplayName</key><string>FrogCrawl</string>
+            <key>CFBundleIdentifier</key><string>org.crawlband.frogcrawl</string>
+            <key>CFBundleVersion</key><string>${VERSION}</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+            <key>CFBundleExecutable</key><string>FrogCrawl</string>
+            <key>CFBundleIconFile</key><string>FrogCrawl</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>LSMultipleInstancesProhibited</key><true/>
+          </dict>
+          </plist>
+          EOF
+
+          # Verify universal architectures, zero Homebrew dylib leakage, ad-hoc sign, and smoke test
+          lipo -info "${app}/Contents/MacOS/FrogCrawl"
+          lipo -info "${app}/Contents/MacOS/FrogCrawl" | grep -q "arm64"
+          lipo -info "${app}/Contents/MacOS/FrogCrawl" | grep -q "x86_64"
+          otool -L "${app}/Contents/MacOS/FrogCrawl"
+          if otool -L "${app}/Contents/MacOS/FrogCrawl" | grep -Eq "/opt/homebrew|/usr/local"; then
+            echo "::error::External Homebrew/local dylib detected in universal macOS binary!"
+            exit 1
+          fi
+          codesign --force --deep --sign - "${app}"
+          codesign --verify --strict --verbose=2 "${app}"
+          SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "${app}/Contents/MacOS/FrogCrawl" -version
+
+          (cd "${app_stage}" && zip -9rq "${GITHUB_WORKSPACE}/dist/frogcrawl-${RELEASE_TAG}-macos-universal-tiles.zip" "FrogCrawl.app")
+
+          # 2. Build universal Console binary (contrib/ stays compiled!)
+          make -C crawl-ref/source clean
+          make -C crawl-ref/source -j"${NCPU}" \
+            crawl-universal SAVEDIR='~/.frogcrawl'
+
+          console_pkg="frogcrawl-${RELEASE_TAG}-macos-universal-console"
+          console_stage="dist/${console_pkg}"
+          mkdir -p "${console_stage}"
+          cp crawl-ref/source/crawl-universal "${console_stage}/frogcrawl"
+          chmod +x "${console_stage}/frogcrawl"
+          cp -R crawl-ref/source/dat "${console_stage}/dat"
+          cp -R crawl-ref/settings "${console_stage}/settings"
+          cp -R crawl-ref/docs "${console_stage}/docs"
+          cp LICENSE README.md crawl-ref/CREDITS.txt "${console_stage}/"
+          cat > "${console_stage}/play-frogcrawl-console.command" << 'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$(dirname "$0")"
+          exec ./frogcrawl -dir "${HOME}/.frogcrawl" "$@"
+          EOF
+          chmod +x "${console_stage}/play-frogcrawl-console.command"
+
+          lipo -info "${console_stage}/frogcrawl" | grep -q "arm64"
+          lipo -info "${console_stage}/frogcrawl" | grep -q "x86_64"
+          if otool -L "${console_stage}/frogcrawl" | grep -Eq "/opt/homebrew|/usr/local"; then
+            echo "::error::External Homebrew/local dylib detected in macOS console binary!"
+            exit 1
+          fi
+          codesign --force --sign - "${console_stage}/frogcrawl"
+          TERM=dumb "${console_stage}/frogcrawl" -version
+
+          COPYFILE_DISABLE=1 tar -C dist -czf "dist/${console_pkg}.tar.gz" "${console_pkg}"
+          ls -lh dist/frogcrawl-*.zip dist/frogcrawl-*.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frogcrawl-macos-universal-${{ needs.preflight.outputs.release_tag }}
+          path: |
+            dist/frogcrawl-*-macos-universal-tiles.zip
+            dist/frogcrawl-*-macos-universal-console.tar.gz
+
+  package-windows:
+    name: Package Windows x86_64 Portable Zip (Tiles + Console)
+    needs: [preflight]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      RELEASE_TAG: ${{ needs.preflight.outputs.release_tag }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+      CROSSHOST: x86_64-w64-mingw32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Initialize official DCSS contrib submodules (static MinGW-w64 libs)
+        shell: bash
+        run: |
+          git submodule sync --recursive
+          git -c protocol.version=2 submodule update --init --force --recursive --depth=1
+
+      - name: Install MinGW-w64 cross-compile & packaging dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+            build-essential bison flex pkg-config perl python3 python3-yaml \
+            mingw-w64 libpng-dev zlib1g-dev zip advancecomp ccache file
+
+      - name: Setup ccache (including x86_64-w64-mingw32 symlinks)
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: frogcrawl-release-win64-mingw
+          restore-keys: |
+            frogcrawl-release-win64-mingw
+
+      - name: Configure ccache symlinks for x86_64-w64-mingw32
+        run: |
+          sudo ln -sf /usr/bin/ccache /usr/lib/ccache/x86_64-w64-mingw32-gcc
+          sudo ln -sf /usr/bin/ccache /usr/lib/ccache/x86_64-w64-mingw32-g++
+          echo "/usr/lib/ccache" >> "${GITHUB_PATH}"
+          sudo /usr/sbin/update-ccache-symlinks
+
+      - name: Cross-compile static Windows x86_64 Tiles + Console & verify zero external DLLs
+        run: |
+          echo "${VERSION}" > crawl-ref/source/util/release_ver
+          pkg="frogcrawl-${RELEASE_TAG}-windows-x86_64"
+          stage="${GITHUB_WORKSPACE}/dist/${pkg}"
+          rm -rf "${GITHUB_WORKSPACE}/dist"
+          mkdir -p "${stage}/saves"
+
+          # 1. Build Windows x64 Tiles (statically links SDL2, SDL2_image, FreeType,
+          # libpng, SQLite, Lua, PCRE, zlib, libgcc, libstdc++ via contrib/)
+          make -C crawl-ref/source -j"$(nproc)" \
+            CROSSHOST="${CROSSHOST}" TILES=1 FORCE_SSE=y \
+            DESTDIR="${stage}" prefix= DATADIR= install
+          mv "${stage}/crawl.exe" "${stage}/frogcrawl-tiles.exe"
+
+          # 2. Build Windows x64 Console (reuses contrib/install/x86_64-w64-mingw32/)
+          make -C crawl-ref/source clean
+          make -C crawl-ref/source -j"$(nproc)" \
+            CROSSHOST="${CROSSHOST}" FORCE_SSE=y
+          cp -f crawl-ref/source/crawl.exe "${stage}/frogcrawl-console.exe"
+          "${CROSSHOST}-strip" "${stage}/frogcrawl-console.exe" || true
+
+          cp -f LICENSE README.md crawl-ref/CREDITS.txt "${stage}/"
+
+          # 3. Verify PE32+ x86-64 headers & confirm ZERO non-system DLL dependencies
+          for exe in "${stage}/frogcrawl-tiles.exe" "${stage}/frogcrawl-console.exe"; do
+            file "${exe}"
+            file "${exe}" | grep -q "PE32+ executable.*x86-64"
+            dlls="$("${CROSSHOST}-objdump" -p "${exe}" | awk '/DLL Name:/ {print $3}')"
+            echo "=== DLL imports for $(basename "${exe}") ==="
+            echo "${dlls}"
+            if echo "${dlls}" | grep -Eqi "libgcc|libstdc\+\+|libwinpthread|SDL2|libpng|freetype|zlib|lua|sqlite|pcre"; then
+              echo "::error::Unexpected non-system DLL dependency found in ${exe}!"
+              exit 1
+            fi
+          done
+
+          (cd "${GITHUB_WORKSPACE}/dist" && zip -9rq "${pkg}.zip" "${pkg}")
+          if command -v advzip >/dev/null 2>&1; then
+            advzip -z3 "${GITHUB_WORKSPACE}/dist/${pkg}.zip" || true
+          fi
+          ls -lh "${GITHUB_WORKSPACE}/dist/${pkg}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frogcrawl-windows-x86_64-${{ needs.preflight.outputs.release_tag }}
+          path: dist/*.zip
+
+  publish-ghcr:
+    name: Build & Publish WebTiles Container (GHCR)
+    needs: [preflight]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      RELEASE_TAG: ${{ needs.preflight.outputs.release_tag }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+      SHOULD_PUSH: ${{ needs.preflight.outputs.should_push_ghcr }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: needs.preflight.outputs.should_push_ghcr == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build local image for smoke test
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.webtiles
+          load: true
+          push: false
+          tags: ghcr.io/mattygpt/frogcrawl-webtiles:smoke
+          build-args: |
+            FROGCRAWL_VERSION=${{ needs.preflight.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke-test WebTiles container binary & game slots
+        run: |
+          docker run --rm ghcr.io/mattygpt/frogcrawl-webtiles:smoke ./crawl -version
+          docker run --rm ghcr.io/mattygpt/frogcrawl-webtiles:smoke python3 -c "
+          import sys
+          sys.path.insert(0, 'webserver')
+          import config
+          from webtiles import config as wt_config
+          wt_config.init_config_from_module(config)
+          wt_config.server_path = config.server_path
+          wt_config.load_game_data()
+          ids = list(wt_config.games.keys())
+          print('Loaded WebTiles games:', ids)
+          assert len(ids) >= 3, ids
+          "
+
+      - name: Push versioned & latest tags to GHCR
+        if: needs.preflight.outputs.should_push_ghcr == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.webtiles
+          push: true
+          tags: |
+            ghcr.io/mattygpt/frogcrawl-webtiles:${{ needs.preflight.outputs.release_tag }}
+            ghcr.io/mattygpt/frogcrawl-webtiles:${{ needs.preflight.outputs.version }}
+            ghcr.io/mattygpt/frogcrawl-webtiles:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/MattyGPT/frogcrawl
+            org.opencontainers.image.version=${{ needs.preflight.outputs.version }}
+            org.opencontainers.image.licenses=GPL-2.0-or-later
+          build-args: |
+            FROGCRAWL_VERSION=${{ needs.preflight.outputs.version }}
+          cache-from: type=gha
+
+  publish-release:
+    name: Assemble SHA256SUMS, releases.json & Publish GitHub Release
+    needs: [preflight, package-linux, package-arch, package-macos, package-windows, publish-ghcr]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ needs.preflight.outputs.release_tag }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all packaged desktop archives
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/release
+          merge-multiple: true
+
+      - name: Verify archives, generate SHA256SUMS.txt & emit releases.json
+        run: |
+          cd dist/release
+          ls -lh
+          sha256sum frogcrawl-* | sort -k2 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+          python3 - << 'PY'
+          import datetime
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          tag = os.environ["RELEASE_TAG"]
+          version = os.environ["VERSION"]
+          repo = os.environ["REPO"]
+          base_dl = f"https://github.com/{repo}/releases/download/{tag}"
+
+          def classify(name: str):
+              if name.endswith("-linux-x86_64.tar.xz"):
+                  return ("linux", "x86_64", "tiles+console", "Linux x86_64 Portable (Tiles + Console)",
+                          f"tar -xf {name} && cd {name[:-7]} && ./play-frogcrawl.sh")
+              if name.endswith(".pkg.tar.zst"):
+                  return ("arch", "x86_64", "tiles+console", "Arch / Omarchy Package (.pkg.tar.zst)",
+                          f"sudo pacman -U {name}")
+              if name.endswith("-macos-universal-tiles.zip"):
+                  return ("macos", "universal", "tiles", "macOS Universal .app (Apple Silicon + Intel, Tiles)",
+                          "Unzip and drag FrogCrawl.app to /Applications")
+              if name.endswith("-macos-universal-console.tar.gz"):
+                  return ("macos", "universal", "console", "macOS Universal Terminal (Apple Silicon + Intel, Console)",
+                          f"tar -xzf {name} && cd {name[:-7]} && ./play-frogcrawl-console.command")
+              if name.endswith("-windows-x86_64.zip"):
+                  return ("windows", "x86_64", "tiles+console", "Windows x64 Portable Zip (Tiles + Console)",
+                          "Extract zip and launch frogcrawl-tiles.exe (or frogcrawl-console.exe)")
+              return ("other", "any", "bundle", name, "")
+
+          assets = []
+          for p in sorted(Path(".").iterdir()):
+              if not p.is_file() or p.name in ("SHA256SUMS.txt", "releases.json"):
+                  continue
+              h = hashlib.sha256(p.read_bytes()).hexdigest()
+              plat, arch, variant, label, cmd = classify(p.name)
+              assets.append({
+                  "platform": plat,
+                  "arch": arch,
+                  "variant": variant,
+                  "label": label,
+                  "filename": p.name,
+                  "bytes": p.stat().st_size,
+                  "sha256": h,
+                  "url": f"{base_dl}/{p.name}",
+                  "install_cmd": cmd,
+              })
+
+          expected_platforms = {"linux", "arch", "macos", "windows"}
+          found_platforms = {a["platform"] for a in assets}
+          missing = expected_platforms - found_platforms
+          if missing:
+              raise SystemExit(f"Missing expected platform assets: {sorted(missing)}")
+
+          payload = {
+              "game": "frogcrawl",
+              "version": version,
+              "tag": tag,
+              "dcss_base": "0.35.0",
+              "published_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "release_url": f"https://github.com/{repo}/releases/tag/{tag}",
+              "checksums_url": f"{base_dl}/SHA256SUMS.txt",
+              "webtiles_url": "https://frogcrawl.crawlband.org/",
+              "ghcr_image": f"ghcr.io/mattygpt/frogcrawl-webtiles:{tag}",
+              "assets": assets,
+          }
+          Path("releases.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(payload, indent=2))
+          PY
+
+      - name: Upload consolidated release bundle artifact (dry-run & audit record)
+        uses: actions/upload-artifact@v4
+        with:
+          name: frogcrawl-release-bundle-${{ needs.preflight.outputs.release_tag }}
+          path: dist/release/*
+
+      - name: Publish GitHub Release
+        if: needs.preflight.outputs.should_publish == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.preflight.outputs.release_tag }}
+          name: FrogCrawl ${{ needs.preflight.outputs.release_tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/release/*
