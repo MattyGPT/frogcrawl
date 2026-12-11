@@ -2003,6 +2003,8 @@ void handle_monster_move(monster* mons)
     if (!entry)
         return;
 
+    frog_tick_immunity_shred(*mons);
+
     coord_def mmov;
 
     const bool disabled = crawl_state.disables[DIS_MON_ACT]

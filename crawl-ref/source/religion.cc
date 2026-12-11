@@ -3221,8 +3221,6 @@ void excommunication(bool voluntary, god_type new_god)
     tiles.layout_statcol();
     redraw_screen();
     update_screen();
-
-    frog_forfeit_altar_smash_bonuses();
 #endif
 
     // Evil hack.
@@ -4030,8 +4028,6 @@ void join_religion(god_type which_god)
     tiles.layout_statcol();
     redraw_screen();
     update_screen();
-
-    frog_forfeit_altar_smash_bonuses();
 #endif
 
     learned_something_new(HINT_CONVERT);

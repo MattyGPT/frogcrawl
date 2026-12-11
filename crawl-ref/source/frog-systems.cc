@@ -141,13 +141,16 @@ bool frog_smash_altar(const coord_def &pos, bool interactive)
     dungeon_terrain_changed(pos, DNGN_FLOOR);
     noisy(20, pos, MID_PLAYER);
 
-    int mask = you.props.exists(FROG_SMASHED_GODS_MASK_KEY)
-               ? you.props[FROG_SMASHED_GODS_MASK_KEY].get_int()
-               : 0;
-    const int bit = (altar_god > GOD_NO_GOD && altar_god < 31)
-                    ? (1 << static_cast<int>(altar_god))
-                    : 0;
-    const bool fresh_god = (bit == 0) || ((mask & bit) == 0);
+    int64_t mask = you.props.exists(FROG_SMASHED_GODS_MASK_KEY)
+                   ? you.props[FROG_SMASHED_GODS_MASK_KEY].get_int64()
+                   : 0;
+    const int god_idx = (altar_god == GOD_ECUMENICAL)
+                        ? 60
+                        : static_cast<int>(altar_god);
+    const int64_t bit = (god_idx > 0 && god_idx < 62)
+                        ? (1LL << god_idx)
+                        : 0;
+    const bool fresh_god = (bit != 0) && ((mask & bit) == 0);
     if (fresh_god)
     {
         mask |= bit;
@@ -531,16 +534,20 @@ int frog_shredded_res(const monster &mon, int base_res)
 
 bool frog_try_terrain_bridge(const coord_def &pos, beam_type flavour)
 {
-    if (!in_bounds(pos))
+    if (!in_bounds(pos) || actor_at(pos))
         return false;
 
+    static int last_bridge_msg_turn = -1;
     const dungeon_feature_type feat = env.grid(pos);
     if ((feat == DNGN_SHALLOW_WATER || feat == DNGN_DEEP_WATER)
         && (flavour == BEAM_COLD || flavour == BEAM_ICE))
     {
         temp_change_terrain(pos, DNGN_FLOOR, 120, TERRAIN_CHANGE_GENERIC);
-        if (you.see_cell(pos))
+        if (you.see_cell(pos) && last_bridge_msg_turn != you.num_turns)
+        {
+            last_bridge_msg_turn = you.num_turns;
             mpr("The water freezes into a solid ice bridge!");
+        }
         return true;
     }
 
@@ -549,8 +556,11 @@ bool frog_try_terrain_bridge(const coord_def &pos, beam_type flavour)
             || flavour == BEAM_PETRIFY || flavour == BEAM_FRAG))
     {
         temp_change_terrain(pos, DNGN_FLOOR, 120, TERRAIN_CHANGE_GENERIC);
-        if (you.see_cell(pos))
+        if (you.see_cell(pos) && last_bridge_msg_turn != you.num_turns)
+        {
+            last_bridge_msg_turn = you.num_turns;
             mpr("The lava cools into a walkable obsidian bridge!");
+        }
         return true;
     }
 

@@ -28,6 +28,7 @@
 #include "exercise.h"
 #include "fight.h"
 #include "fineff.h"
+#include "frog-systems.h"
 #include "god-abil.h"
 #include "god-conduct.h"
 #include "god-item.h"
@@ -159,6 +160,9 @@ int wand_power(spell_type wand_spell)
     int pow = (15 + you.skill(SK_EVOCATIONS, 7) / 2) * (mp_cost + 9) / 9;
     if (you.unrand_equipped(UNRAND_GADGETEER))
         pow = pow * 130 / 100;
+    const int pak_mult = frog_pakellas_evoke_power_mult();
+    if (pak_mult != 100)
+        pow = pow * pak_mult / 100;
     return min(pow, cap);
 }
 
@@ -243,6 +247,7 @@ void zap_wand(int slot, dist *_target)
     }
 
     practise_evoking(1);
+    frog_pakellas_consume_surge();
     count_action(CACT_EVOKE, wand.sub_type, OBJ_WANDS);
 
     you.turn_is_over = true;
@@ -1200,6 +1205,7 @@ bool evoke_item(item_def& item, dist *preselect)
             if (!evoker_charges(item.sub_type))
                 mpr("The box is emptied!");
             practise_evoking(1);
+            frog_pakellas_consume_surge();
             break;
 
         case MISC_SACK_OF_SPIDERS:
@@ -1209,12 +1215,14 @@ bool evoke_item(item_def& item, dist *preselect)
             if (!evoker_charges(item.sub_type))
                 mpr("The sack is emptied!");
             practise_evoking(1);
+            frog_pakellas_consume_surge();
             break;
 
         case MISC_LIGHTNING_ROD:
             if (_lightning_rod(preselect))
             {
                 practise_evoking(1);
+                frog_pakellas_consume_surge();
                 expend_xp_evoker(item.sub_type);
                 if (!evoker_charges(item.sub_type))
                     mpr("The lightning rod overheats!");
@@ -1245,6 +1253,7 @@ bool evoke_item(item_def& item, dist *preselect)
                     // deliberate fall-through
                 case spret::fail:
                     practise_evoking(1);
+                    frog_pakellas_consume_surge();
                     break;
             }
             break;
@@ -1267,6 +1276,7 @@ bool evoke_item(item_def& item, dist *preselect)
                         mpr("The tin is emptied!");
                 case spret::fail:
                     practise_evoking(1);
+                    frog_pakellas_consume_surge();
                     break;
             }
             break;
@@ -1284,6 +1294,7 @@ bool evoke_item(item_def& item, dist *preselect)
                         mpr("The condenser dries out!");
                 case spret::fail:
                     practise_evoking(1);
+                    frog_pakellas_consume_surge();
                     break;
             }
             break;
