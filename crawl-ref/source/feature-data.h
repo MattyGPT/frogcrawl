@@ -672,6 +672,21 @@ BRANCH_EXIT(DNGN_EXIT_WITCH_WOOD, "path back to the Lair", "exit_witch_wood"),
 BRANCH_ENTRANCE(DNGN_ENTER_CRYSTAL_CASTLE, "crystalline arch to the Crystal Castle", "enter_crystal_castle"),
 BRANCH_EXIT(DNGN_EXIT_CRYSTAL_CASTLE, "archway back to the Depths", "exit_crystal_castle"),
 
+BRANCH_ENTRANCE(DNGN_ENTER_ICKY_CAVE, "slimy crevice to the Icky Cave", "enter_icky_cave"),
+BRANCH_EXIT(DNGN_EXIT_ICKY_CAVE, "crevice back to the Dungeon", "exit_icky_cave"),
+
+BRANCH_ENTRANCE(DNGN_ENTER_TIDAL_CAVE, "sea-carved tunnel to the Tidal Cave", "enter_tidal_cave"),
+BRANCH_EXIT(DNGN_EXIT_TIDAL_CAVE, "tunnel back to the Dungeon", "exit_tidal_cave"),
+
+BRANCH_ENTRANCE(DNGN_ENTER_TROLL_CAVE, "boulder-choked mouth to the Troll Cave", "enter_troll_cave"),
+BRANCH_EXIT(DNGN_EXIT_TROLL_CAVE, "passage back to the Dungeon", "exit_troll_cave"),
+
+BRANCH_ENTRANCE(DNGN_ENTER_SNOW_CASTLE, "frosted gate to the Snow Castle", "enter_snow_castle"),
+BRANCH_EXIT(DNGN_EXIT_SNOW_CASTLE, "gate back to the Lair", "exit_snow_castle"),
+
+BRANCH_ENTRANCE(DNGN_ENTER_LONELY_MOUNTAIN, "gilded cavern to the Lonely Mountain", "enter_lonely_mountain"),
+BRANCH_EXIT(DNGN_EXIT_LONELY_MOUNTAIN, "cavern back to the Lair", "exit_lonely_mountain"),
+
 #define ALTAR(enum, name, vaultname, colour)\
 {\
     enum, name, vaultname,\

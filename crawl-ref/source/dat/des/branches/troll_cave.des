@@ -1,0 +1,129 @@
+###############################################################################
+# troll_cave.des: Entries, arrival, rubble-choked troll dens, and Spulga's
+#                 Forge Cavern for FrogCrawl's Troll Cave (3 floors off D:9-12).
+#
+#  <<1>>   Branch entries (Dungeon:9-12; pairs/rotates with Camelot)
+#  <<2>>   TrollCave:1 arrival den
+#  <<3>>   Mid-floor boulder chokes & regenerating packs
+#  <<4>>   TrollCave:$ End Vault (Spulga + Armourer Shops + Reforge Anvil)
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function troll_cave_theme(e)
+  e.tile("x = wall_orc")
+  e.tile("c = wall_lair")
+  e.ftile(".1234567890+$*|%@<>OSV = floor_orc")
+  e.ftile("' = floor_mud")
+end
+
+function troll_cave_armoury_loot(e)
+  e.kitem("A = plate armour good_item / crystal plate armour w:2 / " ..
+               "chain mail good_item / kite shield good_item")
+  e.kitem("| = superb_item / great mace good_item / battleaxe good_item")
+  e.kitem("* = star_item")
+  e.kitem("$ = gold q:220")
+end
+}}
+
+###############################################################################
+# <<1>> Troll Cave branch entries (placed in Dungeon:9-12)
+###############################################################################
+
+NAME:   troll_cave_entry_dummy
+TAGS:   troll_cave_entry transparent
+KFEAT:  O = enter_troll_cave
+MAP
+O
+ENDMAP
+
+NAME:   troll_cave_entry_boulder_den
+TAGS:   troll_cave_entry patrolling no_monster_gen transparent
+MONS:   troll, iron troll w:5 / troll
+KFEAT:  O = enter_troll_cave
+KFEAT:  W = shallow_water
+: troll_cave_theme(_G)
+MAP
+  xxxxxxx
+ xx..2..xx
+ x.x'''x.x
+ x.1'O'1.x
+ x.W'''W.x
+ xx..@..xx
+   ..@..
+ENDMAP
+
+###############################################################################
+# <<2>> TrollCave:1 arrival den
+###############################################################################
+
+NAME:   troll_cave_arrival_cavern
+TAGS:   uniq_troll_cave_entry patrolling no_monster_gen
+PLACE:  TrollCave:1
+ORIENT: float
+MONS:   troll, iron troll
+: troll_cave_theme(_G)
+MAP
+xxxxxxxxxxxxx
+x..1..x..1..x
+x....'''....x
+x..x..{..x..x
+x....2.2....x
+xxxx.....xxxx
+   ...@...
+ENDMAP
+
+###############################################################################
+# <<3>> Troll Cave mid-floor vaults
+###############################################################################
+
+default-depth: TrollCave
+
+NAME:   troll_cave_rubble_ambush
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   troll, iron troll, deep troll / deep troll earth mage w:4
+: troll_cave_theme(_G)
+MAP
+xxxxxxxxxxxxxxx
+x..1..x*x..1..x
++..x..'3'..x..+
+x....2'''2....x
++..x..'''..x..+
+x..1..x.x..1..x
+xxxxxxxxxxxxxxx
+ENDMAP
+
+###############################################################################
+# <<4>> TrollCave:$ End Vault -- Spulga's Forge & Armoury
+###############################################################################
+
+default-depth:
+
+NAME:   troll_cave_end_spulgas_forge
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  TrollCave:$
+ORIENT: float
+WEIGHT: 20
+MONS:   troll, iron troll, deep troll, deep troll earth mage
+MONS:   deep troll shaman
+KMONS:  P = Spulga
+KFEAT:  V = reforge_anvil
+KFEAT:  S = armour shop
+KFEAT:  W = shallow_water
+: troll_cave_theme(_G)
+: troll_cave_armoury_loot(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxx
+xxS..A...|.V.|...A..Sxx
+x'....4....*....4....'x
+x'..3....5.P.5....3..'x
+x'....x.........x....'x
+x'..2.x...$'$...x.2..'x
+x'....W.........W....'x
+x'..1...x..3..x...1..'x
+xx.......x...x.......xx
+xxxx.....+...+.....xxxx
+xxxxxxxxx..@..xxxxxxxxx
+ENDMAP

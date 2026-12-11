@@ -1,0 +1,20 @@
+name: "The Icky Queen"
+enum: icky_queen
+glyph: {char: "J", colour: lightgreen}
+flags: [amorphous, acid_splash, see_invis, unblindable, no_skeleton, unique, female]
+resists: {poison: 1, corr: 3, fire: -1}
+exp: 680
+genus: jelly
+will: 80
+attacks:
+ - {type: hit, flavour: acid, damage: 18}
+ - {type: hit, flavour: poison, damage: 14}
+hd: 10
+hp_10x: 920
+ac: 4
+ev: 6
+spells: acid_spit
+intelligence: animal
+size: large
+shape: blob
+tile: acid_blob

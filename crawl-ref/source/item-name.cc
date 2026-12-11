@@ -1004,6 +1004,8 @@ const char* rune_type_name(short p)
     case RUNE_FOREST:      return "mossy";
     case RUNE_BRAMBLE:     return "bramble";
     case RUNE_CRYSTAL:     return "crystal";
+    case RUNE_FROST:       return "frost";
+    case RUNE_HOARD:       return "hoard";
 
     // pandemonium and abyss runes:
     case RUNE_DEMONIC:     return "demonic";

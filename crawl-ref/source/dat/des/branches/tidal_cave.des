@@ -1,0 +1,132 @@
+###############################################################################
+# tidal_cave.des: Entries, arrival, tide-flooded caverns, and Grendel's
+#                 Sunken Grotto for FrogCrawl's Tidal Cave (3 floors off D:5-8).
+#
+#  <<1>>   Branch entries (Dungeon:5-8)
+#  <<2>>   TidalCave:1 arrival cavern
+#  <<3>>   Mid-floor tidal pools & ice-bridge crossings
+#  <<4>>   TidalCave:$ End Vault (Grendel's Grotto + Jewelry & Potion Cache)
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function tidal_cave_theme(e)
+  e.tile("x = wall_shoals")
+  e.tile("c = wall_sandstone")
+  e.ftile(".1234567890+$*|%@<>OG! = floor_sand")
+  e.ftile("' = floor_sandstone")
+end
+
+function tidal_cave_grotto_loot(e)
+  e.kitem("J = any jewellery good_item / any ring good_item / any amulet good_item")
+  e.kitem("! = potion of curing pre_id q:2 / potion of heal wounds pre_id / " ..
+               "potion of experience pre_id w:3 / potion of haste pre_id")
+  e.kitem("* = star_item")
+  e.kitem("$ = gold q:160")
+end
+}}
+
+###############################################################################
+# <<1>> Tidal Cave branch entries (placed in Dungeon:5-8)
+###############################################################################
+
+NAME:   tidal_cave_entry_dummy
+TAGS:   tidal_cave_entry transparent
+KFEAT:  O = enter_tidal_cave
+MAP
+O
+ENDMAP
+
+NAME:   tidal_cave_entry_tidepool
+TAGS:   tidal_cave_entry patrolling no_monster_gen transparent
+MONS:   water moccasin / merfolk w:5 / electric eel w:4
+KFEAT:  O = enter_tidal_cave
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: tidal_cave_theme(_G)
+MAP
+  wwWWWWWww
+ wW..1.1..Ww
+ W.W'''''W.W
+ W.W''O''W.W
+ W.W'''''W.W
+ wW..@@@..Ww
+  ...@@@...
+ENDMAP
+
+###############################################################################
+# <<2>> TidalCave:1 arrival cavern
+###############################################################################
+
+NAME:   tidal_cave_arrival_shoal
+TAGS:   uniq_tidal_cave_entry patrolling no_monster_gen
+PLACE:  TidalCave:1
+ORIENT: float
+MONS:   water moccasin, merfolk
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: tidal_cave_theme(_G)
+MAP
+xxxxxxxxxxxxx
+xwwWWWWWWWwwx
+xwW..1.1..Wwx
+xW...'{...Wwx
+xW...2.2..Wwx
+xwWW.....WWwx
+xxxx..@..xxxx
+ENDMAP
+
+###############################################################################
+# <<3>> Tidal Cave mid-floor vaults (shines with Ice Bridges & flyers)
+###############################################################################
+
+default-depth: TidalCave
+
+NAME:   tidal_cave_broken_causeway
+TAGS:   patrolling no_monster_gen no_pool_fixup
+WEIGHT: 15
+MONS:   merfolk, electric eel, snapping turtle / water moccasin
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: tidal_cave_theme(_G)
+MAP
+xxxxxxxxxxxxxxx
+xwwwWW...WWwwwx
++..W1WwwwW1W..+
+x..W'Ww*wW'W..x
++..W2WwwwW2W..+
+xwwwWW.3.WWwwwx
+xxxxxxxxxxxxxxx
+ENDMAP
+
+###############################################################################
+# <<4>> TidalCave:$ End Vault -- Grendel's Sunken Grotto
+###############################################################################
+
+default-depth:
+
+NAME:   tidal_cave_end_grendels_grotto
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  TidalCave:$
+ORIENT: float
+WEIGHT: 20
+MONS:   merfolk, water moccasin, snapping turtle, merfolk siren / electric eel
+KMONS:  G = Grendel
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: tidal_cave_theme(_G)
+: tidal_cave_grotto_loot(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxxxx
+xxwwWW'J..!...J..''WWwwxx
+xwW''...4...*...4...''Wwx
+xW'..3..'''...'''..3..'Wx
+xW'...wwW...G...Www...'Wx
+xW'..2wWW.......WWw2..'Wx
+xW'...wwW..$'$..Www...'Wx
+xW'..1..WW.....WW..1..'Wx
+xwWW.....W..2..W.....WWwx
+xxwwwxxxxW.....Wxxxxwwwxx
+xxxxxxxxxx..@..xxxxxxxxxx
+ENDMAP

@@ -546,7 +546,7 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(rune_location(RUNE_BRAMBLE) == BRANCH_WITCH_WOOD);
     REQUIRE(rune_location(RUNE_CRYSTAL) == BRANCH_CRYSTAL_CASTLE);
 
-    // Bosses & Diamond Edge unrand registered.
+    // Bosses & Diamond Edge / Arkenstone unrands registered.
     init_monsters();
     init_mon_name_cache();
     REQUIRE(get_monster_by_name("Arthur Pendragon") == MONS_ARTHUR_PENDRAGON);
@@ -555,24 +555,56 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(get_monster_by_name("The Diamond Dragon") == MONS_DIAMOND_DRAGON);
     REQUIRE(get_monster_by_name("Oberon") == MONS_OBERON);
     REQUIRE(get_monster_by_name("The Serpent of Chaos") == MONS_SERPENT_OF_CHAOS);
+    REQUIRE(get_monster_by_name("The Icky Queen") == MONS_ICKY_QUEEN);
+    REQUIRE(get_monster_by_name("Grendel") == MONS_GRENDEL);
+    REQUIRE(get_monster_by_name("Spulga") == MONS_SPULGA);
+    REQUIRE(get_monster_by_name("Utgard-Loke") == MONS_UTGARD_LOKE);
+    REQUIRE(get_monster_by_name("Smaug the Golden") == MONS_SMAUG);
     REQUIRE(get_unrand_entry(UNRAND_DIAMOND_EDGE) != nullptr);
+    REQUIRE(get_unrand_entry(UNRAND_ARKENSTONE) != nullptr);
 
-    // World Presets: Curated Rotation (2 disabled), Frog-Forward (3 disabled), Grand Atlas (0 disabled).
+    // Wave 1 branches & runes.
+    REQUIRE(branches[BRANCH_ICKY_CAVE].numlevels == 2);
+    REQUIRE(branches[BRANCH_TIDAL_CAVE].numlevels == 3);
+    REQUIRE(branches[BRANCH_TROLL_CAVE].numlevels == 3);
+    REQUIRE(branches[BRANCH_SNOW_CASTLE].numlevels == 4);
+    REQUIRE(branches[BRANCH_LONELY_MOUNTAIN].numlevels == 4);
+    REQUIRE(string(rune_type_name(RUNE_FROST)) == "frost");
+    REQUIRE(string(rune_type_name(RUNE_HOARD)) == "hoard");
+    REQUIRE(rune_location(RUNE_FROST) == BRANCH_SNOW_CASTLE);
+    REQUIRE(rune_location(RUNE_HOARD) == BRANCH_LONELY_MOUNTAIN);
+
+    // World Presets:
+    // - Curated Rotation: 1/2 Tier 1, 1/2 Tier 2, 2/4 Vanilla Lair + 1/3 Frog Lair
     set_frog_world_preset(FROG_WORLD_CURATED);
     auto br_curated = create_brentry();
-    REQUIRE(br_curated[BRANCH_CAMELOT].is_valid());
-    REQUIRE(br_curated[BRANCH_WITCH_WOOD].is_valid());
     REQUIRE(br_curated[BRANCH_CRYSTAL_CASTLE].is_valid());
-    int lair_curated = (br_curated[BRANCH_SWAMP].is_valid() ? 1 : 0)
-                     + (br_curated[BRANCH_SHOALS].is_valid() ? 1 : 0)
-                     + (br_curated[BRANCH_SNAKE].is_valid() ? 1 : 0)
-                     + (br_curated[BRANCH_SPIDER].is_valid() ? 1 : 0);
-    REQUIRE(lair_curated == 2);
+    int t1_curated = (br_curated[BRANCH_ICKY_CAVE].is_valid() ? 1 : 0)
+                   + (br_curated[BRANCH_TIDAL_CAVE].is_valid() ? 1 : 0);
+    int t2_curated = (br_curated[BRANCH_CAMELOT].is_valid() ? 1 : 0)
+                   + (br_curated[BRANCH_TROLL_CAVE].is_valid() ? 1 : 0);
+    int lair_van_curated = (br_curated[BRANCH_SWAMP].is_valid() ? 1 : 0)
+                         + (br_curated[BRANCH_SHOALS].is_valid() ? 1 : 0)
+                         + (br_curated[BRANCH_SNAKE].is_valid() ? 1 : 0)
+                         + (br_curated[BRANCH_SPIDER].is_valid() ? 1 : 0);
+    int lair_frog_curated = (br_curated[BRANCH_WITCH_WOOD].is_valid() ? 1 : 0)
+                          + (br_curated[BRANCH_SNOW_CASTLE].is_valid() ? 1 : 0)
+                          + (br_curated[BRANCH_LONELY_MOUNTAIN].is_valid() ? 1 : 0);
+    REQUIRE(t1_curated == 1);
+    REQUIRE(t2_curated == 1);
+    REQUIRE(lair_van_curated == 2);
+    REQUIRE(lair_frog_curated == 1);
 
+    // - Frog-Forward: ALL Frog branches active, 1/4 Vanilla Lair
     set_frog_world_preset(FROG_WORLD_FROG_FORWARD);
     auto br_frog = create_brentry();
+    REQUIRE(br_frog[BRANCH_ICKY_CAVE].is_valid());
+    REQUIRE(br_frog[BRANCH_TIDAL_CAVE].is_valid());
     REQUIRE(br_frog[BRANCH_CAMELOT].is_valid());
+    REQUIRE(br_frog[BRANCH_TROLL_CAVE].is_valid());
     REQUIRE(br_frog[BRANCH_WITCH_WOOD].is_valid());
+    REQUIRE(br_frog[BRANCH_SNOW_CASTLE].is_valid());
+    REQUIRE(br_frog[BRANCH_LONELY_MOUNTAIN].is_valid());
     REQUIRE(br_frog[BRANCH_CRYSTAL_CASTLE].is_valid());
     int lair_frog = (br_frog[BRANCH_SWAMP].is_valid() ? 1 : 0)
                   + (br_frog[BRANCH_SHOALS].is_valid() ? 1 : 0)
@@ -580,10 +612,16 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
                   + (br_frog[BRANCH_SPIDER].is_valid() ? 1 : 0);
     REQUIRE(lair_frog == 1);
 
+    // - Grand Atlas: ALL Vanilla & ALL Frog branches active simultaneously
     set_frog_world_preset(FROG_WORLD_GRAND_ATLAS);
     auto br_atlas = create_brentry();
+    REQUIRE(br_atlas[BRANCH_ICKY_CAVE].is_valid());
+    REQUIRE(br_atlas[BRANCH_TIDAL_CAVE].is_valid());
     REQUIRE(br_atlas[BRANCH_CAMELOT].is_valid());
+    REQUIRE(br_atlas[BRANCH_TROLL_CAVE].is_valid());
     REQUIRE(br_atlas[BRANCH_WITCH_WOOD].is_valid());
+    REQUIRE(br_atlas[BRANCH_SNOW_CASTLE].is_valid());
+    REQUIRE(br_atlas[BRANCH_LONELY_MOUNTAIN].is_valid());
     REQUIRE(br_atlas[BRANCH_CRYSTAL_CASTLE].is_valid());
     int lair_atlas = (br_atlas[BRANCH_SWAMP].is_valid() ? 1 : 0)
                    + (br_atlas[BRANCH_SHOALS].is_valid() ? 1 : 0)
@@ -592,13 +630,23 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(lair_atlas == 4);
 
     // Anti-YASD entry warnings fire when under recommended XL and clear when ready.
-    you.experience_level = 8;
+    you.experience_level = 6;
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_ICKY_CAVE).empty());
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_TIDAL_CAVE).empty());
     REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_CAMELOT).empty());
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_TROLL_CAVE).empty());
     REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_WITCH_WOOD).empty());
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_SNOW_CASTLE).empty());
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_LONELY_MOUNTAIN).empty());
     REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_CRYSTAL_CASTLE).empty());
     you.experience_level = 20;
+    REQUIRE(frog_branch_entry_warning(BRANCH_ICKY_CAVE).empty());
+    REQUIRE(frog_branch_entry_warning(BRANCH_TIDAL_CAVE).empty());
     REQUIRE(frog_branch_entry_warning(BRANCH_CAMELOT).empty());
+    REQUIRE(frog_branch_entry_warning(BRANCH_TROLL_CAVE).empty());
     REQUIRE(frog_branch_entry_warning(BRANCH_WITCH_WOOD).empty());
+    REQUIRE(frog_branch_entry_warning(BRANCH_SNOW_CASTLE).empty());
+    REQUIRE(frog_branch_entry_warning(BRANCH_LONELY_MOUNTAIN).empty());
     REQUIRE(frog_branch_entry_warning(BRANCH_CRYSTAL_CASTLE).empty());
 
     // DNGN_REFORGE_ANVIL recognized by frog_is_reforge_anvil().
@@ -610,6 +658,11 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(branches[BRANCH_CAMELOT].travel_shortcut == 'K');
     REQUIRE(branches[BRANCH_WITCH_WOOD].travel_shortcut == 'F');
     REQUIRE(branches[BRANCH_CRYSTAL_CASTLE].travel_shortcut == 'B');
+    REQUIRE(branches[BRANCH_ICKY_CAVE].travel_shortcut == '1');
+    REQUIRE(branches[BRANCH_TIDAL_CAVE].travel_shortcut == '2');
+    REQUIRE(branches[BRANCH_TROLL_CAVE].travel_shortcut == '3');
+    REQUIRE(branches[BRANCH_SNOW_CASTLE].travel_shortcut == '4');
+    REQUIRE(branches[BRANCH_LONELY_MOUNTAIN].travel_shortcut == '5');
     set<char> seen_shortcuts;
     for (branch_iterator it; it; ++it)
     {

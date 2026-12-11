@@ -1,24 +1,29 @@
 FrogCrawl Bespoke & Shared CC0-1.0 Tile Manifest
 ================================================
 
-All 13 32x32 RGBA PNG sprites in crawl-ref/source/rltiles/frogcrawl/ are
+All 18 32x32 RGBA PNG sprites in crawl-ref/source/rltiles/frogcrawl/ are
 original works released under CC0-1.0 Universal (Public Domain Dedication) by
-the CrawlBand / FrogCrawl art pipeline (`@art-builder`), compatible with both
-DCSS GPLv2+ and CrawlBand CC0/GPLv2 licensing without any upstream license
-contamination.
+the CrawlBand / FrogCrawl art pipeline (`@art-builder` / `@art-builder-2`),
+compatible with both DCSS GPLv2+ and CrawlBand CC0/GPLv2 licensing without any
+upstream license contamination.
 
-Bespoke FrogCrawl Sprites (11):
+Bespoke FrogCrawl Sprites (16):
 - arthur_pendragon.png   : Arthur Pendragon (Camelot:3 boss)
 - bunker_shield.png      : Bunker Shield / Bulwark of the Iron Citadel
 - diamond_dragon.png     : The Diamond Dragon (CrystalCastle:3 boss)
 - dragon_elder_wyrm.png  : Dragon species mature/elder wyrm player sprite
 - dragon_hatchling.png   : Dragon species hatchling player sprite
 - fairy_player.png       : Fairy species player sprite
-- reforge_anvil.png      : Reforge Anvil dungeon feature (Camelot:3)
+- oberon.png             : Oberon (Serpent's Spire / v0.2 endgame boss)
+- reforge_anvil.png      : Reforge Anvil dungeon feature (Camelot:3 / TrollCave:3)
 - rune_bramble.png       : Bramble Rune of Zot (WitchWood:4)
 - rune_crystal.png       : Crystal Rune of Zot (CrystalCastle:3)
+- rune_frost.png         : Frost Rune of Zot (SnowCastle:4)
+- rune_hoard.png         : Hoard Rune of Zot (LonelyMountain:4)
+- serpent_of_chaos.png   : The Serpent of Chaos (Serpent's Spire / v0.2 capstone boss)
 - shattered_altar.png    : Shattered Altar feature / smashed altar visual
 - shelob.png             : Shelob (WitchWood:4 boss)
+- smaug.png              : Smaug the Golden (LonelyMountain:4 boss)
 
 Shared Tier-1 Cross-Game CC0 Sprites (2):
 - beholder.png           : Beholder species player sprite

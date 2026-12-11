@@ -1,0 +1,24 @@
+name: "Spulga"
+enum: spulga
+glyph: {char: "T", colour: yellow}
+flags: [see_invis, speaks, warm_blood, unique, female]
+resists: {cold: 1, poison: 1}
+exp: 1650
+species: deep_troll
+genus: troll
+will: 120
+attacks:
+ - {type: bite, damage: 28}
+ - {type: claw, damage: 22}
+ - {type: claw, damage: 22}
+hd: 15
+hp_10x: 1650
+ac: 12
+ev: 10
+spells: deep_troll_shaman
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: large
+shape: humanoid
+tile: deep_troll_shaman

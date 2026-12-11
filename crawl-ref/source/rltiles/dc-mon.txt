@@ -1667,4 +1667,7 @@ arthur_pendragon MONS_ARTHUR_PENDRAGON
 diamond_dragon MONS_DIAMOND_DRAGON
 shelob MONS_SHELOB
 mirror_crystal MONS_MIRROR_CRYSTAL
+smaug MONS_SMAUG
+oberon MONS_OBERON
+serpent_of_chaos MONS_SERPENT_OF_CHAOS
 %rim 0

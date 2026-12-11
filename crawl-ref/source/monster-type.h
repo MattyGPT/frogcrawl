@@ -1481,6 +1481,11 @@ enum monster_type                      // env.mons[].type
     MONS_DIAMOND_DRAGON,
     MONS_OBERON,
     MONS_SERPENT_OF_CHAOS,
+    MONS_ICKY_QUEEN,
+    MONS_GRENDEL,
+    MONS_SPULGA,
+    MONS_UTGARD_LOKE,
+    MONS_SMAUG,
 
     NUM_MONSTERS,               // used for polymorph
 

@@ -90,7 +90,12 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
     function layout(params, force)
     {
         var window_width = params.window_width = $(window).width();
-        var window_height = params.window_height = $(window).height();
+        var fc_bar = document.getElementById("fc-topbar");
+        var fc_offset = (fc_bar && fc_bar.offsetHeight > 0
+                         && window.getComputedStyle(fc_bar).display !== "none")
+                        ? fc_bar.offsetHeight : 0;
+        var window_height = params.window_height = Math.max(
+            200, $(window).height() - fc_offset);
 
         if (!force && !layout_params_differ(layout_parameters, params))
             return false;

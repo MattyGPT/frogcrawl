@@ -1531,6 +1531,8 @@ rune_elven RUNE_ELVEN
 %sdir frogcrawl
 rune_bramble RUNE_BRAMBLE
 rune_crystal RUNE_CRYSTAL
+rune_frost RUNE_FROST
+rune_hoard RUNE_HOARD
 
 #OBJ_GEMS
 %sdir item/gem
@@ -1625,6 +1627,8 @@ rune_elven UNCOLLECTED_RUNE_ELVEN
 %sdir frogcrawl
 rune_bramble UNCOLLECTED_RUNE_BRAMBLE
 rune_crystal UNCOLLECTED_RUNE_CRYSTAL
+rune_frost UNCOLLECTED_RUNE_FROST
+rune_hoard UNCOLLECTED_RUNE_HOARD
 
 #OBJ_CORPSES
 #handled in dc-corpse.txt

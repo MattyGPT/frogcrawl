@@ -1,0 +1,131 @@
+###############################################################################
+# icky_cave.des: Entries, arrival, corrosive slime chambers, and Icky Queen
+#                end-vault for FrogCrawl's Icky Cave branch (2 floors off D:5-8).
+#
+#  <<1>>   Branch entries (Dungeon:5-8)
+#  <<2>>   IckyCave:1 arrival chamber
+#  <<3>>   Mid-floor corrosive slime vaults
+#  <<4>>   IckyCave:$ End Vault (The Icky Queen's Acid Pool + Alchemy Trove)
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function icky_cave_theme(e)
+  e.tile("x = wall_slime")
+  e.tile("c = wall_slime")
+  e.ftile(".1234567890+$*|%@<>OQ! = floor_slime")
+  e.ftile("' = floor_slime_acidic")
+end
+
+function icky_cave_trove_loot(e)
+  e.kitem("A = randbook disc:alchemy / wand of acid / wand of charming / " ..
+               "wand of flame / wand of iceblast / wand of polymorph")
+  e.kitem("C = ring of resist corrosion / cloak good_item / " ..
+               "scroll of brand weapon pre_id / scroll of enchant armour pre_id")
+  e.kitem("! = potion of curing pre_id / potion of resistance pre_id / " ..
+               "potion of lignification pre_id")
+  e.kitem("* = star_item")
+end
+}}
+
+###############################################################################
+# <<1>> Icky Cave branch entries (placed in Dungeon:5-8)
+###############################################################################
+
+NAME:   icky_cave_entry_dummy
+TAGS:   icky_cave_entry transparent
+KFEAT:  O = enter_icky_cave
+MAP
+O
+ENDMAP
+
+NAME:   icky_cave_entry_ooze_pit
+TAGS:   icky_cave_entry patrolling no_monster_gen transparent
+MONS:   jelly / slime creature w:5 / endoplasm
+KFEAT:  O = enter_icky_cave
+KFEAT:  W = shallow_water
+: icky_cave_theme(_G)
+MAP
+  xxxxxxx
+ xx..1..xx
+ x.W'''W.x
+ x.'1O1'.x
+ x.W'''W.x
+ xx..@..xx
+   ..@..
+ENDMAP
+
+###############################################################################
+# <<2>> IckyCave:1 arrival chamber
+###############################################################################
+
+NAME:   icky_cave_arrival_sludge
+TAGS:   uniq_icky_cave_entry patrolling no_monster_gen
+PLACE:  IckyCave:1
+ORIENT: float
+MONS:   jelly / endoplasm, slime creature
+KFEAT:  W = shallow_water
+: icky_cave_theme(_G)
+MAP
+xxxxxxxxxxx
+x..1...1..x
+x.W'''''W.x
+x.''.{.''.x
+x.W'''''W.x
+x...2.2...x
+xxxx...xxxx
+   ..@..
+ENDMAP
+
+###############################################################################
+# <<3>> Icky Cave mid-floor vaults
+###############################################################################
+
+default-depth: IckyCave
+
+NAME:   icky_cave_acid_vats
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   slime creature, jelly, endoplasm
+KFEAT:  W = shallow_water
+: icky_cave_theme(_G)
+MAP
+xxxxxxxxxxxxx
+x..1.W'W.1..x
++..''W*W''..+
+x.2..'''..2.x
++..''W3W''..+
+x..1.W'W.1..x
+xxxxxxxxxxxxx
+ENDMAP
+
+###############################################################################
+# <<4>> IckyCave:$ End Vault -- The Icky Queen's Acidic Basin
+###############################################################################
+
+default-depth:
+
+NAME:   icky_cave_end_queen_basin
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  IckyCave:$
+ORIENT: float
+WEIGHT: 20
+MONS:   jelly, slime creature, endoplasm, acid blob w:3 / slime creature w:7
+KMONS:  Q = The Icky Queen
+KFEAT:  W = shallow_water
+: icky_cave_theme(_G)
+: icky_cave_trove_loot(_G)
+MAP
+xxxxxxxxxxxxxxxxxxxxxxx
+xxW''A..C..*...A..''Wxx
+xW''....3.....3....''Wx
+xW'.2...'''Q'''...2.'Wx
+xW'.....'WWWWW'.....'Wx
+xW'..4..W''!''W..4..'Wx
+xW'.....W'''''W.....'Wx
+xW'.2...'''''''...2.'Wx
+xW''...1.......1...''Wx
+xxWWxxxxx.....xxxxxWWxx
+xxxxxxxxx..@..xxxxxxxxx
+ENDMAP

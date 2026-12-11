@@ -1233,6 +1233,47 @@ POP_DEPTHS,
   {  2,  3,  240, RISE, MONS_ETHEREAL_DRAGON },
 },
 
+{ // Icky Cave
+  {  1,  2,  520, FLAT, MONS_JELLY },
+  {  1,  2,  440, FLAT, MONS_SLIME_CREATURE },
+  {  1,  2,  320, RISE, MONS_ACID_BLOB },
+  {  1,  2,  280, FLAT, MONS_ENDOPLASM },
+},
+
+{ // Tidal Cave
+  {  1,  3,  500, FLAT, MONS_MERFOLK },
+  {  1,  3,  380, FLAT, MONS_WATER_MOCCASIN },
+  {  1,  3,  320, RISE, MONS_ELECTRIC_EEL },
+  {  2,  3,  280, RISE, MONS_SNAPPING_TURTLE },
+  {  2,  3,  180, RISE, MONS_MERFOLK_SIREN },
+},
+
+{ // Troll Cave
+  {  1,  3,  560, FLAT, MONS_TROLL },
+  {  1,  3,  380, FLAT, MONS_IRON_TROLL },
+  {  2,  3,  320, RISE, MONS_DEEP_TROLL },
+  {  2,  3,  220, RISE, MONS_DEEP_TROLL_EARTH_MAGE },
+  {  2,  3,  180, RISE, MONS_DEEP_TROLL_SHAMAN },
+},
+
+{ // Snow Castle
+  {  1,  4,  480, FLAT, MONS_ICE_BEAST },
+  {  1,  4,  420, FLAT, MONS_POLAR_BEAR },
+  {  1,  4,  380, FLAT, MONS_RIME_DRAKE },
+  {  2,  4,  340, RISE, MONS_FROST_GIANT },
+  {  2,  4,  280, RISE, MONS_ICE_DRAGON },
+  {  3,  4,  220, RISE, MONS_BLIZZARD_DEMON },
+},
+
+{ // Lonely Mountain
+  {  1,  4,  460, FLAT, MONS_LINDWURM },
+  {  1,  4,  420, FLAT, MONS_WYVERN },
+  {  2,  4,  380, FLAT, MONS_FIRE_DRAGON },
+  {  2,  4,  300, RISE, MONS_STORM_DRAGON },
+  {  3,  4,  240, RISE, MONS_SHADOW_DRAGON },
+  {  3,  4,  180, RISE, MONS_GOLDEN_DRAGON },
+},
+
 };
 
 COMPILE_CHECK(ARRAYSZ(population) == NUM_BRANCHES);
@@ -1392,6 +1433,11 @@ static const vector<pop_entry> population_water[] =
     GENERIC_WATER_POP, // Camelot
     GENERIC_WATER_POP, // Witch-Wood
     GENERIC_WATER_POP, // Crystal Castle
+    GENERIC_WATER_POP, // Icky Cave
+    GENERIC_WATER_POP, // Tidal Cave
+    GENERIC_WATER_POP, // Troll Cave
+    GENERIC_WATER_POP, // Snow Castle
+    GENERIC_WATER_POP, // Lonely Mountain
 };
 COMPILE_CHECK(ARRAYSZ(population_water) == NUM_BRANCHES);
 
@@ -1501,6 +1547,11 @@ static const vector<pop_entry> population_lava[] =
     GENERIC_LAVA_POP, // Camelot
     GENERIC_LAVA_POP, // Witch-Wood
     GENERIC_LAVA_POP, // Crystal Castle
+    GENERIC_LAVA_POP, // Icky Cave
+    GENERIC_LAVA_POP, // Tidal Cave
+    GENERIC_LAVA_POP, // Troll Cave
+    GENERIC_LAVA_POP, // Snow Castle
+    GENERIC_LAVA_POP, // Lonely Mountain
 };
 
 COMPILE_CHECK(ARRAYSZ(population_lava) == NUM_BRANCHES);
