@@ -8,7 +8,10 @@
 #include "env.h"
 #include "frog-systems.h"
 #include "frogcrawl.h"
+#include "item-name.h"
 #include "item-prop.h"
+#include "jobs.h"
+#include "mon-util.h"
 #include "monster.h"
 #include "ng-init-branches.h"
 #include "options.h"
@@ -16,6 +19,7 @@
 #include "player-equip.h"
 #include "religion.h"
 #include "skills.h"
+#include "species.h"
 #include "spl-util.h"
 #include "store.h"
 #include "tag-version.h"
@@ -438,4 +442,165 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(sword.plus == 4);
     REQUIRE(sword.brand == SPWPN_FLAMING);
     REQUIRE_FALSE(frog_reforge_item(sword, 500, SPWPN_FREEZING));
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl PR-3 five new species and two new backgrounds",
+                 "[single-file]")
+{
+    init_spell_descs();
+
+    // All 5 species registered with valid names and short names.
+    REQUIRE(species::name(SP_HYDRA) == "Hydra");
+    REQUIRE(species::name(SP_GOBLIN) == "Goblin");
+    REQUIRE(species::name(SP_FAIRY) == "Fairy");
+    REQUIRE(species::name(SP_BEHOLDER) == "Beholder");
+    REQUIRE(species::name(SP_FROG_DRAGON) == "Dragon");
+
+    // Both new backgrounds registered.
+    REQUIRE(string(get_job_name(JOB_MIRROR_MASTER)) == "Mirror-Master");
+    REQUIRE(string(get_job_name(JOB_NOBLE)) == "Noble");
+
+    // Hydra: 4 -> 10 heads, 1 -> 2 -> 3 amulet slots, cloak allowed.
+    you.species = SP_HYDRA;
+    you.experience_level = 1;
+    REQUIRE(frog_hydra_head_count() == 4);
+    REQUIRE(frog_hydra_amulet_slots() == 1);
+    REQUIRE(get_player_equip_slot_count(SLOT_AMULET) == 1);
+    REQUIRE(get_player_equip_slot_count(SLOT_CLOAK) == 1);
+    you.experience_level = 9;
+    REQUIRE(frog_hydra_amulet_slots() == 2);
+    REQUIRE(get_player_equip_slot_count(SLOT_AMULET) == 2);
+    you.experience_level = 18;
+    REQUIRE(frog_hydra_amulet_slots() == 3);
+    REQUIRE(get_player_equip_slot_count(SLOT_AMULET) == 3);
+    REQUIRE(frog_hydra_head_count(24) == 10);
+
+    // Fairy: compact HP (5 + xl/3), Gossamer Ward cap (1/2/3), L1-4 -1 MP discount.
+    you.species = SP_FAIRY;
+    you.experience_level = 1;
+    REQUIRE(get_real_hp(false, false) == 5);
+    you.experience_level = 15;
+    REQUIRE(get_real_hp(false, false) == 10);
+    REQUIRE(frog_fairy_gossamer_cap(10) == 1);
+    REQUIRE(frog_fairy_gossamer_cap(25) == 1);
+    REQUIRE(frog_fairy_gossamer_cap(40) == 2);
+    REQUIRE(frog_fairy_gossamer_cap(55) == 2);
+    REQUIRE(frog_fairy_gossamer_cap(90) == 3);
+    REQUIRE(spell_mana(SPELL_SEARING_RAY, true) == 1);
+    REQUIRE(spell_mana(SPELL_FULMINANT_PRISM, true) == 3);
+    REQUIRE(spell_mana(SPELL_FIREBALL, true) == 5);
+
+    // Beholder: 6 rings + 1 amulet.
+    you.species = SP_BEHOLDER;
+    REQUIRE(get_player_equip_slot_count(SLOT_RING) == 6);
+    REQUIRE(get_player_equip_slot_count(SLOT_AMULET) == 1);
+
+    // Dragon: dynamic size scaling, +1 scale AC per 2 XL, XL 7 barding gate,
+    // and XL 5 Aspect Evolution +3 aptitude.
+    you.species = SP_FROG_DRAGON;
+    you.experience_level = 1;
+    REQUIRE(you.body_size(PSIZE_BODY, true) == SIZE_SMALL);
+    REQUIRE(get_player_equip_slot_count(SLOT_BARDING) == 0);
+    you.experience_level = 7;
+    REQUIRE(you.body_size(PSIZE_BODY, true) == SIZE_MEDIUM);
+    REQUIRE(get_player_equip_slot_count(SLOT_BARDING) == 1);
+    REQUIRE(you.racial_ac(false) == 300);
+    you.experience_level = 15;
+    REQUIRE(you.body_size(PSIZE_BODY, true) == SIZE_LARGE);
+    you.experience_level = 22;
+    REQUIRE(you.body_size(PSIZE_BODY, true) == SIZE_GIANT);
+    REQUIRE(you.racial_ac(false) == 1100);
+
+    set_frog_dragon_aspect(FROG_DRAGON_NONE);
+    const int base_fire_apt = species_apt(SK_FIRE_MAGIC, SP_FROG_DRAGON);
+    set_frog_dragon_aspect(FROG_DRAGON_FIRE);
+    REQUIRE(species_apt(SK_FIRE_MAGIC, SP_FROG_DRAGON) == base_fire_apt + 3);
+    set_frog_dragon_aspect(FROG_DRAGON_NONE);
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl PR-3 three branches, runes, world presets, bosses, and warnings",
+                 "[single-file]")
+{
+    // Branch definitions & depths.
+    REQUIRE(branches[BRANCH_CAMELOT].parent_branch == BRANCH_DUNGEON);
+    REQUIRE(branches[BRANCH_CAMELOT].numlevels == 3);
+    REQUIRE(branches[BRANCH_CAMELOT].mindepth == 10);
+    REQUIRE(branches[BRANCH_CAMELOT].maxdepth == 12);
+    REQUIRE(branches[BRANCH_CAMELOT].entry_stairs == DNGN_ENTER_CAMELOT);
+
+    REQUIRE(branches[BRANCH_WITCH_WOOD].parent_branch == BRANCH_LAIR);
+    REQUIRE(branches[BRANCH_WITCH_WOOD].numlevels == 4);
+    REQUIRE(branches[BRANCH_WITCH_WOOD].runes.size() == 1);
+    REQUIRE(branches[BRANCH_WITCH_WOOD].runes[0] == RUNE_BRAMBLE);
+
+    REQUIRE(branches[BRANCH_CRYSTAL_CASTLE].parent_branch == BRANCH_DEPTHS);
+    REQUIRE(branches[BRANCH_CRYSTAL_CASTLE].numlevels == 3);
+    REQUIRE(branches[BRANCH_CRYSTAL_CASTLE].runes.size() == 1);
+    REQUIRE(branches[BRANCH_CRYSTAL_CASTLE].runes[0] == RUNE_CRYSTAL);
+
+    // Runes resolve cleanly by name and location.
+    REQUIRE(string(rune_type_name(RUNE_BRAMBLE)) == "bramble");
+    REQUIRE(string(rune_type_name(RUNE_CRYSTAL)) == "crystal");
+    REQUIRE(rune_location(RUNE_BRAMBLE) == BRANCH_WITCH_WOOD);
+    REQUIRE(rune_location(RUNE_CRYSTAL) == BRANCH_CRYSTAL_CASTLE);
+
+    // Bosses & Diamond Edge unrand registered.
+    init_monsters();
+    init_mon_name_cache();
+    REQUIRE(get_monster_by_name("Arthur Pendragon") == MONS_ARTHUR_PENDRAGON);
+    REQUIRE(get_monster_by_name("Gertrude") == MONS_GERTRUDE);
+    REQUIRE(get_monster_by_name("Shelob") == MONS_SHELOB);
+    REQUIRE(get_monster_by_name("The Diamond Dragon") == MONS_DIAMOND_DRAGON);
+    REQUIRE(get_unrand_entry(UNRAND_DIAMOND_EDGE) != nullptr);
+
+    // World Presets: Curated Rotation (2 disabled), Frog-Forward (3 disabled), Grand Atlas (0 disabled).
+    set_frog_world_preset(FROG_WORLD_CURATED);
+    auto br_curated = create_brentry();
+    REQUIRE(br_curated[BRANCH_CAMELOT].is_valid());
+    REQUIRE(br_curated[BRANCH_WITCH_WOOD].is_valid());
+    REQUIRE(br_curated[BRANCH_CRYSTAL_CASTLE].is_valid());
+    int lair_curated = (br_curated[BRANCH_SWAMP].is_valid() ? 1 : 0)
+                     + (br_curated[BRANCH_SHOALS].is_valid() ? 1 : 0)
+                     + (br_curated[BRANCH_SNAKE].is_valid() ? 1 : 0)
+                     + (br_curated[BRANCH_SPIDER].is_valid() ? 1 : 0);
+    REQUIRE(lair_curated == 2);
+
+    set_frog_world_preset(FROG_WORLD_FROG_FORWARD);
+    auto br_frog = create_brentry();
+    REQUIRE(br_frog[BRANCH_CAMELOT].is_valid());
+    REQUIRE(br_frog[BRANCH_WITCH_WOOD].is_valid());
+    REQUIRE(br_frog[BRANCH_CRYSTAL_CASTLE].is_valid());
+    int lair_frog = (br_frog[BRANCH_SWAMP].is_valid() ? 1 : 0)
+                  + (br_frog[BRANCH_SHOALS].is_valid() ? 1 : 0)
+                  + (br_frog[BRANCH_SNAKE].is_valid() ? 1 : 0)
+                  + (br_frog[BRANCH_SPIDER].is_valid() ? 1 : 0);
+    REQUIRE(lair_frog == 1);
+
+    set_frog_world_preset(FROG_WORLD_GRAND_ATLAS);
+    auto br_atlas = create_brentry();
+    REQUIRE(br_atlas[BRANCH_CAMELOT].is_valid());
+    REQUIRE(br_atlas[BRANCH_WITCH_WOOD].is_valid());
+    REQUIRE(br_atlas[BRANCH_CRYSTAL_CASTLE].is_valid());
+    int lair_atlas = (br_atlas[BRANCH_SWAMP].is_valid() ? 1 : 0)
+                   + (br_atlas[BRANCH_SHOALS].is_valid() ? 1 : 0)
+                   + (br_atlas[BRANCH_SNAKE].is_valid() ? 1 : 0)
+                   + (br_atlas[BRANCH_SPIDER].is_valid() ? 1 : 0);
+    REQUIRE(lair_atlas == 4);
+
+    // Anti-YASD entry warnings fire when under recommended XL and clear when ready.
+    you.experience_level = 8;
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_CAMELOT).empty());
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_WITCH_WOOD).empty());
+    REQUIRE_FALSE(frog_branch_entry_warning(BRANCH_CRYSTAL_CASTLE).empty());
+    you.experience_level = 20;
+    REQUIRE(frog_branch_entry_warning(BRANCH_CAMELOT).empty());
+    REQUIRE(frog_branch_entry_warning(BRANCH_WITCH_WOOD).empty());
+    REQUIRE(frog_branch_entry_warning(BRANCH_CRYSTAL_CASTLE).empty());
+
+    // DNGN_REFORGE_ANVIL recognized by frog_is_reforge_anvil().
+    const coord_def pos(25, 25);
+    env.grid(pos) = DNGN_REFORGE_ANVIL;
+    REQUIRE(frog_is_reforge_anvil(pos));
 }

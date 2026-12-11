@@ -1,0 +1,21 @@
+name: "bog hag"
+enum: bog_hag
+glyph: {char: "p", colour: green}
+flags: [see_invis, speaks, warm_blood, female]
+resists: {poison: 1}
+exp: 720
+species: human
+will: 100
+attacks:
+ - {type: hit, damage: 18}
+hd: 12
+hp_10x: 720
+ac: 6
+ev: 13
+spells: spriggan_druid
+shout: shout
+intelligence: human
+uses: weapons_armour
+size: medium
+shape: humanoid
+tile: kirke

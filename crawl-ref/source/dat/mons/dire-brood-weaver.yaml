@@ -1,0 +1,19 @@
+name: "dire brood-weaver"
+enum: dire_brood_weaver
+glyph: {char: "s", colour: lightgreen}
+flags: [web_immune, see_invis]
+resists: {poison: 1}
+exp: 880
+species: broodmother
+will: 60
+attacks:
+ - {type: bite, flavour: poison, damage: 28}
+hd: 13
+hp_10x: 960
+ac: 9
+ev: 12
+spells: orb_spider
+intelligence: animal
+size: large
+shape: arachnid
+tile: broodmother

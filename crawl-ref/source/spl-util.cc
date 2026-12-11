@@ -567,6 +567,9 @@ int spell_mana(spell_type which_spell, bool real_spell)
         if (level >= 3 && frog_player_has_staff_brand(FROG_STAFF_ENERGETIC))
             cost = max(1, cost - 1);
 
+        if (you.species == SP_FAIRY && level <= 4)
+            cost = max(1, cost - 1);
+
         if (you.duration[DUR_BRILLIANCE] || you.unrand_equipped(UNRAND_FOLLY))
             cost = cost/2 + cost%2; // round up
 

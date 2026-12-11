@@ -1,0 +1,18 @@
+name: "camelot war banner"
+enum: camelot_war_banner
+glyph: {char: "8", colour: yellow}
+flags: [stationary, no_exp_gain]
+resists: {elec: 1, poison: 3}
+exp: 0
+holiness: [nonliving]
+will: invuln
+attacks:
+hd: 10
+hp_10x: 650
+ac: 15
+ev: 0
+spells: ironbound_convoker
+intelligence: brainless
+size: medium
+shape: misc
+tile: vault_guard

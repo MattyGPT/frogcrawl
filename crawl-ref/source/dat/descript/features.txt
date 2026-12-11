@@ -1598,3 +1598,34 @@ demonic tree burning
 
 It is susceptible to bolts of lightning and to sufficiently intense sources of
 fire. Burning this tree releases a cloud of pure chaos instead of flames.
+%%%%
+A staircase to Camelot
+
+A marble staircase descending into the chivalric halls of Camelot.
+%%%%
+A bramble path to the Witch-Wood
+
+A tangled forest path descending into the Witch-Wood.
+%%%%
+A path back to the Lair
+
+A forest path leading back up to the Lair of Beasts.
+%%%%
+A crystalline arch to the Crystal Castle
+
+A shimmering archway leading into the Crystal Castle.
+%%%%
+An archway back to the Depths
+
+A crystalline archway leading back up to the Depths.
+%%%%
+A Reforge Anvil
+
+An ancient enchanted anvil. Press '>' while standing upon it to reforge an
+equipped weapon or piece of body armour for 500 gold, rerolling its ego and
+improving its enchantment.
+%%%%
+A shattered altar
+
+The broken remains of a divine altar, violently smashed by a defiant mortal.
+%%%%

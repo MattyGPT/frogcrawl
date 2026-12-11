@@ -666,6 +666,9 @@ tower_shield3 ARM_TOWER_SHIELD_RANDART
 kite_shield_dd KITE_SHIELD_DEEP_DWARF
 kite_shield_dd_scion KITE_SHIELD_DEEP_DWARF_SCION
 tower_shield_dd_dk TOWER_SHIELD_DEEP_DWARF_DEATH_KNIGHT
+%sdir frogcrawl
+bunker_shield ARM_BUNKER_SHIELD
+%sdir item/armour/shields
 %rim 0
 kite_shield_donald KITE_SHIELD_DONALD
 tower_shield_louise TOWER_SHIELD_LOUISE
@@ -1525,6 +1528,9 @@ rune_demonic_4
 rune_demonic_5
 rune_demonic_6
 rune_elven RUNE_ELVEN
+%sdir frogcrawl
+rune_bramble RUNE_BRAMBLE
+rune_crystal RUNE_CRYSTAL
 
 #OBJ_GEMS
 %sdir item/gem
@@ -1616,6 +1622,9 @@ rune_tomb UNCOLLECTED_RUNE_TOMB
 rune_abyss UNCOLLECTED_RUNE_ABYSS
 rune_demonic UNCOLLECTED_RUNE_DEMONIC
 rune_elven UNCOLLECTED_RUNE_ELVEN
+%sdir frogcrawl
+rune_bramble UNCOLLECTED_RUNE_BRAMBLE
+rune_crystal UNCOLLECTED_RUNE_CRYSTAL
 
 #OBJ_CORPSES
 #handled in dc-corpse.txt

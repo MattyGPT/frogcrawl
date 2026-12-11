@@ -1,0 +1,211 @@
+###############################################################################
+# witch_wood.des: Entries, arrival, doorless briar groves, and dual Coven /
+#                 Shelob rune end-vaults for FrogCrawl's Witch Wood S-branch
+#                 (4 floors off Lair:2-4).
+#
+#  <<1>>   Branch entries (Lair:2-4)
+#  <<2>>   WitchWood:1 arrival clearing
+#  <<3>>   Mid-floor doorless briar clearings & witch circles
+#  <<4>>   WitchWood:$ End Vaults (Gertrude's Coven + Shelob's Web Hollow)
+#
+#  Requires PR-3 engine hooks documented in INTEGRATION_NOTES.md:
+#    - BRANCH_WITCH_WOOD ("WitchWood", short "Wood", 4 floors)
+#    - DNGN_ENTER_WITCH_WOOD ("enter_witch_wood")
+#    - RUNE_BRAMBLE ("bramble rune of Zot")
+#    - Monsters: thorn spriggan, bramble spider, bog hag, dire brood-weaver,
+#                eldritch treant, Gertrude, Shelob
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function witch_wood_theme(e)
+  e.tile("x = wall_brick_vines")
+  e.tile("c = wall_stone_mossy")
+  e.ftile(".1234567890$*|%@<>O^ = floor_grass")
+  e.ftile("' = floor_moss")
+  e.ftile(", = floor_sprouting_ruin")
+end
+
+function witch_wood_coven_library(e)
+  e.kitem("L = randbook numspells:3 / randbook disc:hexes / " ..
+               "randbook disc:alchemy / randbook disc:summoning / " ..
+               "randbook disc:necromancy / any parchment pre_id")
+  e.kitem("S = any magical staff good_item")
+  e.kitem("| = superb_item / potion of ambrosia pre_id")
+  e.kitem("* = star_item")
+  e.kitem("O = bramble rune of Zot")
+end
+}}
+
+###############################################################################
+# <<1>> Witch Wood branch entries (placed in Lair:2-4)
+###############################################################################
+
+NAME:   witch_wood_entry_dummy
+TAGS:   witch_wood_entry transparent
+KFEAT:  O = enter_witch_wood
+MAP
+O
+ENDMAP
+
+NAME:   witch_wood_entry_briar_arch
+TAGS:   witch_wood_entry patrolling no_monster_gen transparent
+MONS:   thorn spriggan / bramble spider
+KFEAT:  O = enter_witch_wood
+KFEAT:  W = shallow_water
+SUBST:  T = tt.
+: witch_wood_theme(_G)
+MAP
+  ttTTTtt
+ tT..1..Tt
+ t..tWt..t
+ T.1WOW1.T
+ t..t.t..t
+ tT.....Tt
+  ..@@@..
+ENDMAP
+
+NAME:   witch_wood_entry_mist_glade
+TAGS:   witch_wood_entry patrolling no_monster_gen transparent
+MONS:   bramble spider, bog hag w:4 / thorn spriggan
+KFEAT:  O = enter_witch_wood
+KFEAT:  ^ = web
+MARKER: O = lua:fog_machine { \
+             pow_min = 6, pow_max = 10, delay = 30, \
+             size = 2, walk_dist = 1, spread_rate = 33 }
+: witch_wood_theme(_G)
+MAP
+   ttttttt
+  tt1.^.1tt
+ tt.^'''^.tt
+ t..''O''..t
+ tt.^'2'^.tt
+  tt..@..tt
+   ..@@@..
+ENDMAP
+
+###############################################################################
+# <<2>> WitchWood:1 arrival clearing
+###############################################################################
+
+NAME:   witch_wood_arrival_glade
+TAGS:   uniq_witch_wood_entry patrolling no_monster_gen
+PLACE:  WitchWood:1
+ORIENT: float
+MONS:   thorn spriggan, bramble spider
+KFEAT:  W = shallow_water
+: witch_wood_theme(_G)
+MAP
+   ttttttttt
+  tt.......tt
+ tt..1.W.1..tt
+ t....W{W....t
+ tt..2.W.2..tt
+  tt.......tt
+   tt..@..tt
+     ..@..
+ENDMAP
+
+###############################################################################
+# <<3>> Witch Wood mid-floor vaults (doorless forest clearings)
+###############################################################################
+
+default-depth: WitchWood
+
+NAME:   witch_wood_coven_ring
+TAGS:   patrolling no_monster_gen transparent
+WEIGHT: 15
+MONS:   bog hag, thorn spriggan, bramble spider
+KFEAT:  W = shallow_water
+: witch_wood_theme(_G)
+MAP
+   ttttt...ttttt
+  tt...t...t...tt
+ tt..2.'.'.'.2..tt
+ t..'..1'''1..'..t
+ ...'.'*'W'*'.'...
+ t..'..3'''3..'..t
+ tt..2.'.'.'.2..tt
+  tt...t...t...tt
+   ttttt...ttttt
+ENDMAP
+
+NAME:   witch_wood_treant_grove
+TAGS:   patrolling no_monster_gen transparent
+WEIGHT: 12
+MONS:   eldritch treant, dire brood-weaver, bramble spider
+KFEAT:  ^ = web
+: witch_wood_theme(_G)
+MAP
+  tttt...tttt
+ tt..3...3..tt
+ t..t^'''^t..t
+ ...^'212'^...
+ t..t^'*'^t..t
+ tt..3...3..tt
+  tttt...tttt
+ENDMAP
+
+###############################################################################
+# <<4>> WitchWood:$ End Vaults (Bramble Rune + Coven Library)
+###############################################################################
+
+default-depth:
+
+NAME:   witch_wood_end_dulritch_coven
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  WitchWood:$
+ORIENT: float
+WEIGHT: 10
+MONS:   thorn spriggan, bramble spider, bog hag
+MONS:   dire brood-weaver, eldritch treant
+KMONS:  G = Gertrude
+KMONS:  H = Shelob
+KFEAT:  W = shallow_water
+KFEAT:  ^ = web
+: witch_wood_theme(_G)
+: witch_wood_coven_library(_G)
+MAP
+   ttttttttttttttttttttt
+  ttxxtttttttttttttttxxtt
+ ttx,,L..L...S...L..L,,xtt
+ ttx,....*...O...*....,xtt
+ ttx,....3...G...3....,xtt
+ ttt,,......'''......,,ttt
+ tt..t..4...'''...4..t..tt
+ t..^...t...'''...t...^..t
+ t.2..5....WW'WW....5..2.t
+ t...^....WW'''WW....^...t
+ tt..1...W..'H'..W...1..tt
+  tt....W...^.^...W....tt
+   tt..2....'''....2..tt
+    tttt....@@@....tttt
+ENDMAP
+
+NAME:   witch_wood_end_shelob_hollow
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  WitchWood:$
+ORIENT: float
+WEIGHT: 10
+MONS:   bramble spider, dire brood-weaver, bog hag, eldritch treant
+KMONS:  H = Shelob
+KMONS:  G = Gertrude
+KFEAT:  ^ = web
+KFEAT:  W = shallow_water
+: witch_wood_theme(_G)
+: witch_wood_coven_library(_G)
+MAP
+  ttttttttttttttttttttttt
+ ttxxtt...tt...tt...ttxxtt
+ ttxL,^...^..L..^...^,Lxtt
+ ttxS,^..2...O...2..^,Lxtt
+ ttx|,^.....^H^.....^,*xtt
+ ttt,,^^..1..^..1..^^,,ttt
+ tt..^^..t..'''..t..^^..tt
+ t..3..t....'G'....t..3..t
+ t...t...4..WWW..4...t...t
+ tt.....2...W.W...2.....tt
+  tttt..1....@....1..tttt
+     tttt...@@@...tttt
+ENDMAP

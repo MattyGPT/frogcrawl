@@ -1,0 +1,187 @@
+###############################################################################
+# camelot.des: Entries, arrival, mid-floor vaults, and Throne Hall end-vault
+#              for FrogCrawl's Camelot branch (3 floors off D:10-12).
+#
+#  <<1>>   Branch entries (Dungeon:10-12)
+#  <<2>>   Camelot:1 arrival vault
+#  <<3>>   Mid-floor tactical vaults (War Banners, Jousting Halls, Moat Bridges)
+#  <<4>>   Camelot:$ end vault (Arthur Pendragon's Throne Hall + Reforge Anvil)
+#
+#  Requires PR-3 engine hooks documented in INTEGRATION_NOTES.md:
+#    - BRANCH_CAMELOT ("Camelot", short "Cam", 3 floors)
+#    - DNGN_ENTER_CAMELOT ("enter_camelot")
+#    - DNGN_REFORGE_ANVIL ("reforge_anvil")
+#    - Monsters: squire of camelot, knight errant, grail cleric,
+#                paladin of the round, round table champion,
+#                camelot war banner, Arthur Pendragon
+#    - Unrand/Sets: mirror shield of camelot, Olympian/Golem set pieces
+###############################################################################
+
+{{
+crawl_require('dlua/vault.lua')
+
+function camelot_theme(e)
+  e.tile("x = wall_vault")
+  e.tile("c = wall_marble")
+  e.ftile(".1234567890+$*|%@<>OB = floor_limestone")
+  e.ftile("' = floor_marble")
+end
+
+function camelot_throne_loot(e)
+  e.kitem("M = mirror shield of camelot / kite shield good_item ego:reflection")
+  e.kitem("| = superb_item / long sword good_item / halberd good_item / " ..
+               "morningstar good_item / plate armour good_item")
+  e.kitem("* = star_item / gold q:250")
+  e.kitem("$ = gold q:180")
+end
+}}
+
+###############################################################################
+# <<1>> Camelot branch entries (placed in Dungeon:10-12)
+###############################################################################
+
+NAME:   camelot_entry_dummy
+TAGS:   camelot_entry transparent
+KFEAT:  O = enter_camelot
+MAP
+O
+ENDMAP
+
+NAME:   camelot_entry_barbican
+TAGS:   camelot_entry patrolling no_monster_gen transparent
+MONS:   squire of camelot / knight errant w:5
+KFEAT:  O = enter_camelot
+KFEAT:  G = granite_statue
+: camelot_theme(_G)
+MAP
+  .......
+ .cG...Gc.
+ .c..1..c.
+ .c.1O1.c.
+ .c.....c.
+ .c+ccc+c.
+  ..@@@..
+ENDMAP
+
+NAME:   camelot_entry_moat_gate
+TAGS:   camelot_entry patrolling no_monster_gen transparent
+MONS:   knight errant, squire of camelot
+KFEAT:  O = enter_camelot
+KFEAT:  W = shallow_water
+: camelot_theme(_G)
+MAP
+ WWWWWWWWW
+ WcccccccW
+ Wc2.O.2cW
+ Wc..1..cW
+ Wcc+++ccW
+ WWW...WWW
+ ...@@@...
+ENDMAP
+
+###############################################################################
+# <<2>> Camelot:1 arrival vault
+###############################################################################
+
+NAME:   camelot_arrival_courtyard
+TAGS:   uniq_camelot_entry patrolling no_monster_gen
+PLACE:  Camelot:1
+ORIENT: float
+MONS:   squire of camelot, knight errant
+KFEAT:  B = stone_arch
+KMONS:  B = camelot war banner
+: camelot_theme(_G)
+MAP
+ccccccccccccc
+c...........c
+c.G.1...1.G.c
+c...........c
+c.....{.....c
+c...........c
+c..2..B..2..c
+ccccc+++ccccc
+    ..@..
+ENDMAP
+
+###############################################################################
+# <<3>> Camelot mid-floor vaults (Camelot:1-3)
+###############################################################################
+
+default-depth: Camelot
+
+NAME:   camelot_jousting_gallery
+TAGS:   patrolling no_monster_gen
+WEIGHT: 15
+MONS:   knight errant, squire of camelot, grail cleric
+KMONS:  B = camelot war banner
+KFEAT:  B = floor
+: camelot_theme(_G)
+MAP
+ccccccccccccccc
+c...1..B..1...c
++..2.......2..+
+cG.....3.....Gc
++..2.......2..+
+c...1..B..1...c
+ccccccccccccccc
+ENDMAP
+
+NAME:   camelot_moat_bridge
+TAGS:   patrolling no_monster_gen
+WEIGHT: 12
+MONS:   paladin of the round / knight errant w:15, grail cleric, squire of camelot
+KMONS:  B = camelot war banner
+KFEAT:  B = floor
+KFEAT:  W = shallow_water
+KFEAT:  w = deep_water
+: camelot_theme(_G)
+MAP
+wwwwWWWWWWWwwww
+wwwWWcccccWWwww
+..+..c3*3c..+..
+..+2.1'B'1.2+..
+..+..c3*3c..+..
+wwwWWcccccWWwww
+wwwwWWWWWWWwwww
+ENDMAP
+
+###############################################################################
+# <<4>> Camelot:$ End Vault -- Arthur Pendragon's Throne Hall
+###############################################################################
+
+default-depth:
+
+NAME:   camelot_end_arthurs_throne
+TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
+PLACE:  Camelot:$
+ORIENT: float
+WEIGHT: 20
+MONS:   squire of camelot, knight errant, grail cleric
+MONS:   paladin of the round, round table champion
+KMONS:  A = Arthur Pendragon
+KMONS:  B = camelot war banner
+KFEAT:  B = floor
+KFEAT:  V = reforge_anvil
+KFEAT:  W = shallow_water
+KFEAT:  G = granite_statue
+: camelot_theme(_G)
+: camelot_throne_loot(_G)
+MAP
+ccccccccccccccccccccccccccc
+ccWWcccccccccccccccccccWWcc
+cWcc'$|...M...V....|*$'ccWc
+cWcc...................ccWc
+cWcc.G....5..A..5....G.ccWc
+cWcc...................ccWc
+cWcc...4.....B.....4...ccWc
+cWcc...................ccWc
+cWcc..3..G.......G..3..ccWc
+cWcc...................ccWc
+cWcc.2...B.......B...2.ccWc
+cWcc...................ccWc
+cWcc....1....2....1....ccWc
+cWccccccc+++++++++cccccccWc
+ccWWWWWWc.........cWWWWWWcc
+cccccccc+....1....+cccccccc
+        c...@@@...c
+ENDMAP

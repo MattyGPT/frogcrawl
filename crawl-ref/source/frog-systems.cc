@@ -138,7 +138,7 @@ bool frog_smash_altar(const coord_def &pos, bool interactive)
         return false;
     }
 
-    dungeon_terrain_changed(pos, DNGN_FLOOR);
+    dungeon_terrain_changed(pos, DNGN_SHATTERED_ALTAR);
     noisy(20, pos, MID_PLAYER);
 
     int64_t mask = you.props.exists(FROG_SMASHED_GODS_MASK_KEY)
@@ -772,11 +772,37 @@ void frog_place_reforge_anvil(const coord_def &pos)
 
 bool frog_is_reforge_anvil(const coord_def &pos)
 {
-    if (!in_bounds(pos) || !env.properties.exists(FROG_ANVILS_KEY))
+    if (!in_bounds(pos))
+        return false;
+    if (env.grid(pos) == DNGN_REFORGE_ANVIL)
+        return true;
+    if (!env.properties.exists(FROG_ANVILS_KEY))
         return false;
     const CrawlHashTable &anvils = env.properties[FROG_ANVILS_KEY].get_table();
     const string key = _anvil_coord_key(pos);
     return anvils.exists(key) && anvils[key].get_bool();
+}
+
+void frog_interact_reforge_anvil()
+{
+    item_def *target = you.weapon();
+    if (!target || (target->props.exists(FROG_REFORGED_KEY)
+                    && target->props[FROG_REFORGED_KEY].get_bool()))
+    {
+        target = you.body_armour();
+    }
+    if (!target)
+    {
+        mpr("Equip a weapon or body armour to reforge at the Reforge Anvil (500 gold).");
+        return;
+    }
+    if (yesno(make_stringf("Reforge %s at the Reforge Anvil for 500 gold?",
+                           target->name(DESC_YOUR).c_str()).c_str(),
+              false, 'n'))
+    {
+        if (frog_reforge_item(*target, 500))
+            you.turn_is_over = true;
+    }
 }
 
 bool frog_reforge_item(item_def &item, int gold_cost, int new_brand)

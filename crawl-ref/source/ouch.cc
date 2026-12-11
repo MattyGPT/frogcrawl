@@ -7,6 +7,8 @@
 
 #include "ouch.h"
 
+#include "frogcrawl.h"
+
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -1501,6 +1503,9 @@ void ouch(int dam, kill_method_type death_type, mid_t source, const char *aux,
         you.wake_up();
         return;
     }
+
+    if (you.species == SP_FAIRY && dam > 0)
+        dam = frog_fairy_gossamer_cap(dam);
 
     you.turn_damage += dam;
     if (you.damage_source != source)

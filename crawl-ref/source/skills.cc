@@ -2893,8 +2893,14 @@ int species_apt(skill_type skill, species_type species)
     const int pers_mod = (species == you.species)
                          ? frog_personality_skill_apt(frog_personality(), skill)
                          : 0;
+    const int dragon_mod = (species == SP_FROG_DRAGON
+                            && species == you.species
+                            && frog_dragon_aspect() != FROG_DRAGON_NONE
+                            && skill == frog_dragon_aspect_skill(frog_dragon_aspect()))
+                           ? 3 : 0;
     return max(UNUSABLE_SKILL, _spec_skills[species][skill]
                                + pers_mod
+                               + dragon_mod
                                - you.get_mutation_level(MUT_UNSKILLED));
 }
 

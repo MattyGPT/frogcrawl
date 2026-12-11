@@ -4174,3 +4174,88 @@ You hear the echoes of planets behind the deafening roar of stars as it
 approaches. It is the jaws of the abyss. It brings forth crawling chaos from
 within. It is the last sight you will ever see.
 %%%%
+squire of camelot
+
+A young armoured squire sworn to defend the halls of Camelot.
+%%%%
+knight errant
+
+A plate-clad knight of Camelot who charges boldly into melee combat.
+%%%%
+grail cleric
+
+A devout battle-priest of Camelot who bolsters knights and smites intruders.
+%%%%
+paladin of the round
+
+An elite holy knight of the Round Table clad in shining mail and warded against
+negative energy.
+%%%%
+round table champion
+
+A peerless veteran champion of Camelot, tempered against fire and frost.
+%%%%
+camelot war banner
+
+An enchanted war standard planted in stone that rallies nearby Camelot forces.
+%%%%
+Arthur Pendragon
+
+The legendary king of Camelot, master of the Round Table and keeper of the
+Reforge Anvil.
+%%%%
+thorn spriggan
+
+A swift woodland spriggan armed with barbed darts and druidic magic.
+%%%%
+bramble spider
+
+A venomous forest arachnid that lurks among the tangled canopy of the Witch-Wood.
+%%%%
+bog hag
+
+A cunning swamp witch who weaves hexes and summons briar allies.
+%%%%
+dire brood-weaver
+
+A massive venomous spider whose fangs shred resistance to poison.
+%%%%
+eldritch treant
+
+A towering ancient tree animated by eldritch magic; devastating in melee, yet
+vulnerable to fire.
+%%%%
+Gertrude
+
+The dread Witch of Dulritch, a powerful coven sorceress guarding the Bramble
+Rune of Zot.
+%%%%
+Shelob
+
+An ancient giant broodmother spider lurking within the deepest webs of the
+Witch-Wood.
+%%%%
+prism golem
+
+A heavy construct of living faceted crystal impervious to poison and negative
+energy.
+%%%%
+glass stalker
+
+A nearly invisible crystalline predator that hunts silently through transparent
+halls.
+%%%%
+refraction weaver
+
+A floating crystalline artificer that channels refracted arcane beams.
+%%%%
+ethereal dragon
+
+A shimmering translucent dragon capable of stalking invisibly through crystal
+chambers.
+%%%%
+The Diamond Dragon
+
+An ancient wyrm of flawless living diamond, guardian of the Crystal Rune of Zot
+and the legendary Diamond Edge.
+%%%%

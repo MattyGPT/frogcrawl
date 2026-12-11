@@ -1209,6 +1209,30 @@ POP_DEPTHS,
   {  1,  1,    5, FLAT, MONS_SHAPESHIFTER },
 },
 
+{ // Camelot
+  {  1,  3,  500, FLAT, MONS_SQUIRE_OF_CAMELOT },
+  {  1,  3,  450, FLAT, MONS_KNIGHT_ERRANT },
+  {  1,  3,  280, FLAT, MONS_GRAIL_CLERIC },
+  {  2,  3,  260, RISE, MONS_PALADIN_OF_THE_ROUND },
+  {  2,  3,  140, RISE, MONS_ROUND_TABLE_CHAMPION },
+  {  1,  3,   80, FLAT, MONS_CAMELOT_WAR_BANNER },
+},
+
+{ // Witch-Wood
+  {  1,  4,  500, FLAT, MONS_THORN_SPRIGGAN },
+  {  1,  4,  500, FLAT, MONS_BRAMBLE_SPIDER },
+  {  2,  4,  340, FLAT, MONS_BOG_HAG },
+  {  2,  4,  280, RISE, MONS_DIRE_BROOD_WEAVER },
+  {  3,  4,  220, RISE, MONS_ELDRITCH_TREANT },
+},
+
+{ // Crystal Castle
+  {  1,  3,  480, FLAT, MONS_PRISM_GOLEM },
+  {  1,  3,  440, FLAT, MONS_GLASS_STALKER },
+  {  1,  3,  340, RISE, MONS_REFRACTION_WEAVER },
+  {  2,  3,  240, RISE, MONS_ETHEREAL_DRAGON },
+},
+
 };
 
 COMPILE_CHECK(ARRAYSZ(population) == NUM_BRANCHES);
@@ -1365,6 +1389,9 @@ static const vector<pop_entry> population_water[] =
     GENERIC_WATER_POP, // Necropolis
     GENERIC_WATER_POP, // Gulch
     GENERIC_WATER_POP, // Xom Arena
+    GENERIC_WATER_POP, // Camelot
+    GENERIC_WATER_POP, // Witch-Wood
+    GENERIC_WATER_POP, // Crystal Castle
 };
 COMPILE_CHECK(ARRAYSZ(population_water) == NUM_BRANCHES);
 
@@ -1471,6 +1498,9 @@ static const vector<pop_entry> population_lava[] =
     GENERIC_LAVA_POP, // Necropolis
     GENERIC_LAVA_POP, // Gulch
     GENERIC_LAVA_POP, // Xom Arena
+    GENERIC_LAVA_POP, // Camelot
+    GENERIC_LAVA_POP, // Witch-Wood
+    GENERIC_LAVA_POP, // Crystal Castle
 };
 
 COMPILE_CHECK(ARRAYSZ(population_lava) == NUM_BRANCHES);

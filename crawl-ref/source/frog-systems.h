@@ -153,6 +153,7 @@ int frog_set_stab_pct();
 void frog_place_reforge_anvil(const coord_def &pos);
 bool frog_is_reforge_anvil(const coord_def &pos);
 bool frog_reforge_item(item_def &item, int gold_cost = 500, int new_brand = -1);
+void frog_interact_reforge_anvil();
 
 // 12. Wind-Up Telegraph & Slot-Suppression Primitives
 void frog_start_windup(monster &mon, const coord_def &target);

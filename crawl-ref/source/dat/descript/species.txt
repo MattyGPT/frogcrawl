@@ -133,3 +133,33 @@ Vine Stalker
 Frail symbionts, Vine Stalkers cannot regain health from potions. Their magical
 reserves absorb damage, and they pack a magic-restoring bite.
 %%%%
+Hydra
+
+Multi-headed aquatic predators that rely on savage unarmed bites instead of
+weapons or armour. Hydras grow additional heads as they gain experience and
+unlock extra amulet slots at XL 9 and XL 18.
+%%%%
+Goblin
+
+Small, nimble opportunists whose base attributes never rise on level-up.
+Goblins compensate with blazing aptitudes, +20% piety gain, and Scavenger's
+Eye at XL 7 (auto-identifying potions and scrolls and finding 15% more gold).
+%%%%
+Fairy
+
+Tiny, gossamer-winged fae with compact health protected by Gossamer Ward, which
+caps every incoming hit to 1-3 damage. Fairies cast level 1-4 spells for 1 less
+MP and excel at dodging, stealth, and arcane magic.
+%%%%
+Beholder
+
+Floating ocular horrors incapable of wielding weapons or wearing armour.
+Beholders wear up to six rings on their eyestalks alongside a central amulet
+and channel innate arcane aptitudes.
+%%%%
+Dragon
+
+Young wyrms that mature from Small hatchlings into Giant Elder Wyrms as they
+level, thickening their natural scales (+1 AC every 2 XL) and awakening into a
+Fire, Frost, Storm, or Shadow Wyrm aspect at XL 5.
+%%%%

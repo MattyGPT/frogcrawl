@@ -78,6 +78,9 @@ enum branch_type                // you.where_are_you
     BRANCH_GULCH,
     BRANCH_XOM_ARENA,
 #endif
+    BRANCH_CAMELOT,
+    BRANCH_WITCH_WOOD,
+    BRANCH_CRYSTAL_CASTLE,
     NUM_BRANCHES,
 
     GLOBAL_BRANCH_INFO = 127,

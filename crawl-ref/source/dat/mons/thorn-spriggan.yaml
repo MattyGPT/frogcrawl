@@ -1,0 +1,22 @@
+name: "thorn spriggan"
+enum: thorn_spriggan
+glyph: {char: "i", colour: lightgreen}
+flags: [see_invis, speaks, warm_blood]
+resists: {poison: 1}
+exp: 340
+species: spriggan
+will: 60
+attacks:
+ - {type: hit, damage: 17}
+hd: 8
+hp_10x: 420
+ac: 4
+ev: 20
+spells: spriggan_druid
+shout: shout
+intelligence: human
+speed: 12
+uses: weapons_armour
+size: little
+shape: humanoid
+tile: spriggan_druid

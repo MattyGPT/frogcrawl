@@ -1,0 +1,81 @@
+enum: SP_BEHOLDER
+create_enum: false
+monster: MONS_FLOATING_EYE
+name: Beholder
+short_name: Be
+adjective: Ocular
+genus: Eye
+difficulty: Advanced
+difficulty_priority: 30
+species_flags:
+  - no_hair
+  - no_feet
+  - no_ears
+aptitudes:
+  xp: -1
+  hp: -1
+  mp_mod: 3
+  wl: 6
+  fighting: -2
+  short_blades: False
+  long_blades: False
+  axes: False
+  maces_and_flails: False
+  polearms: False
+  staves: False
+  ranged weapons: False
+  throwing: False
+  armour: False
+  dodging: 1
+  stealth: 0
+  shields: False
+  unarmed_combat: -2
+  spellcasting: 3
+  conjurations: 3
+  hexes: 3
+  summoning: 1
+  forgecraft: 0
+  necromancy: 1
+  translocations: 2
+  shapeshifting: -3
+  fire_magic: 1
+  ice_magic: 1
+  air_magic: 1
+  earth_magic: 0
+  alchemy: 2
+  invocations: 0
+  evocations: 2
+size: medium
+str: 6
+int: 13
+dex: 8
+levelup_stat_frequency: 2
+levelup_stats:
+  - int
+mutations:
+  1:
+    MUT_FLOAT: 1
+    MUT_ACUTE_VISION: 1
+    MUT_NO_GRASPING: 1
+    MUT_NO_ARMOUR: 1
+fake_mutations:
+  - long: You cannot wield weapons or wear body armour, but your eyestalks can wear 6 rings alongside 1 central amulet.
+    short: six eyestalk rings
+  - long: "You channel innate ocular gazes as abilities: Central Gaze (XL 1), Telekinetic Eye (XL 5), Anti-Magic Gaze (XL 10), and Disintegration Ray (XL 16)."
+    short: eyestalk gazes
+recommended_jobs:
+  - conjurer
+  - mirror master
+  - hedge wizard
+  - enchanter
+  - fire elementalist
+  - ice elementalist
+  - alchemist
+  - summoner
+recommended_weapons:
+  - unarmed combat
+
+walking_verb: Float
+altar_action: gaze upon
+child_name: Eyeling
+orc_name: Beholorc

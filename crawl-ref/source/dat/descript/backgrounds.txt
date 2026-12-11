@@ -140,3 +140,14 @@ Warper
 Warpers start with a weapon of their choice, a scroll of blinking, darts of
 disjunction, and some Translocation spells in their library.
 %%%%
+Mirror-Master
+
+Mirror-Masters weave light, beams, and spatial translocation to outmanoeuvre
+their foes, starting with Searing Ray, Blink, Fulminant Prism, and Teleport
+Other.
+%%%%
+Noble
+
+Nobles descend into the Dungeon with balanced martial and arcane foundations
+and a generous purse of 320 gold pieces to outfit themselves at early shops.
+%%%%

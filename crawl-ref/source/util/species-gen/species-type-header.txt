@@ -81,5 +81,10 @@ enum species_type
     SP_POLTERGEIST,
     SP_REVENANT,
     SP_GALE_CENTAUR,
+    SP_HYDRA,
+    SP_GOBLIN,
+    SP_FAIRY,
+    SP_BEHOLDER,
+    SP_FROG_DRAGON,
 
     // Auto-generated enums start here

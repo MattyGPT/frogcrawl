@@ -351,7 +351,7 @@ static void _setup_tutorial_miscs()
     tutorial_init_hints();
 
     // No gold to begin with.
-    you.gold = 0;
+    you.gold = (you.char_class == JOB_NOBLE) ? 320 : 0;
 
     // Give them some mana to play around with.
     you.mp_max_adj += 2;

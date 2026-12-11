@@ -13,6 +13,7 @@
 #include "delay.h"
 #include "english.h" // conjugate_verb
 #include "env.h"
+#include "frogcrawl.h"
 #include "frog-systems.h"
 #include "god-abil.h"
 #include "god-conduct.h"
@@ -192,6 +193,9 @@ int count = 0;
         return 1;
 
     case SLOT_BARDING:
+        if (you.species == SP_FROG_DRAGON && you.experience_level < 7)
+            NO_SLOT("Your wyrm body is still too small to wear dragon barding (requires XL 7).")
+
         if (species::wears_barding(you.species))
             return 1;
 
@@ -208,6 +212,8 @@ int count = 0;
 
         if (you.has_mutation(MUT_FORMLESS))
             NO_SLOT("You don't have any shoulders.")
+        else if (you.species == SP_HYDRA)
+            return 1;
         else if (you.species == SP_OCTOPODE || you.has_mutation(MUT_NO_ARMOUR))
             NO_SLOT("You can't wear that.")
         else if (you.get_mutation_level(MUT_WEAKNESS_STINGER, false) >= 3)
@@ -223,6 +229,8 @@ int count = 0;
         int ring_count = 2;
         if (you.species == SP_OCTOPODE)
             ring_count = 8;
+        else if (you.species == SP_BEHOLDER)
+            ring_count = 6;
 
         if (you.has_mutation(MUT_MISSING_HAND))
             ring_count -= 1;
@@ -240,10 +248,14 @@ int count = 0;
         if (you.has_mutation(MUT_NO_JEWELLERY))
             NO_SLOT("You can't wear amulets.")
 
-        if (_use_slots(UNRAND_JUSTICARS_REGALIA, count_melded_unrands, count_items))
-            return 2;
-
-        return 1;
+        {
+            int amulet_count = 1;
+            if (you.species == SP_HYDRA)
+                amulet_count = frog_hydra_amulet_slots();
+            if (_use_slots(UNRAND_JUSTICARS_REGALIA, count_melded_unrands, count_items))
+                amulet_count += 1;
+            return amulet_count;
+        }
 
     case SLOT_GIZMO:
         if (you.species != SP_COGLIN)

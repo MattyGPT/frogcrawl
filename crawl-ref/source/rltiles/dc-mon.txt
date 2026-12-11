@@ -1660,3 +1660,11 @@ disguise_statue_imp MONS_DISGUISE_STATUE_IMP
 disguise_statue_mermaid MONS_DISGUISE_STATUE_MERMAID
 disguise_statue_sigmund MONS_DISGUISE_STATUE_SIGMUND
 disguise_statue_triangle MONS_DISGUISE_STATUE_TRIANGLE
+
+%sdir frogcrawl
+%rim 1
+arthur_pendragon MONS_ARTHUR_PENDRAGON
+diamond_dragon MONS_DIAMOND_DRAGON
+shelob MONS_SHELOB
+mirror_crystal MONS_MIRROR_CRYSTAL
+%rim 0

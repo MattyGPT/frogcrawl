@@ -1,0 +1,86 @@
+enum: SP_FROG_DRAGON
+create_enum: false
+monster: MONS_FIRE_DRAGON
+name: Dragon
+short_name: Wy
+adjective: Wyrmish
+genus: Dragon
+difficulty: Intermediate
+difficulty_priority: 25
+species_flags:
+  - barding
+  - no_hair
+  - no_ears
+aptitudes:
+  xp: -2
+  hp: 1
+  mp_mod: 1
+  wl: 4
+  fighting: 2
+  short_blades: False
+  long_blades: False
+  axes: False
+  maces_and_flails: False
+  polearms: False
+  staves: False
+  ranged weapons: False
+  throwing: False
+  armour: -1
+  dodging: -2
+  stealth: -3
+  shields: False
+  unarmed_combat: 2
+  spellcasting: 1
+  conjurations: 1
+  hexes: -1
+  summoning: 0
+  forgecraft: -2
+  necromancy: 0
+  translocations: -1
+  shapeshifting: -3
+  fire_magic: 1
+  ice_magic: 1
+  air_magic: 1
+  earth_magic: 0
+  alchemy: 0
+  invocations: 1
+  evocations: 0
+size: small
+str: 10
+int: 8
+dex: 6
+levelup_stat_frequency: 3
+levelup_stats:
+  - str
+  - int
+mutations:
+  1:
+    MUT_NO_GRASPING: 1
+    MUT_NO_ARMOUR: 1
+    MUT_CLAWS: 2
+    MUT_FANGS: 2
+    MUT_COLD_BLOODED: 1
+  12:
+    MUT_FLOAT: 1
+fake_mutations:
+  - long: Your body grows as you mature (Small -> Medium at XL 7 -> Large at XL 15 -> Giant at XL 22), gaining +1 natural scale AC every 2 XL and dragon barding access at XL 7.
+    short: draconic growth & scales
+  - long: At XL 5 you evolve into a Fire, Frost, Storm, or Shadow Wyrm (+3 aspect school aptitude and specialized elemental breath), upgrading to Great Wyrm Breath at XL 20.
+    short: aspect evolution (XL 5)
+  - long: At XL 12 you gain permanent flight and the Wing Buffet knockback ability.
+    short: dragon wings (XL 12)
+recommended_jobs:
+  - berserker
+  - monk
+  - fire elementalist
+  - ice elementalist
+  - air elementalist
+  - conjurer
+  - chaos knight
+recommended_weapons:
+  - unarmed combat
+
+walking_verb: Stalk
+altar_action: bow your snout before
+child_name: Hatchling
+orc_name: Wyrmorc

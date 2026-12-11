@@ -1,0 +1,20 @@
+name: "bramble spider"
+enum: bramble_spider
+glyph: {char: "s", colour: green}
+flags: [web_immune]
+resists: {poison: 1}
+exp: 460
+species: redback
+will: 40
+attacks:
+ - {type: bite, flavour: poison, damage: 22}
+hd: 10
+hp_10x: 620
+ac: 7
+ev: 14
+spells: jumping_spider
+intelligence: animal
+speed: 11
+size: small
+shape: arachnid
+tile: redback

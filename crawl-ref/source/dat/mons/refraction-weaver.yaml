@@ -1,0 +1,19 @@
+name: "refraction weaver"
+enum: refraction_weaver
+glyph: {char: "8", colour: cyan}
+flags: [see_invis, flies]
+resists: {elec: 1, poison: 3}
+exp: 1520
+holiness: [nonliving]
+will: 120
+attacks:
+ - {type: hit, damage: 24}
+hd: 16
+hp_10x: 1050
+ac: 10
+ev: 14
+spells: deep_elf_sorcerer
+intelligence: human
+size: medium
+shape: misc
+tile: mirror_crystal

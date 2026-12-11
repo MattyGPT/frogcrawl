@@ -65,6 +65,7 @@
 #include "tile-env.h"
 #include "errors.h"
 #include "evoke.h"
+#include "frog-systems.h"
 #include "fight.h"
 #include "files.h"
 #include "fineff.h"
@@ -1368,12 +1369,14 @@ static bool _can_take_stairs(dungeon_feature_type ftype, bool down,
 {
     // Up and down both work for shops, portals, and altars.
     if (ftype == DNGN_ENTER_SHOP || feat_is_altar(ftype)
-        || ftype == DNGN_PURIFIED_MUTATION_CATALYST)
+        || ftype == DNGN_PURIFIED_MUTATION_CATALYST
+        || ftype == DNGN_REFORGE_ANVIL)
     {
         if (crawl_state.doing_prev_cmd_again)
         {
             mprf("You can't repeat %s actions.",
-                ftype == DNGN_ENTER_SHOP ? "shop" : "altar");
+                ftype == DNGN_ENTER_SHOP ? "shop"
+                : ftype == DNGN_REFORGE_ANVIL ? "anvil" : "altar");
             crawl_state.cancel_cmd_all();
         }
         else if (you.berserk())
@@ -1382,6 +1385,8 @@ static bool _can_take_stairs(dungeon_feature_type ftype, bool down,
             shop();
         else if (ftype == DNGN_PURIFIED_MUTATION_CATALYST)
             use_mutation_catalyst();
+        else if (ftype == DNGN_REFORGE_ANVIL)
+            frog_interact_reforge_anvil();
         else
             try_god_conversion(feat_altar_god(ftype));
         // Even though we may have "succeeded", return false so we don't keep
