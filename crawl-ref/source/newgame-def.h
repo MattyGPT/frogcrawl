@@ -4,6 +4,7 @@
 #include <vector>
 #include <cstdint>
 
+#include "frogcrawl.h"
 #include "game-type.h"
 #include "item-prop-enum.h"
 #include "job-type.h"
@@ -29,6 +30,8 @@ struct newgame_def
             && species == other.species
             && job == other.job
             && weapon == other.weapon
+            && personality == other.personality
+            && world_preset == other.world_preset
             && fully_random == other.fully_random;
     }
 
@@ -60,6 +63,8 @@ struct newgame_def
     job_type job;
 
     weapon_type weapon;
+    frog_personality_type personality;
+    frog_world_preset_type world_preset;
 
     // Only relevant for character choice, where the entire
     // character was randomly picked in one step.

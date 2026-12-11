@@ -12,6 +12,7 @@
 #include "coordit.h" // rectangle_iterator
 #include "database.h" // getSpeakString
 #include "delay.h" // interrupt_activity
+#include "frogcrawl.h"
 #include "god-passive.h"
 #include "items.h" // stack_iterator
 #include "item-prop.h"
@@ -64,7 +65,8 @@ static int& _zot_clock()
 
 static bool _zot_clock_active_in(branch_type br)
 {
-    return br != BRANCH_ABYSS && !zot_immune() && !crawl_state.game_is_sprint();
+    return br != BRANCH_ABYSS && !zot_immune() && !crawl_state.game_is_sprint()
+           && frog_zot_clock() != FROG_ZOT_OFF;
 }
 
 // Is the zot clock running, or is it paused or stopped altogether?
@@ -81,7 +83,11 @@ bool zot_immune()
 
 int turns_until_zot_in(branch_type br)
 {
-    const int aut = (MAX_ZOT_CLOCK - _zot_clock_for(br));
+    int aut = (MAX_ZOT_CLOCK - _zot_clock_for(br));
+    if (frog_zot_clock() == FROG_ZOT_RELAXED)
+        aut *= 2;
+    if (frog_personality() == PERS_HASTY)
+        aut = aut * 5 / 6;
     if (have_passive(passive_t::slow_zot))
         return aut * 3 / (2 * BASELINE_DELAY);
     return aut / BASELINE_DELAY;
@@ -173,9 +179,14 @@ void decr_zot_clock(bool extra_life)
 
 static int _added_zot_time()
 {
+    int t = you.time_taken;
     if (have_passive(passive_t::slow_zot))
-        return div_rand_round(you.time_taken * 2, 3);
-    return you.time_taken;
+        t = div_rand_round(t * 2, 3);
+    if (frog_zot_clock() == FROG_ZOT_RELAXED)
+        t = div_rand_round(t, 2);
+    if (frog_personality() == PERS_HASTY)
+        t = div_rand_round(t * 6, 5);
+    return t;
 }
 
 void incr_zot_clock()

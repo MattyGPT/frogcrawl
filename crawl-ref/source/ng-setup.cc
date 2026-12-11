@@ -6,6 +6,7 @@
 #include "dungeon.h"
 #include "end.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "god-companions.h"
 #include "hints.h"
 #include "invent.h"
@@ -569,6 +570,17 @@ static void _setup_generic(const newgame_def& ng,
     you.species    = ng.species;
     you.char_class = ng.job;
 
+    const frog_personality_type chosen_pers =
+        (ng.personality != PERS_UNKNOWN && ng.personality != PERS_RANDOM)
+            ? ng.personality
+            : PERS_ORDINARY;
+    set_frog_personality(chosen_pers);
+    set_frog_world_preset(ng.world_preset);
+    set_frog_aoo_enabled(Options.frog_aoo_mode);
+    set_frog_zot_clock(str_to_frog_zot_clock(Options.frog_zot_clock));
+    set_frog_flavor_mode(str_to_frog_flavor_mode(Options.frog_flavor_mode));
+    set_frog_coffee_break(Options.frog_coffee_break);
+
     you.chr_class_name = get_job_name(you.char_class);
 
     species_stat_init(you.species);     // must be down here {dlb}
@@ -579,9 +591,24 @@ static void _setup_generic(const newgame_def& ng,
 
     job_stat_init(you.char_class);
 
+    {
+        const frog_personality_def &pdef = get_frog_personality_def(chosen_pers);
+        you.base_stats[STAT_STR] = max<int8_t>(1,
+            static_cast<int>(you.base_stats[STAT_STR]) + pdef.str_mod);
+        you.base_stats[STAT_INT] = max<int8_t>(1,
+            static_cast<int>(you.base_stats[STAT_INT]) + pdef.int_mod);
+        you.base_stats[STAT_DEX] = max<int8_t>(1,
+            static_cast<int>(you.base_stats[STAT_DEX]) + pdef.dex_mod);
+    }
+
     _unfocus_stats();
 
     give_basic_mutations(you.species);
+    if (chosen_pers == PERS_CHAOTIC)
+    {
+        you.mutation[MUT_WILD_MAGIC] += 1;
+        you.innate_mutation[MUT_WILD_MAGIC] += 1;
+    }
 
     // This function depends on stats and mutations being finalised.
     give_items_skills(ng);

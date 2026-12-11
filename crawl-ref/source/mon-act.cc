@@ -23,6 +23,7 @@
 #include "english.h" // apostrophise
 #include "fight.h"
 #include "fineff.h"
+#include "frogcrawl.h"
 #include "ghost.h"
 #include "god-abil.h" // GOZAG_GOLD_AURA_KEY
 #include "god-companions.h"
@@ -3765,6 +3766,9 @@ static void _launch_opportunity_attack(monster& mons)
 
 static void _maybe_launch_opportunity_attack(monster &mon, coord_def orig_pos)
 {
+    if (!frog_aoo_enabled())
+        return;
+
     if (!mon.alive() || !crawl_state.potential_pursuers.count(&mon))
         return;
 

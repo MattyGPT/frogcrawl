@@ -39,6 +39,7 @@
 #include "exercise.h"
 #include "files.h"
 #include "fineff.h"
+#include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-conduct.h"
 #include "god-passive.h"
@@ -1463,6 +1464,8 @@ int player_regen()
 
     // Before applying other effects, make sure that there's something
     // to heal.
+    if (frog_personality() == PERS_PATIENT)
+        rr = rr * 120 / 100;
     rr = max(1, rr);
 
     if (you.duration[DUR_SICKNESS]
@@ -2124,6 +2127,11 @@ int player_movement_speed(bool check_terrain, bool include_temp, int scale)
 
     if (you.form == transformation::fortress_crab)
         mv = mv * 13 / 10;
+
+    if (frog_personality() == PERS_HASTY)
+        mv = mv * 9 / 10;
+    else if (frog_personality() == PERS_PATIENT)
+        mv = mv * 11 / 10;
 
     if (include_temp && you.duration[DUR_FROZEN])
         mv = div_rand_round(mv * 3, 2);
@@ -2951,6 +2959,10 @@ unsigned int gain_exp(unsigned int exp_gained)
     if (crawl_state.game_is_arena())
         return 0;
 
+    const int xp_pct = frog_xp_scale_pct();
+    if (xp_pct != 100)
+        exp_gained = div_rand_round(exp_gained * xp_pct, 100);
+
     you.experience_pool += exp_gained;
 
     if (player_under_penance(GOD_HEPLIAKLQANA))
@@ -2984,7 +2996,10 @@ void apply_exp()
         scaled_xp = sprint_modify_exp(scaled_xp);
 
     // xp-gated effects that use sprint inflation
-    _recharge_xp_evokers(scaled_xp);
+    const unsigned int evoker_xp = frog_personality() == PERS_SHREWD
+        ? div_rand_round(scaled_xp * 110, 100)
+        : scaled_xp;
+    _recharge_xp_evokers(evoker_xp);
     _reduce_abyss_xp_timer(scaled_xp);
     _handle_hp_drain(scaled_xp);
     _handle_banes(scaled_xp);
@@ -4511,6 +4526,9 @@ int get_real_hp(bool trans, bool drained)
     hitp *= 100 + you.attribute[ATTR_DIVINE_VIGOUR] * 5;
     hitp /= 100;
 
+    hitp *= 100 + frog_personality_hp_pct(frog_personality());
+    hitp /= 100;
+
     if (trans)
         hitp = get_form()->mult_hp(hitp);
 
@@ -4555,6 +4573,9 @@ int get_real_mp(bool include_items)
     enp += get_form()->max_mp_bonus();
 
     enp *= 100 + you.attribute[ATTR_DIVINE_VIGOUR] * 5;
+    enp /= 100;
+
+    enp *= 100 + frog_personality_mp_pct(frog_personality());
     enp /= 100;
 
     if (include_items && you.wearing_ego(OBJ_WEAPONS, SPWPN_ANTIMAGIC))
@@ -6484,7 +6505,8 @@ int player::unadjusted_body_armour_penalty(bool archery) const
 
     // PARM_EVASION is always less than or equal to 0
     return max(0, -property(*body_armour, PARM_EVASION) / 10 / rfactor
-                  - get_mutation_level(MUT_STURDY_FRAME) * 2);
+                  - get_mutation_level(MUT_STURDY_FRAME) * 2
+                  - (frog_personality() == PERS_MIGHTY ? 1 : 0));
 }
 
 /**
@@ -6924,6 +6946,9 @@ int player::armour_class_scaled(int scale) const
 
     AC += sanguine_armour_bonus();
 
+    if (frog_personality() == PERS_PATIENT)
+        AC += 200;
+
     return AC * scale / 100;
 }
 
@@ -6990,6 +7015,8 @@ int player::evasion(bool include_temp, const actor* act) const
 int player::evasion_scaled(int scale, bool include_temp, const actor* act) const
 {
     int base_evasion = _player_evasion(scale, include_temp);
+    if (frog_personality() == PERS_LUCKY)
+        base_evasion = base_evasion * 105 / 100;
 
     const bool attacker_invis = act && !act->visible_to(this);
     const int invis_penalty
@@ -7453,6 +7480,11 @@ int player_willpower(bool include_temp, bool items)
     rm += WL_PIP * you.get_mutation_level(MUT_STRONG_WILLED);
     rm += WL_PIP * you.get_mutation_level(MUT_DEMONIC_WILL);
     rm -= WL_PIP * you.get_mutation_level(MUT_WEAK_WILLED);
+
+    if (frog_personality() == PERS_PATIENT)
+        rm += WL_PIP;
+    else if (frog_personality() == PERS_HASTY && you.experience_level < 12)
+        rm -= WL_PIP;
 
     if (you.form == you.default_form || include_temp)
         rm += get_form()->will_bonus();

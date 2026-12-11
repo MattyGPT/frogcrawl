@@ -493,7 +493,7 @@ default-depth: Lair
 # Directly place a decorative vault 25% of the time on the last few floors.
 NAME:    lair_decor
 TAGS:    no_dump extra allow_dup nolayout_encompass luniq
-DEPTH:   Lair:4-5
+DEPTH:   Lair:3-4
 CHANCE:  25%
 {{
   local c = 1

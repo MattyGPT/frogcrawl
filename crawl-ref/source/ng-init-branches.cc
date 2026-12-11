@@ -4,6 +4,7 @@
 #include "ng-init-branches.h"
 
 #include "branch.h"
+#include "frogcrawl.h"
 #include "random.h"
 #include "state.h"
 
@@ -39,7 +40,32 @@ FixedVector<level_id, NUM_BRANCHES> create_brentry()
     }
 
     for (branch_iterator it; it; ++it)
-        brdepth[it->id] = it->numlevels;
+    {
+        int depth = it->numlevels;
+        if (frog_coffee_break() && depth > 2)
+        {
+            switch (it->id)
+            {
+            case BRANCH_SWAMP:
+            case BRANCH_SHOALS:
+            case BRANCH_SNAKE:
+            case BRANCH_SPIDER:
+            case BRANCH_ELF:
+            case BRANCH_CRYPT:
+            case BRANCH_TOMB:
+                depth = 2;
+                break;
+            case BRANCH_SLIME:
+            case BRANCH_DEPTHS:
+            case BRANCH_ZOT:
+                depth = 3;
+                break;
+            default:
+                break;
+            }
+        }
+        brdepth[it->id] = depth;
+    }
 
     return candidate_brentry;
 }

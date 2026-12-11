@@ -41,6 +41,7 @@
 #include "explore-greedy-options.h"
 #include "explore-stop-options.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "game-options.h"
 #include "ghost.h"
 #include "invent.h"
@@ -583,6 +584,12 @@ const vector<GameOption*> game_options::build_options_list()
         new BoolGameOption(SIMPLE_NAME(always_show_zot), false),
         new BoolGameOption(SIMPLE_NAME(always_show_gems), false),
         new BoolGameOption(SIMPLE_NAME(more_gem_info), false),
+        new StringGameOption(frog_personality, {"frog_personality", "personality"}, ""),
+        new StringGameOption(SIMPLE_NAME(frog_world_preset), "curated"),
+        new BoolGameOption(SIMPLE_NAME(frog_aoo_mode), true),
+        new StringGameOption(SIMPLE_NAME(frog_zot_clock), "standard"),
+        new StringGameOption(SIMPLE_NAME(frog_flavor_mode), "curated"),
+        new BoolGameOption(SIMPLE_NAME(frog_coffee_break), false),
         new BoolGameOption(SIMPLE_NAME(darken_beyond_range), true),
         new BoolGameOption(SIMPLE_NAME(show_blood), true),
         new ListGameOption<string>(ON_SET_NAME(use_animations),
@@ -2519,6 +2526,8 @@ void newgame_def::write_prefs(FILE *f) const
         fprintf(f, "background = %s\n", _job_to_str(job).c_str());
     if (weapon != WPN_UNKNOWN)
         fprintf(f, "weapon = %s\n", _weapon_to_str(weapon).c_str());
+    if (personality != PERS_UNKNOWN)
+        fprintf(f, "frog_personality = %s\n", frog_personality_name(personality).c_str());
     if (seed != 0)
         fprintf(f, "game_seed = %" PRIu64 "\n", seed);
     fprintf(f, "fully_random = %s\n", fully_random ? "yes" : "no");

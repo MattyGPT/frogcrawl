@@ -33,6 +33,7 @@
 #include "english.h"
 #include "env.h"
 #include "fineff.h"
+#include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-companions.h"
 #include "god-conduct.h"
@@ -2592,6 +2593,9 @@ bool gain_piety(int original_gain, int denominator, bool should_scale_piety)
 
     if (crawl_state.game_is_sprint() && should_scale_piety)
         pgn = sprint_modify_piety(pgn);
+
+    if (should_scale_piety && frog_personality() == PERS_PIOUS)
+        pgn = div_rand_round(pgn * 125, 100);
 
     pgn = div_rand_round(pgn, denominator);
     while (pgn-- > 0)

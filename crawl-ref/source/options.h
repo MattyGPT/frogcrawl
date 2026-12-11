@@ -589,6 +589,14 @@ public:
     bool        always_show_gems; // Whether to always show gem timers
     bool        more_gem_info;    // Whether to show gems breaking
 
+    // FrogCrawl birth & world options
+    string      frog_personality;  // Default personality ("ordinary", "mighty", ...)
+    string      frog_world_preset; // "curated" | "frog_forward" | "grand_atlas"
+    bool        frog_aoo_mode;     // Attacks of opportunity enabled
+    string      frog_zot_clock;    // "standard" | "relaxed" | "off"
+    string      frog_flavor_mode;  // "curated" | "parody"
+    bool        frog_coffee_break; // 1.5x XP & condensed sub-branch depths
+
 #ifdef USE_TILE_WEB
     vector<object_class_type> action_panel;   // types of items to show on the panel
     vector<text_pattern> action_panel_filter; // what should be filtered out

@@ -19,6 +19,7 @@
 #include "english.h"
 #include "env.h"
 #include "exercise.h"
+#include "frogcrawl.h"
 #include "ghost.h"
 #include "god-passive.h"
 #include "hints.h"
@@ -847,6 +848,9 @@ bool noisy(int original_loudness, const coord_def& where,
         if (you.unrand_equipped(UNRAND_THIEF))
             adj_loudness = div_rand_round(adj_loudness, 2);
     }
+
+    if (who == MID_PLAYER && frog_personality() == PERS_SNEAKY)
+        adj_loudness = max(1, div_rand_round(adj_loudness * 80, 100));
 
     dprf(DIAG_NOISE, "Noise %d (orig: %d; ambient: %d) at pos(%d,%d)",
          adj_loudness, original_loudness, ambient, where.x, where.y);
