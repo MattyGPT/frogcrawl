@@ -49,6 +49,42 @@ def find_game_info(socket_dir, socket_file):
             break
     return game_info
 
+_client_static_digests = {}
+
+def _get_client_static_digest(static_dir):
+    abs_dir = os.path.abspath(static_dir)
+    digest = _client_static_digests.get(abs_dir)
+    if digest is not None:
+        return digest
+
+    h = hashlib.sha1()
+    if os.path.isdir(abs_dir):
+        entries = []
+        for root, dirs, files in os.walk(abs_dir):
+            dirs.sort()
+            for fname in sorted(files):
+                full = os.path.join(root, fname)
+                rel = os.path.relpath(full, abs_dir).replace(os.sep, "/")
+                entries.append((rel, full))
+        entries.sort()
+        for rel, full in entries:
+            h.update(utf8(rel))
+            h.update(b"\0")
+            try:
+                with open(full, "rb") as fh:
+                    while True:
+                        chunk = fh.read(65536)
+                        if not chunk:
+                            break
+                        h.update(chunk)
+            except OSError:
+                pass
+            h.update(b"\0")
+
+    digest = h.hexdigest()
+    _client_static_digests[abs_dir] = digest
+    return digest
+
 def handle_new_socket(path, event):
     dirname, filename = os.path.split(path)
     if ":" not in filename or not filename.endswith(".sock"): return
@@ -600,12 +636,13 @@ class CrawlProcessHandlerBase(object):
                                            self.username)
 
     def _send_client(self, watcher):
+        static_path = os.path.join(self.client_path, "static")
         h = hashlib.sha1(utf8(os.path.abspath(self.client_path)))
+        h.update(utf8(_get_client_static_digest(static_path)))
         if self.crawl_version:
             h.update(utf8(self.crawl_version))
         v = h.hexdigest()
-        GameDataHandler.add_version(v,
-                                    os.path.join(self.client_path, "static"))
+        GameDataHandler.add_version(v, static_path)
 
         templ_path = os.path.join(self.client_path, "templates")
         loader = DynamicTemplateLoader.get(templ_path)

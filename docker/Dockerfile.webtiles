@@ -35,10 +35,6 @@ RUN echo "${FROGCRAWL_VERSION}" > /src/crawl-ref/source/util/release_ver \
 WORKDIR /src/crawl-ref/source
 RUN FROGCRAWL_RELEASE_VER="${FROGCRAWL_VERSION}" make -j"$(nproc)" -o webserver/webtiles/version.txt WEBTILES=1 USE_DGAMELAUNCH=1
 
-RUN mkdir -p /tmp/builddb-dir \
-  && TERM=dumb ./crawl -dir /tmp/builddb-dir -builddb \
-  && rm -rf /tmp/builddb-dir
-
 
 FROM debian:bookworm-slim AS runtime
 
@@ -76,6 +72,14 @@ COPY --from=builder /src/crawl-ref/source/webserver /opt/frogcrawl/crawl-ref/sou
 COPY --from=builder /src/crawl-ref/source/util/webtiles-init-player.sh /opt/frogcrawl/crawl-ref/source/util/webtiles-init-player.sh
 COPY --from=builder /src/crawl-ref/settings /opt/frogcrawl/crawl-ref/settings
 COPY --from=builder /src/crawl-ref/docs /opt/frogcrawl/crawl-ref/docs
+COPY docker/webtiles-entrypoint.sh /opt/frogcrawl/webtiles-entrypoint.sh
+
+# Pre-build versioned SQLite text DBs & compiled .des vault caches inside the runtime
+# image (matching final dat/ mtimes) so container boot seeds every game slot in ~0.3s
+# instead of blocking the first player after each release for 10-15s.
+RUN mkdir -p /opt/frogcrawl/prebuilt-cache \
+  && TERM=dumb ./crawl -dir /opt/frogcrawl/prebuilt-cache -builddb \
+  && chmod +x /opt/frogcrawl/webtiles-entrypoint.sh
 
 # Serve only FrogCrawl game slots from games.d/frogcrawl.yaml in the container lobby,
 # and symlink all writable runtime dirs into /var/lib/frogcrawl for read_only: true safety.
@@ -104,4 +108,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)" || exit 1
 
-CMD ["python3", "webserver/server.py"]
+CMD ["/opt/frogcrawl/webtiles-entrypoint.sh"]

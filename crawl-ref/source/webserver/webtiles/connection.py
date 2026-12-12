@@ -28,11 +28,23 @@ class WebtilesSocketConnection(object):
         self.username = ""
 
         self.msg_buffer = None
+        self._connect_attempts = 0
+        self._connect_timeout = None
 
     def connect(self, primary = True):
+        self._connect_timeout = None
         if not os.path.exists(self.crawl_socketpath):
-            # Wait until the socket exists
-            IOLoop.current().add_timeout(time.time() + 1, self.connect)
+            # Wait until the socket exists (fast stepped backoff so newly
+            # spawned crawl processes attach in ~50ms instead of sleeping 1s).
+            self._connect_attempts += 1
+            if self._connect_attempts <= 20:
+                delay = 0.05
+            elif self._connect_attempts <= 32:
+                delay = 0.25
+            else:
+                delay = 1.0
+            self._connect_timeout = IOLoop.current().add_timeout(
+                time.time() + delay, lambda: self.connect(primary))
             return
 
         self.socket = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
@@ -123,6 +135,9 @@ class WebtilesSocketConnection(object):
             self.logger.warning("Slow socket send: " + str(end - start))
 
     def close(self):
+        if self._connect_timeout is not None:
+            IOLoop.current().remove_timeout(self._connect_timeout)
+            self._connect_timeout = None
         if self.socket:
             IOLoop.current().remove_handler(self.socket.fileno())
             self.socket.close()

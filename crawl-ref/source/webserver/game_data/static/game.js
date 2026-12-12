@@ -103,6 +103,7 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
         layout_parameters = params;
 
         var state = ui_state;
+        var was_loading = (state === -1 && !client.in_game());
         set_ui_state(enums.ui.NORMAL);
 
         // Determine width of stats area
@@ -150,8 +151,11 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
         $("#monster_list").width(stat_width_px);
         $("#mobile_input input").width(remaining_width-12); // 2*padding+2*border
 
-        // Go back to the old layer
+        // Go back to the old layer (keep #loader welcome art up until the
+        // first real UI state or popup arrives, avoiding an empty-HUD flash).
         set_ui_state(state);
+        if (state === -1)
+            client.set_layer(was_loading ? "loader" : "crt");
 
         // Update the view
         display.invalidate(true);

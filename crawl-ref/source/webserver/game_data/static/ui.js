@@ -143,6 +143,9 @@ function ($, comm, client, options, focus_trap) {
 
     function show_popup(id, centred, generation_id)
     {
+        if (client.in_game && !client.in_game())
+            client.set_layer("crt");
+
         var $ui_stack = $("#ui-stack");
         var elem = $(id);
         var ephemeral = elem.parent().length === 0;
