@@ -1,0 +1,59 @@
+<yellow>What's New in FrogCrawl (Built on DCSS 0.35.0)</yellow>
+
+FrogCrawl is a GPLv2+ expansion of Dungeon Crawl Stone Soup 0.35.0 that fuses
+DCSS's razor-sharp tactical engine with FrogComposband's multi-floor worlds,
+build freedom, Kimchi/BCadrenCrawl combat systems, and CrawlBand's sibling
+ecosystem (https://crawlband.org/frogcrawl).
+
+<h>1. 19 New Frog Branches Across 6 Tiers (57 Branches Total)</h>
+  - <w>Tier 1-2 (Early / Mid):</w> Icky Cave, Tidal Cave, Troll Cave, Camelot
+    (Arthur Pendragon), Witch-Wood (Baba Yaga), Crystal Castle (Crystal
+    Golem), Snow Castle (Oberon), Lonely Mountain (Smaug & Arkenstone).
+  - <w>Tier 4 (Late / Pre-Zot):</w> Anti-Magic Cave (2x spell MP), Dark Cave
+    (4-tile LOS cap), Dragon's Lair (Ancalagon & Wyrm Rune), plus 7 timed
+    portals (incl. optional Parody portals: Godzilla & Disaster Area).
+  - <w>Tier 5-6 (Extended & Post-Zot):</w> Numenor, R'lyeh (Great Cthulhu),
+    4 Mythic Pantheons off Depths:4 (Olympus, Asgard, Pyramidal Mound,
+    Mount Meru -- 2-of-4 curated rotation), Prestige Portals (Frog Hell /
+    Lucifer & Heaven / Metatron), and the Post-Zot <w>Throne of Chaos</w>
+    (gated by the Orb or 5+ Runes -- defeat the Serpent of Chaos for the
+    persisted <yellow>Serpent Slayer</yellow> crown!).
+
+<h>2. Expanded Builds: 35 Species x 10 Personalities x 32 Backgrounds</h>
+  - <w>8 New Frog Species:</w> Dragon (evolving size & breath aspects), Hydra
+    (multi-head scaling & amulet slots), Fairy (gossamer damage cap),
+    Beholder (6 ring slots & gaze), Tonberry (relentless grudge blade),
+    Two-Headed Ogre (2 amulets & dual-wield), Silent Spectre (radius-3
+    silence aura & silent casting), and <w>Possessor</w> (invariant-safe
+    Corpse Possession overlay with lethal vessel ejection!).
+  - <w>10 Birth Personalities:</w> Ordinary, Mighty, Shrewd, Hasty, Patient,
+    Sneaky, Pious, Chaotic, Lucky, and Fragile.
+  - <w>5 New Backgrounds:</w> Mirror-Master (4 bespoke spatial reflection
+    spells: Place Arcane Mirror, Mirror Shard Beam, Refracted Blink,
+    Shatter Mirrors), Rune-Knight, Merchant, Priest, and Magic-Eater.
+
+<h>3. Gods, Altar Smashing & Relics</h>
+  - <w>28 Deities (Zero Piety Decay):</w> Includes <w>Pakellas</w> (evoker
+    artificer), <w>Bahamut & Tiamat</w> (Twin Dragon Gods with Draconic
+    Scales, Breath Attunement, Dragonkin, Wing Surge & Twin Breath Nova),
+    <w>Ritual Kikubaaqudgha</w> (Blood Sublimation & Corpse Ritual), and
+    <w>Twisted Yredelemnul</w> (customizable permanent Abomination pet).
+  - <w>Altar Smashing:</w> Atheists and rival zealots can smash altars for
+    tactical rewards and wrathful consequences.
+  - <w>Combat & Gear Systems:</w> Dual-Wielding (with offhand delay), 6
+    Branded Staves, 4 Artifact Sets with active set bonuses, Reforging
+    Anvils, and live <w>equip_sim_diff</w> deltas (AC/EV/SH/delay/spell
+    fail/resists) when inspecting any unequipped item!
+
+<h>4. 16 Playable Sprints & Modern UX</h>
+  - Includes all classic Sprints plus FrogCrawl originals: Crucible Draft,
+    Apex Evolution, R'lyeh Rising, Forge of Sets (XV), and Ziggurat Blitz
+    (XVI).
+  - WebTiles adds structured Combat Juice & opt-in CC0 Procedural SFX
+    (<w>Alt+J</w> / <w>Alt+A</w>), zero-overlap HUD, and a Visual RC Editor.
+  - Customize World Presets, Zot Clock, AoO, Coffee-Break mode, and
+    modifiers via <w>init.txt</w> or the upcoming <w>FrogCrawl Settings</w>
+    screen.
+
+Press <w>Esc</w> or <w>Space</w> to return. Full Compendium & Hall of Fame:
+https://crawlband.org/frogcrawl  |  https://crawlband.org/catalog?game=frogcrawl

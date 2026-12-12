@@ -8,14 +8,18 @@
 #include "frogcrawl.h"
 
 #include "branch.h"
+#include "files.h"
 #include "hiscores.h"
 #include "items.h"
 #include "message.h"
 #include "options.h"
 #include "orb.h"
 #include "player.h"
+#include "scroller.h"
 #include "skills.h"
 #include "stringutil.h"
+#include "syscalls.h"
+#include "version.h"
 #ifdef USE_TILE_WEB
 #include "tileweb.h"
 #endif
@@ -670,4 +674,46 @@ void frog_emit_web_fx(const char *kind, const coord_def &pos,
     UNUSED(val);
     UNUSED(detail);
 #endif
+}
+
+static string _load_frogcrawl_guide_text()
+{
+    const string path = datafile_path("descript/frogcrawl_guide.txt", false);
+    if (!path.empty())
+    {
+        FILE *fp = fopen_u(path.c_str(), "r");
+        if (fp)
+        {
+            string body;
+            char buf[4096];
+            while (size_t n = fread(buf, 1, sizeof(buf), fp))
+                body.append(buf, n);
+            fclose(fp);
+            if (!body.empty())
+                return body;
+        }
+    }
+
+    return make_stringf(
+        "<yellow>%s %s (based on DCSS %s)</yellow>\n\n"
+        "FrogCrawl expands Dungeon Crawl Stone Soup %s with 19 Frog branches "
+        "across 6 tiers, 8 new species (incl. Possessor), 10 Birth "
+        "Personalities, 5 new backgrounds (incl. Mirror-Master with 4 "
+        "reflection spells), Pakellas, Bahamut & Tiamat, Ritual Kiku, Twisted "
+        "Yredelemnul, Altar Smashing, Dual-Wielding, 4 Artifact Sets & "
+        "Reforging, live equip_sim_diff, and 16 Sprints.\n\n"
+        "See https://crawlband.org/frogcrawl for the full Compendium.",
+        CRAWL, Version::Long, CRAWL_UPSTREAM_BASE, CRAWL_UPSTREAM_BASE);
+}
+
+void show_frogcrawl_guide()
+{
+    formatted_scroller fs(FS_PREWRAPPED_TEXT | FS_EASY_EXIT);
+    fs.set_tag("frogcrawl_guide");
+    fs.set_title(formatted_string::parse_string(
+        make_stringf("<yellow>What's New in %s %s (DCSS %s Base)</yellow>",
+                     CRAWL, Version::Long, CRAWL_UPSTREAM_BASE)));
+    fs.add_formatted_string(
+        formatted_string::parse_string(_load_frogcrawl_guide_text()));
+    fs.show();
 }

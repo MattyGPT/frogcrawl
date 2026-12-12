@@ -251,13 +251,13 @@ def strip_c_comments(text: str) -> str:
 
 
 def detect_version(source_dir: Path) -> str:
-    """Read DCSS/FrogCrawl version tag from util/release_ver or git describe."""
+    """Read FrogCrawl version tag from util/release_ver or default to 1.4.0."""
     for candidate in [source_dir / "util" / "release_ver", source_dir.parent.parent / "VERSION"]:
         if candidate.is_file():
             val = candidate.read_text(encoding="utf-8", errors="replace").strip()
             if val:
                 return val
-    return "0.35.0-frogcrawl"
+    return "1.4.0"
 
 
 def parse_branches(source_dir: Path) -> list[dict]:
@@ -759,6 +759,7 @@ def main() -> int:
     summary = {
         "game": "frogcrawl",
         "version": version,
+        "upstream_base": "0.35.0",
         "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "counts": {
             "branches": len(branches),

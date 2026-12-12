@@ -162,3 +162,6 @@ void frog_mark_serpent_slayer();
 // v0.3 Structured WebTiles combat juice & procedural SFX emitter.
 void frog_emit_web_fx(const char *kind, const coord_def &pos,
                       int val = 0, const char *detail = nullptr);
+
+// v1.4 In-game "What's New in FrogCrawl" overview scroller.
+void show_frogcrawl_guide();

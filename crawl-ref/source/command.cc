@@ -19,6 +19,7 @@
 #include "describe.h"
 #include "env.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "hints.h"
 #include "initfile.h"
 #include "invent.h"
@@ -88,7 +89,7 @@ static const char *features[] =
 static string _get_version_information()
 {
     string result = string("This is <w>" CRAWL " ") + Version::Long
-        + " (" CRAWL_BUILD_NAME ")</w>";
+        + " (based on DCSS " CRAWL_UPSTREAM_BASE ", " CRAWL_BUILD_NAME ")</w>";
     return result;
 }
 
@@ -799,14 +800,15 @@ static void _add_formatted_help_menu(column_composer &cols)
 {
     cols.add_formatted(
         0,
-        "<h>Dungeon Crawl Help\n"
+        "<h>FrogCrawl Help\n"
         "\n"
         "Press one of the following keys to\n"
         "obtain more information on a certain\n"
-        "aspect of Dungeon Crawl.\n"
+        "aspect of FrogCrawl.\n"
 
         "<w>?</w>: List of commands\n"
-        "<w>^</w>: Quickstart Guide");
+        "<w>^</w>: Quickstart Guide\n"
+        "<w>W</w>: What's New in FrogCrawl");
     if (!crawl_state.game_started)
     {
         cols.add_formatted(0,
@@ -1362,7 +1364,7 @@ static int _get_help_section(int section, formatted_string &header_out, formatte
 
     string header = headers.count(page) ? ": "+headers[page] : "";
     header_out = formatted_string::parse_string(
-                    "<yellow>Dungeon Crawl Help"+header+"</yellow>");
+                    "<yellow>FrogCrawl Help"+header+"</yellow>");
     scroll_out = 0;
     switch (section)
     {
@@ -1416,7 +1418,7 @@ private:
                 if (!crawl_state.game_started)
                     return maybe_bool::maybe;
                 // fallthrough
-            case CK_ESCAPE: case '/': case 'q': case 'v': case '!':
+            case CK_ESCAPE: case '/': case 'w': case 'q': case 'v': case '!':
                 // exit the UI, these help screens are activated outside of
                 // the scroller popup
                 return false;
@@ -1456,6 +1458,9 @@ static bool _show_help_special(int key)
             return true;
         case '/':
             keyhelp_query_descriptions(CMD_DISPLAY_COMMANDS);
+            return true;
+        case 'w':
+            show_frogcrawl_guide();
             return true;
         case 'q':
             _handle_FAQ();

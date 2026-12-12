@@ -608,8 +608,11 @@ bool chardump_parser::_parse_from_file(const string &full_filename)
         return false;
 
     string first_line = f.get_line();
-    if (first_line.substr(0, 34) != " Dungeon Crawl Stone Soup version ")
+    if (!starts_with(first_line, " FrogCrawl version ")
+        && !starts_with(first_line, " Dungeon Crawl Stone Soup version "))
+    {
         return false;
+    }
 
     while (!f.eof())
         _modify_character(f.get_line());

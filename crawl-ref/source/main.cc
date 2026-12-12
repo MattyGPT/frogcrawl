@@ -610,7 +610,7 @@ static void _show_commandline_options_help()
     puts("  -no-player-bones do not write player's info to bones files.");
 
 #if defined(TARGET_OS_WINDOWS) && defined(USE_TILE_LOCAL)
-    text_popup(help, L"Dungeon Crawl command line help");
+    text_popup(help, L"FrogCrawl command line help");
 #endif
 }
 
@@ -2097,6 +2097,8 @@ public:
 #endif
         add_entry(new CmdMenuEntry("Edit macros",
             MEL_ITEM, '~', CMD_MACRO_MENU));
+        add_entry(new CmdMenuEntry("What's New in FrogCrawl",
+            MEL_ITEM, 'W', CMD_FROGCRAWL_GUIDE));
         add_entry(new CmdMenuEntry("Help and manual",
             MEL_ITEM, '?', CMD_DISPLAY_COMMANDS));
         add_entry(new CmdMenuEntry("Lookup info",
@@ -2375,6 +2377,10 @@ void process_command(command_type cmd, command_type prev_cmd)
         if (SysEnv.have_messages)
             read_messages();
 #endif
+        break;
+
+    case CMD_FROGCRAWL_GUIDE:
+        show_frogcrawl_guide();
         break;
 
 #ifdef TARGET_OS_MACOSX

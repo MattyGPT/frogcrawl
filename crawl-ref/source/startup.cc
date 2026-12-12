@@ -20,6 +20,7 @@
 #include "end.h"
 #include "exclude.h"
 #include "files.h"
+#include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-passive.h"
 #include "hints.h"
@@ -427,20 +428,22 @@ struct game_modes_menu_item
 
 static const vector<game_modes_menu_item> entries =
 {
-    {GAME_TYPE_NORMAL, "Dungeon Crawl",
-        "Dungeon Crawl: The main game: full of monsters, items, "
-        "gods and danger!" },
+    {GAME_TYPE_NORMAL, "FrogCrawl",
+        "FrogCrawl: The main game -- DCSS 0.35 expanded with FrogComposband "
+        "worlds, species, personalities, and gods!" },
     {GAME_TYPE_CUSTOM_SEED, "Choose Game Seed",
         "Play with a chosen custom dungeon seed." },
-    {GAME_TYPE_TUTORIAL, "Tutorial for Dungeon Crawl",
-        "Tutorial that covers the basics of Dungeon Crawl survival." },
-    {GAME_TYPE_HINTS, "Hints Mode for Dungeon Crawl",
+    {GAME_TYPE_TUTORIAL, "Tutorial for FrogCrawl",
+        "Tutorial that covers the basics of FrogCrawl survival." },
+    {GAME_TYPE_HINTS, "Hints Mode for FrogCrawl",
         "A mostly normal game that provides more advanced hints "
         "than the tutorial."},
     {GAME_TYPE_DESCENT, "Dungeon Descent",
         "Mode with a branching, one-way path through the Dungeon." },
     {GAME_TYPE_SPRINT, "Dungeon Sprint",
-        "Hard, fixed single level game mode." },
+        "Hard, fixed single level game mode (16 Sprints)." },
+    {GAME_TYPE_FROGCRAWL_GUIDE, "What's New in FrogCrawl",
+        "Overview of FrogCrawl's 19 Frog branches, species, gods, sets, and systems." },
     {GAME_TYPE_INSTRUCTIONS, "Instructions", "Help menu." },
     {GAME_TYPE_ARENA, "The Arena",
         "Pit computer controlled teams versus each other!" },
@@ -759,6 +762,7 @@ private:
         case GAME_TYPE_ARENA:
         case GAME_TYPE_HIGH_SCORES:
         case GAME_TYPE_INSTRUCTIONS:
+        case GAME_TYPE_FROGCRAWL_GUIDE:
             break;
 
         default:
@@ -948,6 +952,10 @@ void UIStartupMenu::menu_item_activated(int id)
 
     case GAME_TYPE_INSTRUCTIONS:
         show_help();
+        return;
+
+    case GAME_TYPE_FROGCRAWL_GUIDE:
+        show_frogcrawl_guide();
         return;
 
     case GAME_TYPE_HIGH_SCORES:
