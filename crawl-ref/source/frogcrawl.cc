@@ -697,11 +697,13 @@ static string _load_frogcrawl_guide_text()
     return make_stringf(
         "<yellow>%s %s (based on DCSS %s)</yellow>\n\n"
         "FrogCrawl expands Dungeon Crawl Stone Soup %s with 19 Frog branches "
-        "across 6 tiers, 8 new species (incl. Possessor), 10 Birth "
-        "Personalities, 5 new backgrounds (incl. Mirror-Master with 4 "
-        "reflection spells), Pakellas, Bahamut & Tiamat, Ritual Kiku, Twisted "
+        "across 6 tiers, 8 new species (Dragon, Hydra, Fairy, Goblin, "
+        "Beholder, Two-Headed Ogre, Silent Spectre, Possessor), 10 Birth "
+        "Personalities, 4 new backgrounds (Noble, Mirror-Master, Priest, "
+        "Magic-Eater), Pakellas, Bahamut & Tiamat, Ritual Kiku, Twisted "
         "Yredelemnul, Altar Smashing, Dual-Wielding, 4 Artifact Sets & "
-        "Reforging, live equip_sim_diff, and 16 Sprints.\n\n"
+        "Reforging, live equip_sim_diff, 16 Sprints, and Pre-Game & Live "
+        "FrogCrawl Settings & Modifiers.\n\n"
         "See https://crawlband.org/frogcrawl for the full Compendium.",
         CRAWL, Version::Long, CRAWL_UPSTREAM_BASE, CRAWL_UPSTREAM_BASE);
 }
