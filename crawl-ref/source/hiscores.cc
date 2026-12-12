@@ -30,6 +30,7 @@
 #include "end.h"
 #include "english.h"
 #include "files.h"
+#include "frog-settings.h"
 #include "frogcrawl.h"
 #include "initfile.h"
 #include "item-prop.h"
@@ -784,6 +785,8 @@ void scorefile_entry::init_from(const scorefile_entry &se)
     gems_found         = se.gems_found;
     gems_intact        = se.gems_intact;
     frog_serpent_slayer = se.frog_serpent_slayer;
+    frog_mod_tier      = se.frog_mod_tier;
+    frog_mods          = se.frog_mods;
     kills              = se.kills;
     maxed_skills       = se.maxed_skills;
     fifteen_skills     = se.fifteen_skills;
@@ -1101,6 +1104,8 @@ void scorefile_entry::init_with_fields()
     gems_found     = fields->int_field("fgem");
     gems_intact    = fields->int_field("igem");
     frog_serpent_slayer = fields->int_field("frog_serpent_slayer") != 0;
+    frog_mod_tier       = fields->int_field("frog_mod_tier");
+    frog_mods           = fields->str_field("frog_mods");
 
     kills = fields->int_field("kills");
     maxed_skills = fields->str_field("maxskills");
@@ -1205,6 +1210,10 @@ void scorefile_entry::set_base_xlog_fields() const
         fields->add_field("igem", "%d", gems_intact);
     if (frog_serpent_slayer)
         fields->add_field("frog_serpent_slayer", "1");
+    if (frog_mod_tier > 0)
+        fields->add_field("frog_mod_tier", "%d", frog_mod_tier);
+    if (!frog_mods.empty())
+        fields->add_field("frog_mods", "%s", frog_mods.c_str());
 
     fields->add_field("kills", "%d", kills);
     if (!maxed_skills.empty())
@@ -1574,6 +1583,8 @@ void scorefile_entry::reset()
     gems_found           = 0;
     gems_intact          = 0;
     frog_serpent_slayer  = false;
+    frog_mod_tier        = 0;
+    frog_mods.clear();
     kills                = 0;
     maxed_skills.clear();
     fifteen_skills.clear();
@@ -1687,6 +1698,8 @@ void scorefile_entry::init(time_t dt)
     gems_found     = ::gems_found();
     gems_intact    = gems_found - gems_lost();
     frog_serpent_slayer = ::frog_is_serpent_slayer();
+    frog_mod_tier       = static_cast<int>(::frog_mod_tier());
+    frog_mods           = ::frog_mod_history();
 
     // If calc_score didn't exist, or returned true as its second value,
     // use the default formula.
@@ -2071,7 +2084,10 @@ scorefile_entry::character_description(death_desc_verbosity verbosity) const
         desc += " HPs";
     }
 
-    desc += wiz_mode ? ") *WIZ*" : explore_mode ? ") *EXPLORE*" : ")";
+    desc += wiz_mode ? ") *WIZ*"
+          : explore_mode ? ") *EXPLORE*"
+          : (frog_mod_tier >= static_cast<int>(FROG_TIER_OVERPOWERED)) ? ") *MOD*"
+          : ")";
     desc += _hiscore_newline_string();
 
     if (verbose)
@@ -3213,7 +3229,7 @@ void mark_milestone(const string &type, const string &milestone,
     // Don't mark normal milestones in wizmode or explore mode, when writing
     // a dgl milestone file. (We do still send these milestones to the webtiles
     // process.)
-    if (type != "crash" && (you.wizard || you.suppress_wizard || you.explore))
+    if (type != "crash" && frog_run_is_unscored())
         return;
 #endif
 

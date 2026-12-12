@@ -33,6 +33,7 @@
 #include "equipment-slot.h"
 #include "fight.h"
 #include "fineff.h"
+#include "frog-settings.h"
 #include "frog-systems.h"
 #include "fprop.h"
 #include "ghost.h"
@@ -4312,6 +4313,13 @@ int monster::hurt(const actor *agent, int amount, beam_type flavour,
 
         if (amount <= 0)
             return 0;
+
+        if (agent && agent->is_player())
+        {
+            const int pdmg = frog_player_dmg_mult_pct();
+            if (pdmg != 100)
+                amount = max(1, div_rand_round(amount * pdmg, 100));
+        }
 
         // Apply damage multipliers for harm
         // +30% damage if opp has one level of harm, +45% with two

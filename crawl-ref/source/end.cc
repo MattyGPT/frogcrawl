@@ -17,6 +17,7 @@
 #include "describe.h"
 #include "dungeon.h"
 #include "files.h"
+#include "frog-settings.h"
 #include "god-abil.h"
 #include "god-passive.h"
 #include "ghost.h"
@@ -286,7 +287,7 @@ NORETURN void end_game(scorefile_entry &se)
 
     int hiscore_index = -1;
 #ifndef SCORE_WIZARD_CHARACTERS
-    if (!you.wizard && !you.explore)
+    if (!frog_run_is_unscored())
 #endif
     {
         // Add this highscore to the score file.

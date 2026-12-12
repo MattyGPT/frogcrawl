@@ -6,6 +6,7 @@
 #include "dungeon.h"
 #include "end.h"
 #include "files.h"
+#include "frog-settings.h"
 #include "frogcrawl.h"
 #include "god-companions.h"
 #include "hints.h"
@@ -580,6 +581,7 @@ static void _setup_generic(const newgame_def& ng,
     set_frog_zot_clock(str_to_frog_zot_clock(Options.frog_zot_clock));
     set_frog_flavor_mode(str_to_frog_flavor_mode(Options.frog_flavor_mode));
     set_frog_coffee_break(Options.frog_coffee_break);
+    frog_init_run_settings(ng);
 
     you.chr_class_name = get_job_name(you.char_class);
 
@@ -615,6 +617,8 @@ static void _setup_generic(const newgame_def& ng,
 
     if (you.char_class == JOB_NOBLE)
         you.gold = 320;
+    if (frog_starting_gold_bonus() > 0)
+        you.gold += frog_starting_gold_bonus();
 
     roll_demonspawn_mutations();
     if (you.has_mutation(MUT_MULTILIVED))

@@ -15,6 +15,7 @@
 #include "colour.h"
 #include "describe.h"
 #include "dungeon.h"
+#include "frog-settings.h"
 #include "item-name.h"
 #include "item-prop.h"
 #include "item-status-flag-type.h"
@@ -2052,7 +2053,19 @@ int items(bool allow_uniques,
     item.brand = force_ego;
 
     // cap item_level unless an acquirement-level item {dlb}:
-    if (item_level > 50 && !force_good)
+    if (!force_good && allow_uniques)
+    {
+        const auto lq = frog_loot_quality();
+        if (lq == FROG_LOOT_GENEROUS)
+            item_level = min(50, item_level + 6);
+        else if (lq == FROG_LOOT_BONANZA)
+        {
+            item_level = min(50, item_level + 14);
+            if (x_chance_in_y(1, 5))
+                item_level = ISPEC_GOOD_ITEM;
+        }
+    }
+    if (item_level > 50 && !force_good && item_level != ISPEC_GOOD_ITEM)
         item_level = 50;
 
     // determine base_type for item generated {dlb}:

@@ -149,6 +149,8 @@ private:
     string      seed;               // Game seed: use string here for simplicity
                                     // even though the seed is really uint64_t
     bool        frog_serpent_slayer; // Slew The Serpent of Chaos in Throne of Chaos.
+    int         frog_mod_tier;       // 0=std, 1=challenge, 2=modified_op, 3=sandbox
+    string      frog_mods;           // Comma-separated active/historical modifier list.
 
     mutable unique_ptr<xlog_fields> fields;
 

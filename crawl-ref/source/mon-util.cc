@@ -31,6 +31,7 @@
 #include "fight.h"
 #include "files.h"
 #include "fprop.h"
+#include "frog-settings.h"
 #include "ghost.h"
 #include "god-abil.h"
 #include "god-companions.h"
@@ -2373,7 +2374,11 @@ int hit_points(int avg_hp, int scale)
     const int hp_variance = div_rand_round(avg_hp * min_perc, 100);
     const int min_hp = avg_hp - hp_variance;
     const int hp = min_hp + random2avg(hp_variance * 2, 8);
-    return max(1, div_rand_round(hp, scale));
+    int result = max(1, div_rand_round(hp, scale));
+    const int mult = frog_mon_hp_mult_pct();
+    if (mult != 100)
+        result = max(1, div_rand_round(result * mult, 100));
+    return result;
 }
 
 // This function returns the standard number of hit dice for a type of

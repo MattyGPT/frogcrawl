@@ -22,6 +22,7 @@
 #include "english.h"
 #include "env.h"
 #include "files.h"
+#include "frog-settings.h"
 #include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-passive.h"
@@ -2266,6 +2267,12 @@ static string _overview_screen_title(int sw)
         text += " [Coffee-Break]";
     if (frog_is_serpent_slayer())
         text += "   <lightmagenta>[Chaos Ascended: Serpent Slayer]</lightmagenta>";
+    const string mod_badge = frog_mod_summary_badge(true);
+    if (!mod_badge.empty())
+    {
+        const char *col = frog_run_is_unscored() ? "lightmagenta" : "yellow";
+        text += make_stringf("   <%s>%s</%s>", col, mod_badge.c_str(), col);
+    }
     text += "\n";
 
     return text;

@@ -10,9 +10,11 @@
 #include "env.h"
 #include "feature.h"
 #include "frog-equip-diff.h"
+#include "frog-settings.h"
 #include "frog-systems.h"
 #include "frogcrawl.h"
 #include "god-companions.h"
+#include "god-prayer.h"
 #include "hiscores.h"
 #include "item-name.h"
 #include "item-prop.h"
@@ -33,6 +35,7 @@
 #include "skills.h"
 #include "species.h"
 #include "spl-util.h"
+#include "state.h"
 #include "store.h"
 #include "tag-version.h"
 #include "tags.h"
@@ -1198,4 +1201,192 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(you.inv[ENDOFPACK - 1].sub_type == ARM_HELMET);
     REQUIRE(you.inv[ENDOFPACK - 1].plus == 2);
     REQUIRE(item_is_equipped(you.inv[ENDOFPACK - 1]));
+}
+
+TEST_CASE_METHOD(MockPlayerYouTestsFixture,
+                 "FrogCrawl v1.4.0 Settings & Modifiers: slots, shrink guardrail, taint, hooks & Wizard lock",
+                 "[single-file]")
+{
+    crawl_state.game_started = true;
+    you.wizard = false;
+    you.suppress_wizard = false;
+    you.explore = false;
+    frog_reset_settings_to_standard(false);
+    newgame_def ng;
+    frog_init_run_settings(ng);
+
+    // 1. Clean default Standard state (ladder-legal, scored).
+    REQUIRE(frog_mod_tier() == FROG_TIER_STANDARD);
+    REQUIRE_FALSE(frog_run_is_unscored());
+    REQUIRE(frog_zot_runes_required() == 3);
+    REQUIRE(frog_extra_ring_slots() == 0);
+    REQUIRE(frog_extra_amulet_slots() == 0);
+    REQUIRE(frog_xp_mult_pct() == 100);
+    REQUIRE(frog_mon_hp_mult_pct() == 100);
+    REQUIRE(frog_mon_dmg_mult_pct() == 100);
+    REQUIRE(frog_player_dmg_mult_pct() == 100);
+    REQUIRE(frog_regen_mult_pct() == 100);
+    REQUIRE(frog_piety_mult_pct() == 100);
+    REQUIRE(frog_gold_mult_pct() == 100);
+    REQUIRE(frog_show_equip_diff());
+    REQUIRE(frog_branch_warnings_enabled());
+    REQUIRE(frog_mod_summary_badge(true).empty());
+
+    // 2. Challenge-only modifiers stay Ladder-Legal (FROG_TIER_CHALLENGE).
+    set_frog_zot_runes_required(5);
+    set_frog_atheist_vow(true);
+    set_frog_ironman_birth(true);
+    REQUIRE(frog_zot_runes_required() == 5);
+    REQUIRE(frog_atheist_vow());
+    REQUIRE(frog_ironman_birth());
+    REQUIRE(frog_mod_tier() == FROG_TIER_CHALLENGE);
+    REQUIRE_FALSE(frog_run_is_unscored());
+    REQUIRE(frog_mod_summary_badge(true).find("[CHALLENGE:") != string::npos);
+    REQUIRE(frog_morgue_settings_line().find("[CHALLENGE:") != string::npos);
+
+    // Atheist Vow refuses god conversion.
+    you.religion = GOD_NO_GOD;
+    try_god_conversion(GOD_OKAWARU);
+    REQUIRE(you_worship(GOD_NO_GOD));
+
+    // 3. Extra Ring & Amulet slots backed by you.props + total caps + shrink guardrail.
+    you.species = SP_HUMAN;
+    you.equipment.update();
+    REQUIRE(get_player_equip_slot_count(SLOT_RING) == 2);
+    REQUIRE(get_player_equip_slot_count(SLOT_AMULET) == 1);
+
+    string err;
+    REQUIRE(set_frog_extra_ring_slots(4, &err));
+    REQUIRE(get_player_equip_slot_count(SLOT_RING) == 6);
+    // Persisted in you.props so tags.cc reload computes exact expanded slots!
+    REQUIRE(you.props[FROG_EXTRA_RINGS_KEY].get_int() == 4);
+
+    // Octopode (8 base) + +6 extra respects FROG_TOTAL_RINGS_CAP == 12.
+    you.species = SP_OCTOPODE;
+    REQUIRE(set_frog_extra_ring_slots(6, &err));
+    REQUIRE(get_player_equip_slot_count(SLOT_RING) == FROG_TOTAL_RINGS_CAP);
+
+    // Non-destructive shrink guardrail: wearing 4 rings on Human refuses shrinking
+    // extra rings to 0 (2 slots < 4 worn), and succeeds once unequipped!
+    you.species = SP_HUMAN;
+    REQUIRE(set_frog_extra_ring_slots(4, &err));
+    for (int i = 0; i < 4; ++i)
+    {
+        you.inv[i].clear();
+        you.inv[i].base_type = OBJ_JEWELLERY;
+        you.inv[i].sub_type = RING_PROTECTION;
+        you.inv[i].plus = 2;
+        you.inv[i].quantity = 1;
+        you.inv[i].link = i;
+        you.inv[i].pos = ITEM_IN_INVENTORY;
+        you.inv[i].flags |= ISFLAG_IDENTIFIED;
+        you.equipment.add(you.inv[i], SLOT_RING);
+    }
+    you.equipment.update();
+    REQUIRE(you.equipment.get_slot_entries(SLOT_RING).size() == 4);
+
+    err.clear();
+    REQUIRE_FALSE(set_frog_extra_ring_slots(0, &err));
+    REQUIRE(err.find("Unequip 2 rings") != string::npos);
+    REQUIRE(frog_extra_ring_slots() == 4);
+
+    // Unequip 2 rings -> shrinking extra rings to 0 (total 2) now succeeds cleanly.
+    you.equipment.remove(you.inv[3]);
+    you.equipment.remove(you.inv[2]);
+    you.equipment.update();
+    REQUIRE(set_frog_extra_ring_slots(0, &err));
+    REQUIRE(get_player_equip_slot_count(SLOT_RING) == 2);
+
+    // Extra Amulets (+2 -> total 3 on Human, capped at 4 on Hydra XL 18).
+    REQUIRE(set_frog_extra_amulet_slots(2, &err));
+    REQUIRE(get_player_equip_slot_count(SLOT_AMULET) == 3);
+    you.species = SP_HYDRA;
+    you.experience_level = 18;
+    REQUIRE(get_player_equip_slot_count(SLOT_AMULET) == FROG_TOTAL_AMULETS_CAP);
+    you.species = SP_HUMAN;
+    REQUIRE(set_frog_extra_amulet_slots(0, &err));
+
+    // 4. Universal Dual-Wield & Offhand Delay modes.
+    REQUIRE(set_frog_universal_dual_wield(true, &err));
+    REQUIRE(frog_can_dual_wield());
+    item_def w1, w2;
+    w1.clear();
+    w1.base_type = OBJ_WEAPONS;
+    w1.sub_type = WPN_LONG_SWORD;
+    w1.quantity = 1;
+    w2 = w1;
+    set_frog_offhand_delay_setting(FROG_OFFHAND_STANDARD);
+    const int std_pen = frog_dual_wield_delay_penalty(&w1, &w2);
+    REQUIRE(std_pen >= 2);
+    set_frog_offhand_delay_setting(FROG_OFFHAND_HALF);
+    REQUIRE(frog_dual_wield_delay_penalty(&w1, &w2) == std_pen / 2);
+    set_frog_offhand_delay_setting(FROG_OFFHAND_ZERO);
+    REQUIRE(frog_dual_wield_delay_penalty(&w1, &w2) == 0);
+
+    // 5. Numeric scaling & immunities: XP, Gold, Regen, Mon HP, No Malmut, No Doom, Loot.
+    set_frog_xp_mult_pct(200);
+    REQUIRE(frog_xp_scale_pct() == 200);
+
+    set_frog_gold_mult_pct(200);
+    you.gold = 10;
+    you.add_gold(25);
+    REQUIRE(you.gold == 60);
+
+    set_frog_regen_mult_pct(100);
+    you.hp = you.hp_max = 60;
+    const int base_rr = player_regen();
+    set_frog_regen_mult_pct(200);
+    REQUIRE(player_regen() >= base_rr * 2 - 2);
+
+    set_frog_mon_hp_mult_pct(200);
+    REQUIRE(hit_points(1000, 10) >= 130);
+    set_frog_mon_hp_mult_pct(50);
+    REQUIRE(hit_points(1000, 10) <= 70);
+
+    set_frog_loot_quality(FROG_LOOT_BONANZA);
+    REQUIRE(frog_lucky_loot_bonus() >= 30);
+
+    set_frog_no_malmutate(true);
+    REQUIRE_FALSE(you.malmutate(nullptr, "test"));
+
+    set_frog_no_doom(true);
+    you.attribute[ATTR_DOOM] = 0;
+    REQUIRE_FALSE(you.doom(150));
+    REQUIRE(you.attribute[ATTR_DOOM] == 0);
+
+    // 6. Sticky one-way taint latch: resetting live modifiers NEVER clears unscored taint!
+    REQUIRE(frog_mod_tier() == FROG_TIER_OVERPOWERED);
+    REQUIRE(frog_run_is_unscored());
+    frog_reset_settings_to_standard(true);
+    REQUIRE(frog_xp_mult_pct() == 100);
+    REQUIRE(frog_mod_tier() == FROG_TIER_OVERPOWERED);
+    REQUIRE(frog_run_is_unscored());
+    REQUIRE(frog_morgue_settings_line().find("[MODIFIED:") != string::npos);
+
+    // 7. scorefile_entry xlog round-trip for *MOD* / frog_mod_tier / frog_mods.
+    {
+        scorefile_entry se;
+        se.parse("v=1.4.0:points=50000:name=Tester:race=Human:cls=Fighter:"
+                 "xl=27:ktyp=winning:frog_mod_tier=2:frog_mods=ExtraRings=+4,XP=200%");
+        REQUIRE(se.raw_string().find("frog_mod_tier=2") != string::npos);
+        REQUIRE(se.raw_string().find("frog_mods=ExtraRings=+4,XP=200%") != string::npos);
+        REQUIRE(se.hiscore_line(scorefile_entry::DDV_NORMAL).find("*MOD*") != string::npos);
+    }
+
+    // 8. DGAMELAUNCH vs Offline Desktop Wizard Mode availability invariant.
+#ifdef DGAMELAUNCH
+    REQUIRE_FALSE(frog_wizard_setting_allowed());
+    err.clear();
+    REQUIRE_FALSE(frog_activate_wizard_from_settings(&err));
+    REQUIRE_FALSE(err.empty());
+#else
+    Options.wiz_mode = WIZ_NEVER;
+    REQUIRE_FALSE(frog_wizard_setting_allowed());
+    Options.wiz_mode = WIZ_NO;
+    REQUIRE(frog_wizard_setting_allowed());
+#endif
+
+    // Clean up test fixture state.
+    crawl_state.game_started = false;
+    frog_reset_settings_to_standard(false);
 }

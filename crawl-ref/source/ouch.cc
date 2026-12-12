@@ -8,6 +8,7 @@
 #include "ouch.h"
 
 #include "frogcrawl.h"
+#include "frog-settings.h"
 #include "frog-systems.h"
 
 #include <cctype>
@@ -1426,6 +1427,13 @@ void ouch(int dam, kill_method_type death_type, mid_t source, const char *aux,
 
         if (you.duration[DUR_VITRIFIED])
             dam = dam * 150 / 100;
+
+        if (dam > 0 && source != MID_PLAYER && source != MID_YOU_FAULTLESS)
+        {
+            const int mdmg = frog_mon_dmg_mult_pct();
+            if (mdmg != 100)
+                dam = max(1, div_rand_round(dam * mdmg, 100));
+        }
     }
 
 #if TAG_MAJOR_VERSION == 34

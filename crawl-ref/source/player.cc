@@ -39,6 +39,7 @@
 #include "exercise.h"
 #include "files.h"
 #include "fineff.h"
+#include "frog-settings.h"
 #include "frog-systems.h"
 #include "frogcrawl.h"
 #include "god-abil.h"
@@ -1470,6 +1471,11 @@ int player_regen()
     // to heal.
     if (frog_personality() == PERS_PATIENT)
         rr = rr * 120 / 100;
+    {
+        const int rmult = frog_regen_mult_pct();
+        if (rmult != 100)
+            rr = rr * rmult / 100;
+    }
     rr = max(1, rr);
 
     if (you.duration[DUR_SICKNESS]
@@ -1534,6 +1540,12 @@ int player_mp_regen()
     }
 
     regen_amount += get_form()->mp_regen_bonus();
+
+    {
+        const int rmult = frog_regen_mult_pct();
+        if (rmult != 100)
+            regen_amount = max(1, regen_amount * rmult / 100);
+    }
 
     return regen_amount;
 }
@@ -8499,6 +8511,9 @@ bool player::malmutate(const actor* /*source*/, const string &reason)
 {
     ASSERT(!crawl_state.game_is_arena());
 
+    if (frog_no_malmutate())
+        return false;
+
     if (!can_mutate())
         return false;
 
@@ -8559,6 +8574,9 @@ bool player::polymorph(int dur)
 // to cause a Bane to be inflicted.
 bool player::doom(int amount)
 {
+    if (frog_no_doom())
+        return false;
+
     // Downscale amount of doom inflicted based on how many banes we currently have.
     int bane_count = 0;
     for (int i = 0; i < NUM_BANES; ++i)
@@ -8824,6 +8842,12 @@ void player::reset_escaped_death()
 
 void player::add_gold(int delta)
 {
+    if (delta > 0)
+    {
+        const int gmult = frog_gold_mult_pct();
+        if (gmult != 100)
+            delta = max(1, div_rand_round(delta * gmult, 100));
+    }
     set_gold(gold + delta);
 }
 

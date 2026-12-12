@@ -596,6 +596,27 @@ public:
     string      frog_zot_clock;    // "standard" | "relaxed" | "off"
     string      frog_flavor_mode;  // "curated" | "parody"
     bool        frog_coffee_break; // 1.5x XP & condensed sub-branch depths
+    // FrogCrawl v1.4.0 Settings & Modifiers defaults
+    int         frog_zot_runes;       // Runes required for Zot (default 3)
+    int         frog_start_gold;      // Bonus starting gold (0..5000)
+    bool        frog_atheist_vow;     // Godless / Atheist challenge vow
+    bool        frog_ironman_birth;   // Forced random species/job/personality
+    int         frog_extra_rings;     // Extra ring slots (0..6)
+    int         frog_extra_amulets;   // Extra amulet slots (0..2)
+    bool        frog_all_dual_wield;  // Universal dual-wielding for grasping species
+    int         frog_offhand_delay;   // 0=standard, 1=half, 2=zero
+    int         frog_xp_mult;         // XP multiplier % (50..300)
+    int         frog_mon_hp_mult;     // Monster HP % (50..200)
+    int         frog_mon_dmg_mult;    // Monster damage % (50..200)
+    int         frog_player_dmg_mult; // Player damage % (75..200)
+    int         frog_regen_mult;      // HP/MP regen % (50..300)
+    int         frog_loot_quality;    // 0=standard, 1=generous, 2=bonanza
+    int         frog_piety_mult;      // Piety gain % (50..200)
+    int         frog_gold_mult;       // Gold pickup % (50..300)
+    bool        frog_no_malmut;       // Malmutate immunity
+    bool        frog_no_doom;         // Doom immunity
+    bool        frog_show_equip_diff; // QoL: live equip_sim_diff
+    bool        frog_branch_warnings; // QoL: Anti-YASD branch entry warnings
 
 #ifdef USE_TILE_WEB
     vector<object_class_type> action_panel;   // types of items to show on the panel

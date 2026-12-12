@@ -7,6 +7,7 @@
 #include "AppHdr.h"
 
 #include "frog-equip-diff.h"
+#include "frog-settings.h"
 
 #include <algorithm>
 #include <cmath>
@@ -239,6 +240,8 @@ static string _format_equip_diff(const frog_equip_snapshot_t &before,
 
 string frog_describe_equip_diff(const item_def &item)
 {
+    if (!frog_show_equip_diff())
+        return "";
     if (!item.is_identified() || item_is_equipped(item))
         return "";
     if (item.base_type != OBJ_WEAPONS && item.base_type != OBJ_ARMOUR

@@ -33,6 +33,7 @@
 #include "english.h"
 #include "env.h"
 #include "fineff.h"
+#include "frog-settings.h"
 #include "frog-systems.h"
 #include "frogcrawl.h"
 #include "god-abil.h"
@@ -2623,6 +2624,13 @@ bool gain_piety(int original_gain, int denominator, bool should_scale_piety)
 
     if (should_scale_piety && you.species == SP_GOBLIN)
         pgn = div_rand_round(pgn * 120, 100);
+
+    if (should_scale_piety)
+    {
+        const int pmult = frog_piety_mult_pct();
+        if (pmult != 100)
+            pgn = max(1, div_rand_round(pgn * pmult, 100));
+    }
 
     pgn = div_rand_round(pgn, denominator);
     while (pgn-- > 0)

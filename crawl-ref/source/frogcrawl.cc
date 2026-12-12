@@ -9,6 +9,7 @@
 
 #include "branch.h"
 #include "files.h"
+#include "frog-settings.h"
 #include "hiscores.h"
 #include "items.h"
 #include "message.h"
@@ -415,7 +416,13 @@ bool frog_can_smash_altar()
 
 int frog_lucky_loot_bonus()
 {
-    return frog_personality() == PERS_LUCKY ? 15 : 0;
+    int bonus = (frog_personality() == PERS_LUCKY) ? 15 : 0;
+    const auto lq = frog_loot_quality();
+    if (lq == FROG_LOOT_GENEROUS)
+        bonus += 15;
+    else if (lq == FROG_LOOT_BONANZA)
+        bonus += 30;
+    return bonus;
 }
 
 int frog_xp_scale_pct()
@@ -425,6 +432,9 @@ int frog_xp_scale_pct()
         pct = pct * 110 / 100;
     if (frog_coffee_break())
         pct = pct * 150 / 100;
+    const int mult = frog_xp_mult_pct();
+    if (mult != 100)
+        pct = max(10, pct * mult / 100);
     return pct;
 }
 
@@ -447,6 +457,9 @@ string frog_morgue_settings_line()
         line += " | [Fragile]";
     if (frog_world_preset() == FROG_WORLD_GRAND_ATLAS)
         line += " | [Grand Atlas]";
+    const string mod_badge = frog_mod_summary_badge(true);
+    if (!mod_badge.empty())
+        line += " | " + mod_badge;
     return line;
 }
 
@@ -632,6 +645,9 @@ const char *frog_branch_reward_hint(branch_type br)
 
 string frog_branch_entry_warning(branch_type br)
 {
+    if (!frog_branch_warnings_enabled())
+        return "";
+
     const int min_xl = frog_branch_min_xl(br);
     if (min_xl <= 0 || you.experience_level >= min_xl)
         return "";

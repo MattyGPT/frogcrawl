@@ -14,6 +14,7 @@
 #include "english.h" // conjugate_verb
 #include "env.h"
 #include "frogcrawl.h"
+#include "frog-settings.h"
 #include "frog-systems.h"
 #include "god-abil.h"
 #include "god-conduct.h"
@@ -241,6 +242,8 @@ int count = 0;
         if (_use_slots(UNRAND_VAINGLORY, count_melded_unrands, count_items))
             ring_count += 2;
 
+        ring_count = min(FROG_TOTAL_RINGS_CAP, ring_count + frog_extra_ring_slots());
+
         return ring_count;
     }
 
@@ -256,6 +259,8 @@ int count = 0;
                 amulet_count = 2;
             if (_use_slots(UNRAND_JUSTICARS_REGALIA, count_melded_unrands, count_items))
                 amulet_count += 1;
+            amulet_count = min(FROG_TOTAL_AMULETS_CAP,
+                               amulet_count + frog_extra_amulet_slots());
             return amulet_count;
         }
 

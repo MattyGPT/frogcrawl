@@ -13,6 +13,7 @@
 #include "end.h"
 #include "english.h"
 #include "files.h"
+#include "frog-settings.h"
 #include "frogcrawl.h"
 #include "hints.h"
 #include "initfile.h"
@@ -513,6 +514,14 @@ static void _choose_char(newgame_def& ng, newgame_def& choice,
                     choice.allowed_weapons[
                         random2(choice.allowed_weapons.size())];
             }
+        }
+
+        if (frog_ironman_birth() && choice.species == SP_UNKNOWN && choice.job == JOB_UNKNOWN)
+        {
+            choice.species = SP_RANDOM;
+            choice.job = JOB_RANDOM;
+            choice.personality = PERS_RANDOM;
+            choice.weapon = WPN_RANDOM;
         }
 
         _choose_species_job(ng, choice, defaults);
