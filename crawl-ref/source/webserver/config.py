@@ -111,8 +111,9 @@ template_path = "./webserver/templates/"
 # Server name, so far only used in the ttyrec metadata
 server_id = ""
 
-# Disable caching of game data files
-game_data_no_cache = True
+# Disable caching of game data files (False in production since /gamedata/<sha1>/
+# is content-addressed by static asset bytes).
+game_data_no_cache = False
 
 # Watch socket dirs for games not started by the server
 # watch_socket_dirs = False

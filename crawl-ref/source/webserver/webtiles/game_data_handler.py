@@ -38,6 +38,9 @@ class GameDataHandler(tornado.web.StaticFileHandler):
                             "no-cache, no-store, must-revalidate")
             self.set_header("Pragma", "no-cache")
             self.set_header("Expires", "0")
+        else:
+            self.set_header("Cache-Control",
+                            "public, max-age=604800, immutable")
 
     _client_paths = {} # type: Dict[str, str]
 
