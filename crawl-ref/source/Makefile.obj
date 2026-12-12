@@ -71,6 +71,7 @@ fineff.o \
 format.o \
 fprop.o \
 frog-equip-diff.o \
+frog-settings.o \
 frog-systems.o \
 frogcrawl.o \
 game-options.o \

@@ -20,6 +20,7 @@
 #include "end.h"
 #include "exclude.h"
 #include "files.h"
+#include "frog-settings.h"
 #include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-passive.h"
@@ -444,6 +445,8 @@ static const vector<game_modes_menu_item> entries =
         "Hard, fixed single level game mode (16 Sprints)." },
     {GAME_TYPE_FROGCRAWL_GUIDE, "What's New in FrogCrawl",
         "Overview of FrogCrawl's 19 Frog branches, species, gods, sets, and systems." },
+    {GAME_TYPE_FROG_SETTINGS, "FrogCrawl Settings & Modifiers",
+        "Configure World Preset, Difficulty, Extra Slots, Sandbox & QoL modifiers." },
     {GAME_TYPE_INSTRUCTIONS, "Instructions", "Help menu." },
     {GAME_TYPE_ARENA, "The Arena",
         "Pit computer controlled teams versus each other!" },
@@ -763,6 +766,7 @@ private:
         case GAME_TYPE_HIGH_SCORES:
         case GAME_TYPE_INSTRUCTIONS:
         case GAME_TYPE_FROGCRAWL_GUIDE:
+        case GAME_TYPE_FROG_SETTINGS:
             break;
 
         default:
@@ -956,6 +960,10 @@ void UIStartupMenu::menu_item_activated(int id)
 
     case GAME_TYPE_FROGCRAWL_GUIDE:
         show_frogcrawl_guide();
+        return;
+
+    case GAME_TYPE_FROG_SETTINGS:
+        show_frogcrawl_settings_menu(false);
         return;
 
     case GAME_TYPE_HIGH_SCORES:

@@ -22,6 +22,7 @@
 #include "dungeon.h"
 #include "env.h"
 #include "files.h"
+#include "frog-settings.h"
 #include "frogcrawl.h"
 #include "god-abil.h"
 #include "god-companions.h"
@@ -458,35 +459,50 @@ static void _rune_effect(dungeon_feature_type ftype)
         if (you.runes[i])
             runes.push_back(i);
 
-    ASSERT(runes.size() >= 1);
+    ASSERT(ftype == DNGN_ENTER_ZOT || runes.size() >= 1);
     shuffle_array(runes);
 
     // Zot is extra flashy.
     if (ftype == DNGN_ENTER_ZOT)
     {
-        ASSERT(runes.size() >= ZOT_ENTRY_RUNES);
+        const int req = frog_zot_runes_required();
+        if (req <= 0)
+        {
+            mpr("The unsealed gate opens wide!");
+            return;
+        }
+        ASSERT((int)runes.size() >= req);
 
-        // XXX: The messaging below assumes exactly three runes are needed.
-        ASSERT(ZOT_ENTRY_RUNES == 3);
-
-        mprf("You insert the %s rune into the lock.", rune_type_name(runes[2]));
+        if (runes.size() >= 3)
+        {
+            mprf("You insert the %s rune into the lock.", rune_type_name(runes[2]));
 #ifdef USE_TILE_LOCAL
-        view_add_tile_overlay(you.pos(), tileidx_zap(rune_colour(runes[2]),
-                                                     you.pos()));
-        viewwindow(false);
-        update_screen();
+            view_add_tile_overlay(you.pos(), tileidx_zap(rune_colour(runes[2]),
+                                                         you.pos()));
+            viewwindow(false);
+            update_screen();
 #else
-        flash_view(UA_BRANCH_ENTRY, rune_colour(runes[2]));
+            flash_view(UA_BRANCH_ENTRY, rune_colour(runes[2]));
 #endif
-        mpr("The lock glows eerily!");
-        // included in default force_more_message
+            mpr("The lock glows eerily!");
+            // included in default force_more_message
+        }
 
-        mprf("You insert the %s rune into the lock.", rune_type_name(runes[1]));
-        big_cloud(CLOUD_BLUE_SMOKE, &you, you.pos(), 20, 7 + random2(7));
-        viewwindow();
-        update_screen();
-        mpr("Heavy smoke blows from the lock!");
-        // included in default force_more_message
+        if (runes.size() >= 2)
+        {
+            mprf("You insert the %s rune into the lock.", rune_type_name(runes[1]));
+            big_cloud(CLOUD_BLUE_SMOKE, &you, you.pos(), 20, 7 + random2(7));
+            viewwindow();
+            update_screen();
+            mpr("Heavy smoke blows from the lock!");
+            // included in default force_more_message
+        }
+    }
+
+    if (runes.empty())
+    {
+        mpr("The gate opens wide!");
+        return;
     }
 
     mprf("You insert the %s rune into the lock.", rune_type_name(runes[0]));

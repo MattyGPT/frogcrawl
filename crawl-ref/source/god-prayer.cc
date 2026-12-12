@@ -10,6 +10,7 @@
 #include "describe-god.h"
 #include "env.h"
 #include "fprop.h"
+#include "frog-settings.h"
 #include "frog-systems.h"
 #include "frogcrawl.h"
 #include "god-abil.h"
@@ -218,6 +219,12 @@ void try_god_conversion(god_type god)
     if (you.has_mutation(MUT_FORLORN))
     {
         mpr("A being of your status worships no god.");
+        return;
+    }
+
+    if (frog_atheist_vow())
+    {
+        mpr("Your Atheist Vow forbids you from worshipping any god!");
         return;
     }
 

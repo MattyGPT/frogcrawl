@@ -65,6 +65,7 @@
 #include "tile-env.h"
 #include "errors.h"
 #include "evoke.h"
+#include "frog-settings.h"
 #include "frog-systems.h"
 #include "fight.h"
 #include "files.h"
@@ -1461,13 +1462,16 @@ static bool _can_take_stairs(dungeon_feature_type ftype, bool down,
         }
         break;
     case DNGN_ENTER_ZOT:
-        if (runes_in_pack() < ZOT_ENTRY_RUNES && !crawl_state.game_is_descent())
+    {
+        const int req = frog_zot_runes_required();
+        if (runes_in_pack() < req && !crawl_state.game_is_descent())
         {
-            mprf("You need at least %d runes to enter the Realm of Zot.",
-                 ZOT_ENTRY_RUNES);
+            mprf("You need at least %d rune%s to enter the Realm of Zot.",
+                 req, req == 1 ? "" : "s");
             return false;
         }
         break;
+    }
     case DNGN_ENTER_THRONE_OF_CHAOS:
         if (!frog_can_enter_throne_of_chaos())
         {
@@ -2097,6 +2101,8 @@ public:
 #endif
         add_entry(new CmdMenuEntry("Edit macros",
             MEL_ITEM, '~', CMD_MACRO_MENU));
+        add_entry(new CmdMenuEntry("FrogCrawl Settings & Modifiers",
+            MEL_ITEM, 'F', CMD_FROG_SETTINGS));
         add_entry(new CmdMenuEntry("What's New in FrogCrawl",
             MEL_ITEM, 'W', CMD_FROGCRAWL_GUIDE));
         add_entry(new CmdMenuEntry("Help and manual",
@@ -2381,6 +2387,10 @@ void process_command(command_type cmd, command_type prev_cmd)
 
     case CMD_FROGCRAWL_GUIDE:
         show_frogcrawl_guide();
+        break;
+
+    case CMD_FROG_SETTINGS:
+        show_frogcrawl_settings_menu(true);
         break;
 
 #ifdef TARGET_OS_MACOSX

@@ -13,6 +13,7 @@
 #include "beam.h"
 #include "coordit.h"
 #include "env.h"
+#include "frog-settings.h"
 #include "frogcrawl.h"
 #include "god-companions.h"
 #include "god-item.h"
@@ -51,9 +52,11 @@ bool frog_can_dual_wield()
 {
     if (you.has_mutation(MUT_WIELD_OFFHAND))
         return true;
-    return !you.has_mutation(MUT_NO_GRASPING)
-           && !you.has_mutation(MUT_MISSING_HAND)
-           && you.body_size(PSIZE_TORSO, true) >= SIZE_SMALL;
+    if (you.has_mutation(MUT_NO_GRASPING) || you.has_mutation(MUT_MISSING_HAND))
+        return false;
+    if (frog_universal_dual_wield())
+        return true;
+    return you.body_size(PSIZE_TORSO, true) >= SIZE_SMALL;
 }
 
 int frog_dual_wield_delay_penalty(const item_def *primary,
@@ -62,11 +65,18 @@ int frog_dual_wield_delay_penalty(const item_def *primary,
     if (!primary || !offhand || you.has_mutation(MUT_WIELD_OFFHAND))
         return 0;
 
+    const auto mode = frog_offhand_delay_setting();
+    if (mode == FROG_OFFHAND_ZERO)
+        return 0;
+
     const skill_type sk1 = item_attack_skill(*primary);
     const skill_type sk2 = item_attack_skill(*offhand);
     const int avg_skill = (you.skill(sk1) + you.skill(sk2)) / 2;
     // 0.7 aut penalty at 0 skill, scaling smoothly down to 0.2 aut at 20 skill.
-    return max(2, 7 - avg_skill / 4);
+    int pen = max(2, 7 - avg_skill / 4);
+    if (mode == FROG_OFFHAND_HALF)
+        pen = pen / 2;
+    return pen;
 }
 
 bool frog_retaliation_allowed()
