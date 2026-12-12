@@ -1306,9 +1306,49 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     you.species = SP_HUMAN;
     REQUIRE(set_frog_extra_amulet_slots(0, &err));
 
-    // 4. Universal Dual-Wield & Offhand Delay modes.
+    // 4. Universal Dual-Wield (incl. Fairy/tiny shield guardrail in both directions) & Offhand Delay.
+    you.species = SP_FAIRY;
+    you.equipment.update();
+    REQUIRE_FALSE(frog_can_dual_wield());
+
+    item_def &buckler = you.inv[10];
+    buckler.clear();
+    buckler.base_type = OBJ_ARMOUR;
+    buckler.sub_type = ARM_BUCKLER;
+    buckler.quantity = 1;
+    buckler.link = 10;
+    buckler.pos = ITEM_IN_INVENTORY;
+    buckler.flags |= ISFLAG_IDENTIFIED;
+    you.equipment.add(buckler, SLOT_OFFHAND);
+    you.equipment.update();
+
+    // Toggling Universal Dual-Wield ON while holding a shield in SLOT_OFFHAND must be refused!
+    err.clear();
+    REQUIRE_FALSE(set_frog_universal_dual_wield(true, &err));
+    REQUIRE(err.find("Unequip your offhand weapon/shield") != string::npos);
+
+    // Unequip shield -> toggling ON succeeds cleanly.
+    you.equipment.remove(buckler);
+    you.equipment.update();
     REQUIRE(set_frog_universal_dual_wield(true, &err));
     REQUIRE(frog_can_dual_wield());
+
+    // Equip buckler in SLOT_WEAPON_OR_OFFHAND -> toggling OFF must also be refused!
+    you.equipment.add(buckler, SLOT_WEAPON_OR_OFFHAND);
+    you.equipment.update();
+    err.clear();
+    REQUIRE_FALSE(set_frog_universal_dual_wield(false, &err));
+    REQUIRE(err.find("Unequip your offhand weapon/shield") != string::npos);
+    // Mid-game reset surfaces blocked-slot warning instead of silently swallowing it!
+    REQUIRE(frog_reset_settings_to_standard(true).find("Unequip your offhand weapon/shield") != string::npos);
+
+    you.equipment.remove(buckler);
+    you.equipment.update();
+    you.species = SP_HUMAN;
+    you.equipment.update();
+    REQUIRE(set_frog_universal_dual_wield(true, &err));
+    REQUIRE(frog_can_dual_wield());
+
     item_def w1, w2;
     w1.clear();
     w1.base_type = OBJ_WEAPONS;
@@ -1322,6 +1362,19 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(frog_dual_wield_delay_penalty(&w1, &w2) == std_pen / 2);
     set_frog_offhand_delay_setting(FROG_OFFHAND_ZERO);
     REQUIRE(frog_dual_wield_delay_penalty(&w1, &w2) == 0);
+
+    // Pre-game setters must NOT pollute you.props or latch taint when !game_started.
+    crawl_state.game_started = false;
+    you.props.clear();
+    set_frog_ironman_birth(true);
+    REQUIRE(Options.frog_ironman_birth);
+    REQUIRE_FALSE(you.props.exists(FROG_IRONMAN_BIRTH_KEY));
+    REQUIRE_FALSE(you.props.exists(FROG_MOD_TIER_KEY));
+    frog_reset_settings_to_standard(false);
+    REQUIRE_FALSE(Options.frog_ironman_birth);
+    crawl_state.game_started = true;
+    frog_init_run_settings(ng);
+    REQUIRE(set_frog_extra_ring_slots(4, &err));
 
     // 5. Numeric scaling & immunities: XP, Gold, Regen, Mon HP, No Malmut, No Doom, Loot.
     set_frog_xp_mult_pct(200);

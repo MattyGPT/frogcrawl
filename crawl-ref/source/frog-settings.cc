@@ -12,6 +12,7 @@
 
 #include "files.h"
 #include "frog-systems.h"
+#include "hiscores.h"
 #include "libutil.h"
 #include "menu.h"
 #include "message.h"
@@ -23,7 +24,11 @@
 #include "prompt.h"
 #include "state.h"
 #include "stringutil.h"
+#ifdef USE_TILE_LOCAL
+#include "tilesdl.h"
+#endif
 #include "version.h"
+#include "view.h"
 #include "wizard.h"
 
 using std::max;
@@ -155,7 +160,7 @@ void frog_init_run_settings(const newgame_def &ng)
     frog_update_mod_taint();
 }
 
-void frog_reset_settings_to_standard(bool in_game)
+string frog_reset_settings_to_standard(bool in_game)
 {
     if (!in_game)
     {
@@ -184,7 +189,7 @@ void frog_reset_settings_to_standard(bool in_game)
         Options.frog_no_doom         = false;
         Options.frog_show_equip_diff = true;
         Options.frog_branch_warnings = true;
-        return;
+        return "";
     }
 
     // Live reset: reset all live-safe settings (leaving birth-locked settings
@@ -205,11 +210,26 @@ void frog_reset_settings_to_standard(bool in_game)
     set_frog_show_equip_diff(true);
     set_frog_branch_warnings_enabled(true);
 
-    // Non-destructive slot resets: only shrink if currently worn gear allows it.
-    string ignore;
-    set_frog_extra_ring_slots(0, &ignore);
-    set_frog_extra_amulet_slots(0, &ignore);
-    set_frog_universal_dual_wield(false, &ignore);
+    // Non-destructive slot resets: surface any worn-item blocks cleanly.
+    vector<string> blocked;
+    string err;
+    if (!set_frog_extra_ring_slots(0, &err) && !err.empty())
+        blocked.push_back(err);
+    err.clear();
+    if (!set_frog_extra_amulet_slots(0, &err) && !err.empty())
+        blocked.push_back(err);
+    err.clear();
+    if (!set_frog_universal_dual_wield(false, &err) && !err.empty())
+        blocked.push_back(err);
+
+    string summary;
+    for (size_t i = 0; i < blocked.size(); ++i)
+    {
+        if (i > 0)
+            summary += " ";
+        summary += blocked[i];
+    }
+    return summary;
 }
 
 // ============================================================================
@@ -224,7 +244,11 @@ int frog_zot_runes_required()
 void set_frog_zot_runes_required(int runes)
 {
     runes = _clamp_int(runes, 0, 15);
-    Options.frog_zot_runes = runes;
+    if (!_in_active_game())
+    {
+        Options.frog_zot_runes = runes;
+        return;
+    }
     you.props[FROG_ZOT_RUNES_KEY] = runes;
     frog_update_mod_taint();
 }
@@ -237,7 +261,11 @@ int frog_starting_gold_bonus()
 void set_frog_starting_gold_bonus(int gold)
 {
     gold = _clamp_int(gold, 0, 5000);
-    Options.frog_start_gold = gold;
+    if (!_in_active_game())
+    {
+        Options.frog_start_gold = gold;
+        return;
+    }
     you.props[FROG_START_GOLD_KEY] = gold;
     frog_update_mod_taint();
 }
@@ -249,7 +277,11 @@ bool frog_atheist_vow()
 
 void set_frog_atheist_vow(bool enabled)
 {
-    Options.frog_atheist_vow = enabled;
+    if (!_in_active_game())
+    {
+        Options.frog_atheist_vow = enabled;
+        return;
+    }
     you.props[FROG_ATHEIST_VOW_KEY] = enabled;
     frog_update_mod_taint();
 }
@@ -261,7 +293,11 @@ bool frog_ironman_birth()
 
 void set_frog_ironman_birth(bool enabled)
 {
-    Options.frog_ironman_birth = enabled;
+    if (!_in_active_game())
+    {
+        Options.frog_ironman_birth = enabled;
+        return;
+    }
     you.props[FROG_IRONMAN_BIRTH_KEY] = enabled;
     frog_update_mod_taint();
 }
@@ -317,14 +353,14 @@ bool set_frog_extra_ring_slots(int new_extra, string *reason)
         return false;
 
     if (!_in_active_game())
-        Options.frog_extra_rings = new_extra;
-    you.props[FROG_EXTRA_RINGS_KEY] = new_extra;
-    if (_in_active_game())
     {
-        you.equipment.update();
-        you.redraw_armour_class = true;
-        you.redraw_evasion = true;
+        Options.frog_extra_rings = new_extra;
+        return true;
     }
+    you.props[FROG_EXTRA_RINGS_KEY] = new_extra;
+    you.equipment.update();
+    you.redraw_armour_class = true;
+    you.redraw_evasion = true;
     frog_update_mod_taint();
     return true;
 }
@@ -375,10 +411,12 @@ bool set_frog_extra_amulet_slots(int new_extra, string *reason)
         return false;
 
     if (!_in_active_game())
+    {
         Options.frog_extra_amulets = new_extra;
+        return true;
+    }
     you.props[FROG_EXTRA_AMULETS_KEY] = new_extra;
-    if (_in_active_game())
-        you.equipment.update();
+    you.equipment.update();
     frog_update_mod_taint();
     return true;
 }
@@ -390,21 +428,33 @@ bool frog_universal_dual_wield()
 
 bool frog_can_set_universal_dual_wield(bool enabled, string *reason)
 {
-    if (enabled || !_in_active_game())
+    if (!_in_active_game())
         return true;
 
-    // Check if turning off universal dual-wield would remove a currently worn
-    // offhand weapon on a species that cannot naturally dual-wield.
+    // On tiny species (e.g. Fairy/Spriggan), toggling Universal Dual-Wield
+    // swaps SLOT_OFFHAND (1 <-> 0) and SLOT_WEAPON_OR_OFFHAND (0 <-> 1).
+    // Refuse whenever toggling actually flips frog_can_dual_wield() while
+    // either offhand slot holds a weapon or shield!
+    const bool before_dw = frog_can_dual_wield();
     const bool saved = frog_universal_dual_wield();
-    you.props[FROG_ALL_DUAL_WIELD_KEY] = false;
-    const bool still_allowed = frog_can_dual_wield();
+    you.props[FROG_ALL_DUAL_WIELD_KEY] = enabled;
+    const bool after_dw = frog_can_dual_wield();
     you.props[FROG_ALL_DUAL_WIELD_KEY] = saved;
 
-    if (!still_allowed && you.offhand_weapon() != nullptr)
+    if (before_dw != after_dw)
     {
-        if (reason)
-            *reason = "Unwield your offhand weapon before disabling Universal Dual-Wield.";
-        return false;
+        const bool has_offhand =
+            !you.equipment.get_slot_entries(SLOT_OFFHAND).empty()
+            || !you.equipment.get_slot_entries(SLOT_WEAPON_OR_OFFHAND).empty();
+        if (has_offhand)
+        {
+            if (reason)
+            {
+                *reason = "Unequip your offhand weapon/shield before toggling "
+                          "Universal Dual-Wield.";
+            }
+            return false;
+        }
     }
     return true;
 }
@@ -415,10 +465,12 @@ bool set_frog_universal_dual_wield(bool enabled, string *reason)
         return false;
 
     if (!_in_active_game())
+    {
         Options.frog_all_dual_wield = enabled;
+        return true;
+    }
     you.props[FROG_ALL_DUAL_WIELD_KEY] = enabled;
-    if (_in_active_game())
-        you.equipment.update();
+    you.equipment.update();
     frog_update_mod_taint();
     return true;
 }
@@ -434,7 +486,10 @@ void set_frog_offhand_delay_setting(frog_offhand_delay_mode mode)
 {
     const int val = _clamp_int(static_cast<int>(mode), 0, NUM_FROG_OFFHAND_MODES - 1);
     if (!_in_active_game())
+    {
         Options.frog_offhand_delay = val;
+        return;
+    }
     you.props[FROG_OFFHAND_DELAY_KEY] = val;
     frog_update_mod_taint();
 }
@@ -452,7 +507,10 @@ void set_frog_xp_mult_pct(int pct)
 {
     pct = _clamp_int(pct, 50, 300);
     if (!_in_active_game())
+    {
         Options.frog_xp_mult = pct;
+        return;
+    }
     you.props[FROG_XP_MULT_KEY] = pct;
     frog_update_mod_taint();
 }
@@ -466,7 +524,10 @@ void set_frog_mon_hp_mult_pct(int pct)
 {
     pct = _clamp_int(pct, 50, 200);
     if (!_in_active_game())
+    {
         Options.frog_mon_hp_mult = pct;
+        return;
+    }
     you.props[FROG_MON_HP_MULT_KEY] = pct;
     frog_update_mod_taint();
 }
@@ -480,7 +541,10 @@ void set_frog_mon_dmg_mult_pct(int pct)
 {
     pct = _clamp_int(pct, 50, 200);
     if (!_in_active_game())
+    {
         Options.frog_mon_dmg_mult = pct;
+        return;
+    }
     you.props[FROG_MON_DMG_MULT_KEY] = pct;
     frog_update_mod_taint();
 }
@@ -494,7 +558,10 @@ void set_frog_player_dmg_mult_pct(int pct)
 {
     pct = _clamp_int(pct, 75, 200);
     if (!_in_active_game())
+    {
         Options.frog_player_dmg_mult = pct;
+        return;
+    }
     you.props[FROG_PLAYER_DMG_KEY] = pct;
     frog_update_mod_taint();
 }
@@ -508,7 +575,10 @@ void set_frog_regen_mult_pct(int pct)
 {
     pct = _clamp_int(pct, 50, 300);
     if (!_in_active_game())
+    {
         Options.frog_regen_mult = pct;
+        return;
+    }
     you.props[FROG_REGEN_MULT_KEY] = pct;
     frog_update_mod_taint();
 }
@@ -524,7 +594,10 @@ void set_frog_loot_quality(frog_loot_quality_mode mode)
 {
     const int val = _clamp_int(static_cast<int>(mode), 0, NUM_FROG_LOOT_MODES - 1);
     if (!_in_active_game())
+    {
         Options.frog_loot_quality = val;
+        return;
+    }
     you.props[FROG_LOOT_QUALITY_KEY] = val;
     frog_update_mod_taint();
 }
@@ -538,7 +611,10 @@ void set_frog_piety_mult_pct(int pct)
 {
     pct = _clamp_int(pct, 50, 200);
     if (!_in_active_game())
+    {
         Options.frog_piety_mult = pct;
+        return;
+    }
     you.props[FROG_PIETY_MULT_KEY] = pct;
     frog_update_mod_taint();
 }
@@ -552,7 +628,10 @@ void set_frog_gold_mult_pct(int pct)
 {
     pct = _clamp_int(pct, 50, 300);
     if (!_in_active_game())
+    {
         Options.frog_gold_mult = pct;
+        return;
+    }
     you.props[FROG_GOLD_MULT_KEY] = pct;
     frog_update_mod_taint();
 }
@@ -565,7 +644,10 @@ bool frog_no_malmutate()
 void set_frog_no_malmutate(bool enabled)
 {
     if (!_in_active_game())
+    {
         Options.frog_no_malmut = enabled;
+        return;
+    }
     you.props[FROG_NO_MALMUT_KEY] = enabled;
     frog_update_mod_taint();
 }
@@ -578,7 +660,10 @@ bool frog_no_doom()
 void set_frog_no_doom(bool enabled)
 {
     if (!_in_active_game())
+    {
         Options.frog_no_doom = enabled;
+        return;
+    }
     you.props[FROG_NO_DOOM_KEY] = enabled;
     frog_update_mod_taint();
 }
@@ -595,7 +680,10 @@ bool frog_show_equip_diff()
 void set_frog_show_equip_diff(bool enabled)
 {
     if (!_in_active_game())
+    {
         Options.frog_show_equip_diff = enabled;
+        return;
+    }
     you.props[FROG_SHOW_EQUIP_DIFF_KEY] = enabled;
 }
 
@@ -607,7 +695,10 @@ bool frog_branch_warnings_enabled()
 void set_frog_branch_warnings_enabled(bool enabled)
 {
     if (!_in_active_game())
+    {
         Options.frog_branch_warnings = enabled;
+        return;
+    }
     you.props[FROG_BRANCH_WARN_KEY] = enabled;
 }
 
@@ -746,11 +837,24 @@ bool frog_activate_wizard_from_settings(string *reason)
     }
     if (!you.wizard)
     {
+        const bool was_unscored = frog_run_is_unscored();
+        take_note(Note(NOTE_MESSAGE, 0, 0, "Entered wizard mode via FrogCrawl Settings."));
+#ifndef SCORE_WIZARD_CHARACTERS
+        if (!you.explore && !was_unscored)
+        {
+            scorefile_entry se(0, MID_NOBODY, KILLED_BY_WIZMODE, nullptr);
+            logfile_new_entry(se);
+        }
+#endif
         you.wizard = true;
         you.suppress_wizard = false;
-        take_note(Note(NOTE_MESSAGE, 0, 0, "Entered wizard mode via FrogCrawl Settings."));
         frog_update_mod_taint();
         save_game(false);
+#ifdef USE_TILE_LOCAL
+        tiles.layout_statcol();
+#endif
+        redraw_screen();
+        update_screen();
     }
     return true;
 #else
@@ -867,6 +971,8 @@ static string _badge_str(const char *tag, bool locked_birth)
 {
     if (locked_birth)
         return "<darkgrey>[LOCKED AT BIRTH]</darkgrey>";
+    if (!strcmp(tag, "OFFLINE"))
+        return "<darkgrey>[OFFLINE ONLY]</darkgrey>";
     if (!strcmp(tag, "STANDARD"))
         return "<lightgrey>[STANDARD]</lightgrey>";
     if (!strcmp(tag, "QoL"))
@@ -1180,6 +1286,11 @@ public:
 
         // --- Tab 4: Sandbox & Debug ---
         case ACT_EXPLORE_MODE:
+            if (Options.explore_mode == WIZ_NEVER)
+            {
+                status_note = "<lightred>Explore Mode is disabled by explore_mode = never in init.txt.</lightred>";
+                return;
+            }
             if (!in_game)
             {
                 status_note = "<yellow>Start a run first, then activate Explore Mode from the Esc menu.</yellow>";
@@ -1192,10 +1303,22 @@ public:
             }
             if (!_confirm_unscored_taint("Explore Mode (optional death)"))
                 return;
-            you.explore = true;
-            take_note(Note(NOTE_MESSAGE, 0, 0, "Entered explore mode via FrogCrawl Settings."));
-            frog_update_mod_taint();
-            save_game(false);
+            {
+                const bool was_unscored = frog_run_is_unscored();
+                take_note(Note(NOTE_MESSAGE, 0, 0, "Entered explore mode via FrogCrawl Settings."));
+#ifndef SCORE_WIZARD_CHARACTERS
+                if (!was_unscored)
+                {
+                    scorefile_entry se(0, MID_NOBODY, KILLED_BY_EXPLORING, nullptr);
+                    logfile_new_entry(se);
+                }
+#endif
+                you.explore = true;
+                frog_update_mod_taint();
+                save_game(false);
+                redraw_screen();
+                update_screen();
+            }
             status_note = "<lightgreen>Explore Mode activated (death is now optional; run unscored).</lightgreen>";
             break;
 
@@ -1239,12 +1362,16 @@ public:
             show_frogcrawl_guide();
             break;
         case ACT_RESET_STANDARD:
-            frog_reset_settings_to_standard(in_game);
-            if (in_game && frog_run_is_unscored())
+        {
+            const string blocked = frog_reset_settings_to_standard(in_game);
+            if (!blocked.empty())
+                status_note = "<lightred>Reset partial: " + blocked + "</lightred>";
+            else if (in_game && frog_run_is_unscored())
                 status_note = "<yellow>Live modifiers reset to Standard (note: Unscored taint remains permanent for this run).</yellow>";
             else
                 status_note = "<lightgreen>All settings reset to Standard (Ladder-Legal).</lightgreen>";
             break;
+        }
         default:
             break;
         }
@@ -1424,7 +1551,8 @@ public:
                 ? "Offline Desktop only"
                 : ((in_game && you.wizard) ? "ACTIVE (&)" : "Off");
             add_entry(new SettingMenuEntry(
-                _fmt_row("Wizard Mode (& Debug)", wiz_val, "SANDBOX", !wiz_ok),
+                _fmt_row("Wizard Mode (& Debug)", wiz_val,
+                         wiz_ok ? "SANDBOX" : "OFFLINE", false),
                 MEL_ITEM, 'b', ACT_WIZARD_MODE, false));
         }
         else

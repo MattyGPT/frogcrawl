@@ -516,7 +516,8 @@ static void _choose_char(newgame_def& ng, newgame_def& choice,
             }
         }
 
-        if (frog_ironman_birth() && choice.species == SP_UNKNOWN && choice.job == JOB_UNKNOWN)
+        if (Options.frog_ironman_birth
+            && choice.species == SP_UNKNOWN && choice.job == JOB_UNKNOWN)
         {
             choice.species = SP_RANDOM;
             choice.job = JOB_RANDOM;

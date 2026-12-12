@@ -71,7 +71,9 @@ constexpr int FROG_TOTAL_AMULETS_CAP  = 4;
 void frog_init_run_settings(const newgame_def &ng);
 
 // Reset all pre-game Options (and live you.props if in-game) to Standard.
-void frog_reset_settings_to_standard(bool in_game);
+// Returns an empty string if everything reset cleanly, or a human-readable
+// summary of any equipment-slot reductions blocked by currently worn gear.
+string frog_reset_settings_to_standard(bool in_game);
 
 // --- Birth-locked accessors ---
 int  frog_zot_runes_required();
