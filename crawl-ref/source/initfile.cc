@@ -4993,7 +4993,8 @@ static string _find_executable_path()
 
 static void _print_version()
 {
-    printf("Crawl version %s%s", Version::Long, "\n");
+    printf("%s version %s (based on DCSS %s)%s", CRAWL, Version::Long,
+           CRAWL_UPSTREAM_BASE, "\n");
     printf("Save file version %d.%d%s", TAG_MAJOR_VERSION, TAG_MINOR_VERSION, "\n");
     printf("%s", compilation_info);
 }

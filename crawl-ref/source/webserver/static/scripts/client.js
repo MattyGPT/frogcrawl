@@ -1078,7 +1078,7 @@ function (exports, $, key_conversion, chat, comm) {
 
     function cleanup()
     {
-        document.title = "WebTiles - Dungeon Crawl Stone Soup";
+        document.title = "FrogCrawl WebTiles";
 
         hide_dialog();
 

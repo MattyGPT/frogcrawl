@@ -25,7 +25,7 @@ templates:
 
   - id: frogcrawl-stable
     template: frogcrawl-base
-    version: "0.1"
+    version: "1.4"
     dir_path: ./saves/frogcrawl-0.1
 
   - id: frogcrawl-trunk
