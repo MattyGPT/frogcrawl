@@ -563,7 +563,12 @@ wint_t TilesFramework::_handle_control_message(sockaddr_un addr, string data)
     {
         JsonWrapper scroll = json_find_member(obj.node, "scroll");
         scroll.check(JSON_NUMBER);
-        recv_formatted_scroller_scroll((int)scroll->number_);
+        if (!m_menu_stack.empty()
+            && m_menu_stack.back().type == UIStackFrame::UI
+            && m_menu_stack.back().ui_type == "formatted-scroller")
+        {
+            recv_formatted_scroller_scroll((int)scroll->number_);
+        }
     }
     else if (msgtype == "outer_menu_focus")
     {
@@ -571,10 +576,18 @@ wint_t TilesFramework::_handle_control_message(sockaddr_un addr, string data)
         JsonWrapper hotkey = json_find_member(obj.node, "hotkey");
         menu_id.check(JSON_STRING);
         hotkey.check(JSON_NUMBER);
-        OuterMenu::recv_outer_menu_focus(menu_id->string_, (int)hotkey->number_);
+        if (!m_menu_stack.empty()
+            && m_menu_stack.back().type == UIStackFrame::UI
+            && m_menu_stack.back().ui_type == "newgame-choice")
+        {
+            OuterMenu::recv_outer_menu_focus(menu_id->string_, (int)hotkey->number_);
+        }
     }
     else if (msgtype == "ui_state_sync")
-        ui::recv_ui_state_change(obj.node);
+    {
+        if (!m_menu_stack.empty() && m_menu_stack.back().type == UIStackFrame::UI)
+            ui::recv_ui_state_change(obj.node);
+    }
     else if (msgtype == "inv_item_describe"
         && mouse_control::current_mode() == MOUSE_MODE_COMMAND)
     {
@@ -935,6 +948,7 @@ void TilesFramework::push_ui_layout(const string& type, unsigned num_state_slots
     tiles.json_close_object();
     UIStackFrame frame;
     frame.type = UIStackFrame::UI;
+    frame.ui_type = type;
     frame.ui_json.resize(num_state_slots+1);
     frame.ui_json[0] = m_msg_buf;
     frame.centred = !crawl_state.need_save;
@@ -952,15 +966,22 @@ void TilesFramework::pop_ui_layout()
 
 void TilesFramework::ui_state_change(const string& type, unsigned state_slot)
 {
-    ASSERT(!m_menu_stack.empty());
-    UIStackFrame &top = m_menu_stack.back();
-    ASSERT(top.type == UIStackFrame::UI);
     ASSERT(m_json_stack.size() == 1);
     ASSERT(m_json_stack.back().type == '}');
+    if (m_menu_stack.empty()
+        || m_menu_stack.back().type != UIStackFrame::UI
+        || state_slot + 1 >= m_menu_stack.back().ui_json.size())
+    {
+        // Drop stale/background UI state updates arriving while a Menu (e.g.
+        // FrogCrawl Settings) or different UI layout sits on top of the stack.
+        tiles.json_close_object();
+        m_msg_buf.clear();
+        return;
+    }
+    UIStackFrame &top = m_menu_stack.back();
     tiles.json_write_string("msg", "ui-state");
     tiles.json_write_string("type", type);
     tiles.json_close_object();
-    ASSERT(state_slot + 1 < top.ui_json.size());
     top.ui_json[state_slot+1] = m_msg_buf;
     tiles.finish_message();
 }
