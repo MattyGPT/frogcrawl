@@ -1439,6 +1439,16 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(frog_wizard_setting_allowed());
 #endif
 
+    // 9. Plain-English scoring tier labels & descriptions (no cryptic jargon).
+    REQUIRE(frog_tier_name(FROG_TIER_STANDARD) == "STANDARD (Scored)");
+    REQUIRE(frog_tier_name(FROG_TIER_CHALLENGE) == "CHALLENGE (Scored)");
+    REQUIRE(frog_tier_name(FROG_TIER_OVERPOWERED) == "MODIFIED (Unscored)");
+    REQUIRE(frog_tier_name(FROG_TIER_SANDBOX) == "SANDBOX (Unscored)");
+    REQUIRE(frog_tier_description(FROG_TIER_STANDARD, false).find("High Scores") != string::npos);
+    REQUIRE(frog_tier_description(FROG_TIER_CHALLENGE, false).find("High Scores") != string::npos);
+    REQUIRE(frog_tier_description(FROG_TIER_OVERPOWERED, true).find("excluded") != string::npos);
+    REQUIRE(frog_tier_description(FROG_TIER_SANDBOX, true).find("excluded") != string::npos);
+
     // Clean up test fixture state.
     crawl_state.game_started = false;
     frog_reset_settings_to_standard(false);

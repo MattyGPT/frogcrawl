@@ -134,7 +134,7 @@ void set_frog_no_malmutate(bool enabled);
 bool frog_no_doom();
 void set_frog_no_doom(bool enabled);
 
-// --- QoL toggles (always Ladder-Legal) ---
+// --- QoL toggles (always Scored / High-Score eligible) ---
 bool frog_show_equip_diff();
 void set_frog_show_equip_diff(bool enabled);
 
@@ -149,6 +149,7 @@ bool               frog_run_is_unscored();
 string             frog_mod_history();
 string             frog_mod_summary_badge(bool in_game);
 string             frog_tier_name(frog_mod_tier_type tier);
+string             frog_tier_description(frog_mod_tier_type tier, bool in_game = false);
 
 // Sandbox availability query (false under DGAMELAUNCH public WebTiles).
 bool frog_wizard_setting_allowed();
