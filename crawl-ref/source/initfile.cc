@@ -611,6 +611,7 @@ const vector<GameOption*> game_options::build_options_list()
         new BoolGameOption(SIMPLE_NAME(frog_show_equip_diff), true),
         new BoolGameOption(SIMPLE_NAME(frog_branch_warnings), true),
         new BoolGameOption(SIMPLE_NAME(frog_no_portal_timers), false),
+        new StringGameOption(SIMPLE_NAME(frog_id_mode), "standard"),
         new BoolGameOption(SIMPLE_NAME(darken_beyond_range), true),
         new BoolGameOption(SIMPLE_NAME(show_blood), true),
         new ListGameOption<string>(ON_SET_NAME(use_animations),

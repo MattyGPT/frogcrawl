@@ -2438,7 +2438,7 @@ static spret _identify(bool alreadyknown, const string &pre_msg)
         //      in this manner.
         //
         //      In either case, we take the first match we find.
-        for (int i = MAX_GEAR; i < ENDOFPACK; ++i)
+        for (int i = 0; i < ENDOFPACK; ++i)
         {
             if (you.inv[i].defined() && you.inv[i].slot == letter.c_str()[0]
                 && !you.inv[i].is_identified())
@@ -3618,6 +3618,9 @@ bool use_talisman(item_def& talisman)
         canned_msg(MSG_OK);
         return false;
     }
+
+    if (!real_item.is_identified())
+        identify_item(real_item);
 
     count_action(CACT_FORM, (int)trans);
     start_delay<TransformDelay>(trans, &real_item);

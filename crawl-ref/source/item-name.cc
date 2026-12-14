@@ -26,6 +26,7 @@
 #include "errors.h" // sysfail
 #include "evoke.h"
 #include "fight.h"
+#include "frog-settings.h"
 #include "god-item.h"
 #include "god-passive.h" // passive_t::want_curses, no_haste
 #include "invent.h"
@@ -2071,6 +2072,15 @@ bool item_type_known(const object_class_type base_type, const int sub_type)
 // (i.e. all scrolls and potions for non-mummies) been identified by "you"?
 void check_if_everything_is_identified()
 {
+    // In Classic (Manual ID) mode, weapons, armour, jewellery, wands, staves,
+    // and artefacts stay unidentified until tried or identified via scroll,
+    // so Scrolls of Identify should never be marked globally obsolete.
+    if (frog_id_mode() == FROG_ID_CLASSIC)
+    {
+        you.props.erase(IDENTIFIED_ALL_KEY);
+        return;
+    }
+
     vector<object_class_type> types = { OBJ_SCROLLS };
 
     if (you.can_drink(false))

@@ -20,6 +20,7 @@
 #include "english.h" // number_in_words
 #include "equipment-slot.h"
 #include "evoke.h"
+#include "frog-settings.h"
 #include "god-passive.h"
 #include "invent.h"
 #include "items.h"
@@ -3396,6 +3397,8 @@ void seen_item(item_def &item)
     _maybe_note_found_unrand(item);
 
     item.flags |= ISFLAG_SEEN;
+    if (frog_id_mode() == FROG_ID_AUTO_ALL && !item.is_identified())
+        identify_item(item);
     if (item.base_type == OBJ_GOLD && !item.tithe_state)
         item.plus = (you_worship(GOD_ZIN)) ? TS_FULL_TITHE : TS_NO_PIETY;
 

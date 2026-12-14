@@ -1485,6 +1485,76 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE_FALSE(feat_is_portal_entrance(DNGN_STONE_WALL));
     REQUIRE_FALSE(feat_is_portal_entrance(DNGN_FLOOR));
 
+    // 11. Item Identification modes: Standard, Classic (Challenge / Manual ID),
+    //     and Auto-ID All (Overpowered / Unscored).
+    REQUIRE(str_to_frog_id_mode("standard") == FROG_ID_STANDARD);
+    REQUIRE(str_to_frog_id_mode("auto_all") == FROG_ID_AUTO_ALL);
+    REQUIRE(str_to_frog_id_mode("classic") == FROG_ID_CLASSIC);
+    REQUIRE(frog_id_mode_name(FROG_ID_STANDARD) == "Standard");
+    REQUIRE(frog_id_mode_name(FROG_ID_AUTO_ALL) == "Auto-ID All");
+    REQUIRE(frog_id_mode_name(FROG_ID_CLASSIC) == "Classic (Manual ID)");
+
+    // Classic mode: Challenge (Scored), suppresses floor auto-ID & IDENTIFIED_ALL_KEY.
+    crawl_state.game_started = false;
+    you.props.clear();
+    frog_reset_settings_to_standard(false);
+    set_frog_id_mode(FROG_ID_CLASSIC);
+    REQUIRE(Options.frog_id_mode == "classic");
+    REQUIRE(frog_compute_current_tier(false) == FROG_TIER_CHALLENGE);
+
+    crawl_state.game_started = true;
+    frog_init_run_settings(ng);
+    REQUIRE(frog_id_mode() == FROG_ID_CLASSIC);
+    REQUIRE(frog_mod_tier() == FROG_TIER_CHALLENGE);
+    REQUIRE_FALSE(frog_run_is_unscored());
+    REQUIRE(frog_morgue_settings_line().find("ID=Classic") != string::npos);
+
+    // Place an unidentified weapon on player's tile and verify id_floor_items()
+    // does NOT auto-identify it in Classic mode.
+    you.set_position(coord_def(20, 20));
+    env.igrid(you.pos()) = NON_ITEM;
+    {
+        item_def &fl_wpn = env.item[0];
+        fl_wpn.clear();
+        fl_wpn.base_type = OBJ_WEAPONS;
+        fl_wpn.sub_type = WPN_LONG_SWORD;
+        fl_wpn.plus = 3;
+        fl_wpn.quantity = 1;
+        fl_wpn.pos = you.pos();
+        fl_wpn.link = NON_ITEM;
+        env.igrid(you.pos()) = 0;
+
+        id_floor_items();
+        REQUIRE_FALSE(fl_wpn.is_identified());
+
+        // Switching to Standard auto-IDs equipment on floor step.
+        set_frog_id_mode(FROG_ID_STANDARD);
+        id_floor_items();
+        REQUIRE(fl_wpn.is_identified());
+        env.igrid(you.pos()) = NON_ITEM;
+        fl_wpn.clear();
+    }
+
+    // Classic mode never marks IDENTIFIED_ALL_KEY even if scrolls/potions are known.
+    set_frog_id_mode(FROG_ID_CLASSIC);
+    you.props[IDENTIFIED_ALL_KEY] = true;
+    check_if_everything_is_identified();
+    REQUIRE_FALSE(you.props.exists(IDENTIFIED_ALL_KEY));
+
+    // Auto-ID All: Overpowered (Unscored), identifies all potions/scrolls & gear.
+    you.type_ids[OBJ_POTIONS][POT_CURING] = false;
+    you.type_ids[OBJ_SCROLLS][SCR_BLINKING] = false;
+    set_frog_id_mode(FROG_ID_AUTO_ALL);
+    REQUIRE(frog_id_mode() == FROG_ID_AUTO_ALL);
+    REQUIRE(frog_mod_tier() == FROG_TIER_OVERPOWERED);
+    REQUIRE(frog_run_is_unscored());
+    REQUIRE(item_type_known(OBJ_POTIONS, POT_CURING));
+    REQUIRE(item_type_known(OBJ_SCROLLS, SCR_BLINKING));
+    REQUIRE(frog_morgue_settings_line().find("ID=AutoAll") != string::npos);
+
+    frog_reset_settings_to_standard(true);
+    REQUIRE(frog_id_mode() == FROG_ID_STANDARD);
+
     // Clean up test fixture state.
     crawl_state.game_started = false;
     frog_reset_settings_to_standard(false);
