@@ -451,6 +451,8 @@ string frog_morgue_settings_line()
         frog_flavor_mode_name(frog_flavor_mode()).c_str());
     if (frog_coffee_break())
         line += " | [Coffee-Break]";
+    if (frog_no_portal_timers())
+        line += " | PortalTimers=Off";
     if (frog_is_serpent_slayer())
         line += " | Chaos Ascended (Serpent Slayer)";
     if (pers == PERS_FRAGILE)

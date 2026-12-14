@@ -56,7 +56,8 @@ enum frog_loot_quality_mode
 #define FROG_NO_MALMUT_KEY      "frog_no_malmut"
 #define FROG_NO_DOOM_KEY        "frog_no_doom"
 #define FROG_SHOW_EQUIP_DIFF_KEY "frog_show_equip_diff"
-#define FROG_BRANCH_WARN_KEY    "frog_branch_warnings"
+#define FROG_BRANCH_WARN_KEY     "frog_branch_warnings"
+#define FROG_NO_PORTAL_TIMERS_KEY "frog_no_portal_timers"
 #define FROG_MOD_TIER_KEY       "frog_mod_tier"
 #define FROG_MOD_HISTORY_KEY    "frog_mod_history"
 
@@ -140,6 +141,9 @@ void set_frog_show_equip_diff(bool enabled);
 
 bool frog_branch_warnings_enabled();
 void set_frog_branch_warnings_enabled(bool enabled);
+
+bool frog_no_portal_timers();
+void set_frog_no_portal_timers(bool enabled);
 
 // --- Sticky taint & ladder legality helpers ---
 frog_mod_tier_type frog_compute_current_tier(bool in_game);

@@ -152,8 +152,9 @@ void frog_init_run_settings(const newgame_def &ng)
     you.props[FROG_GOLD_MULT_KEY]       = _clamp_int(Options.frog_gold_mult, 50, 300);
     you.props[FROG_NO_MALMUT_KEY]       = Options.frog_no_malmut;
     you.props[FROG_NO_DOOM_KEY]         = Options.frog_no_doom;
-    you.props[FROG_SHOW_EQUIP_DIFF_KEY] = Options.frog_show_equip_diff;
-    you.props[FROG_BRANCH_WARN_KEY]     = Options.frog_branch_warnings;
+    you.props[FROG_SHOW_EQUIP_DIFF_KEY]  = Options.frog_show_equip_diff;
+    you.props[FROG_BRANCH_WARN_KEY]      = Options.frog_branch_warnings;
+    you.props[FROG_NO_PORTAL_TIMERS_KEY] = Options.frog_no_portal_timers;
 
     you.props[FROG_MOD_TIER_KEY]    = static_cast<int>(FROG_TIER_STANDARD);
     you.props[FROG_MOD_HISTORY_KEY] = string("");
@@ -187,8 +188,9 @@ string frog_reset_settings_to_standard(bool in_game)
         Options.frog_gold_mult       = 100;
         Options.frog_no_malmut       = false;
         Options.frog_no_doom         = false;
-        Options.frog_show_equip_diff = true;
-        Options.frog_branch_warnings = true;
+        Options.frog_show_equip_diff  = true;
+        Options.frog_branch_warnings  = true;
+        Options.frog_no_portal_timers = false;
         return "";
     }
 
@@ -209,6 +211,7 @@ string frog_reset_settings_to_standard(bool in_game)
     set_frog_no_doom(false);
     set_frog_show_equip_diff(true);
     set_frog_branch_warnings_enabled(true);
+    set_frog_no_portal_timers(false);
 
     // Non-destructive slot resets: surface any worn-item blocks cleanly.
     vector<string> blocked;
@@ -702,6 +705,22 @@ void set_frog_branch_warnings_enabled(bool enabled)
     you.props[FROG_BRANCH_WARN_KEY] = enabled;
 }
 
+bool frog_no_portal_timers()
+{
+    return _get_prop_or_opt_bool(FROG_NO_PORTAL_TIMERS_KEY,
+                                 Options.frog_no_portal_timers);
+}
+
+void set_frog_no_portal_timers(bool enabled)
+{
+    if (!_in_active_game())
+    {
+        Options.frog_no_portal_timers = enabled;
+        return;
+    }
+    you.props[FROG_NO_PORTAL_TIMERS_KEY] = enabled;
+}
+
 // ============================================================================
 // Sticky One-Way Taint Latch & Ladder Legality
 // ============================================================================
@@ -915,6 +934,7 @@ enum frog_setting_action
     ACT_FLAVOR_MODE,
     ACT_ZOT_RUNES,
     ACT_ZOT_CLOCK,
+    ACT_NO_PORTAL_TIMERS,
     // Tab 2: Difficulty & Rules
     ACT_AOO_MODE,
     ACT_XP_MULT,
@@ -1099,6 +1119,22 @@ static void _setting_explainer_lines(frog_setting_action act, bool in_game,
         {
             line1 = "Anti-stalling timer that triggers lethal Zot power if you linger too long.";
             line2 = "Standard: Normal DCSS 0.35 timer. Other options: Relaxed (2x) or Off.";
+        }
+        return;
+    }
+    case ACT_NO_PORTAL_TIMERS:
+    {
+        const bool npt = in_game ? frog_no_portal_timers()
+                                 : Options.frog_no_portal_timers;
+        if (npt)
+        {
+            line1 = "Timed portals (Sewer, Ossuary, Ice Cave, WizLab, Frog) never expire.";
+            line2 = "Off (No Expiry): Explore at your own pace; every portal remains open.";
+        }
+        else
+        {
+            line1 = "Timed portals (Sewer, Ossuary, Ice Cave, WizLab, Frog) expire over time.";
+            line2 = "Standard: Portals vanish if too slow. Off: Portals stay open indefinitely.";
         }
         return;
     }
@@ -1499,6 +1535,10 @@ public:
                                        : (nxt == FROG_ZOT_RELAXED)  ? "relaxed" : "off";
             break;
         }
+        case ACT_NO_PORTAL_TIMERS:
+            set_frog_no_portal_timers(!(in_game ? frog_no_portal_timers()
+                                                : Options.frog_no_portal_timers));
+            break;
 
         // --- Tab 2: Difficulty & Rules ---
         case ACT_AOO_MODE:
@@ -1794,6 +1834,8 @@ public:
             const int rn  = in_game ? frog_zot_runes_required() : Options.frog_zot_runes;
             const auto zc = in_game ? frog_zot_clock()
                                     : str_to_frog_zot_clock(Options.frog_zot_clock);
+            const bool npt = in_game ? frog_no_portal_timers()
+                                     : Options.frog_no_portal_timers;
 
             _add_setting_row('a', ACT_WORLD_PRESET,
                 "World Preset", frog_world_preset_name(wp), "STANDARD", in_game);
@@ -1807,6 +1849,9 @@ public:
             _add_setting_row('e', ACT_ZOT_CLOCK,
                 "Zot Clock", frog_zot_clock_name(zc),
                 zc == FROG_ZOT_STANDARD ? "STANDARD" : "QoL", false);
+            _add_setting_row('f', ACT_NO_PORTAL_TIMERS,
+                "Portal Timers", npt ? "Off (No Expiry)" : "Standard",
+                npt ? "QoL" : "STANDARD", false);
         }
         else if (active_tab == TAB_DIFFICULTY)
         {

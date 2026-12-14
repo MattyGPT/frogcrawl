@@ -16,8 +16,10 @@
 #include "dlua.h"
 #include "end.h"
 #include "english.h"
+#include "env.h"
 #include "evoke.h"
 #include "fight.h"
+#include "frog-settings.h"
 #include "hints.h"
 #include "initfile.h"
 #include "item-name.h"
@@ -34,6 +36,7 @@
 #include "sound.h"
 #include "state.h"
 #include "stringutil.h"
+#include "terrain.h"
 #include "throw.h"
 #include "tutorial.h"
 #include "unwind.h"
@@ -1931,6 +1934,21 @@ static int _crawl_frog_parody_enabled(lua_State *ls)
     return 1;
 }
 
+static int _crawl_frog_no_portal_timers(lua_State *ls)
+{
+    lua_pushboolean(ls, frog_no_portal_timers());
+    return 1;
+}
+
+static int _crawl_frog_is_portal_entrance(lua_State *ls)
+{
+    const int x = luaL_safe_checkint(ls, 1);
+    const int y = luaL_safe_checkint(ls, 2);
+    const coord_def p(x, y);
+    lua_pushboolean(ls, in_bounds(p) && feat_is_portal_entrance(env.grid(p)));
+    return 1;
+}
+
 static const struct luaL_Reg crawl_dlib[] =
 {
 { "args", _crawl_args },
@@ -1951,6 +1969,8 @@ static const struct luaL_Reg crawl_dlib[] =
 { "seen_hups", crawl_seen_hups },
 { "setfenv", crawl_setfenv },
 { "frog_parody_enabled", _crawl_frog_parody_enabled },
+{ "frog_no_portal_timers", _crawl_frog_no_portal_timers },
+{ "frog_is_portal_entrance", _crawl_frog_is_portal_entrance },
 
 { nullptr, nullptr }
 };
