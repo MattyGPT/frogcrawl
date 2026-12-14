@@ -76,7 +76,22 @@ function TimedMarker:disappear(marker, x, y)
   self.super.disappear(self, marker, x, y)
 end
 
+function TimedMarker:_is_portal_timer_disabled(marker)
+  if not (crawl.frog_no_portal_timers and crawl.frog_no_portal_timers()) then
+    return false
+  end
+  local x, y = marker:pos()
+  if crawl.frog_is_portal_entrance then
+    return crawl.frog_is_portal_entrance(x, y)
+  end
+  return false
+end
+
 function TimedMarker:timeout(marker, verbose)
+  if self:_is_portal_timer_disabled(marker) then
+    return
+  end
+
   local x, y = marker:pos()
   local yx, yy = you.pos()
 
@@ -113,8 +128,13 @@ function TimedMarker:event(marker, ev)
   elseif ev:type() == dgn.dgn_event_type('leave_level') then
     self.msg:event(self, marker, ev)
   elseif ev:type() == dgn.dgn_event_type('player_los') then
-    self:start_short(marker)
+    if not self:_is_portal_timer_disabled(marker) then
+      self:start_short(marker)
+    end
   elseif ev:type() == self.ticktype then
+    if self:_is_portal_timer_disabled(marker) then
+      return
+    end
     self.dur = self.dur - ev:ticks()
     self.msg:event(self, marker, ev)
     if self.dur <= 0 then

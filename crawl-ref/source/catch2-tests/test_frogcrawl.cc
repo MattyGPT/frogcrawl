@@ -39,6 +39,7 @@
 #include "store.h"
 #include "tag-version.h"
 #include "tags.h"
+#include "terrain.h"
 #include "zot.h"
 
 #include "test_player_fixture.h"
@@ -1448,6 +1449,41 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     REQUIRE(frog_tier_description(FROG_TIER_CHALLENGE, false).find("High Scores") != string::npos);
     REQUIRE(frog_tier_description(FROG_TIER_OVERPOWERED, true).find("excluded") != string::npos);
     REQUIRE(frog_tier_description(FROG_TIER_SANDBOX, true).find("excluded") != string::npos);
+
+    // 10. Portal Timers QoL toggle (stays Scored, appears in morgue, resets cleanly,
+    //     and targets only real portal entrances so Sprint timed walls stay intact).
+    crawl_state.game_started = false;
+    you.props.clear();
+    frog_reset_settings_to_standard(false);
+    REQUIRE_FALSE(frog_no_portal_timers());
+    set_frog_no_portal_timers(true);
+    REQUIRE(Options.frog_no_portal_timers);
+    REQUIRE(frog_no_portal_timers());
+    REQUIRE(frog_compute_current_tier(false) == FROG_TIER_STANDARD);
+
+    crawl_state.game_started = true;
+    frog_init_run_settings(ng);
+    REQUIRE(frog_no_portal_timers());
+    REQUIRE(frog_mod_tier() == FROG_TIER_STANDARD);
+    REQUIRE_FALSE(frog_run_is_unscored());
+    REQUIRE(frog_morgue_settings_line().find("PortalTimers=Off") != string::npos);
+
+    frog_reset_settings_to_standard(true);
+    REQUIRE_FALSE(frog_no_portal_timers());
+    REQUIRE(frog_morgue_settings_line().find("PortalTimers=Off") == string::npos);
+
+    REQUIRE(feat_is_portal_entrance(DNGN_ENTER_SEWER));
+    REQUIRE(feat_is_portal_entrance(DNGN_ENTER_OSSUARY));
+    REQUIRE(feat_is_portal_entrance(DNGN_ENTER_BAZAAR));
+    REQUIRE(feat_is_portal_entrance(DNGN_ENTER_ICE_CAVE));
+    REQUIRE(feat_is_portal_entrance(DNGN_ENTER_VOLCANO));
+    REQUIRE(feat_is_portal_entrance(DNGN_ENTER_WIZLAB));
+    REQUIRE(feat_is_portal_entrance(DNGN_ENTER_DESOLATION));
+    REQUIRE(feat_is_portal_entrance(DNGN_ENTER_GAUNTLET));
+    REQUIRE(feat_is_portal_entrance(DNGN_ENTER_NECROPOLIS));
+    REQUIRE(feat_is_portal_entrance(DNGN_ENTER_PORTAL_VAULT));
+    REQUIRE_FALSE(feat_is_portal_entrance(DNGN_STONE_WALL));
+    REQUIRE_FALSE(feat_is_portal_entrance(DNGN_FLOOR));
 
     // Clean up test fixture state.
     crawl_state.game_started = false;

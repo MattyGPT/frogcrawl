@@ -47,6 +47,7 @@
         frog_zot_clock: 'standard',
         frog_flavor_mode: 'curated',
         frog_coffee_break: false,
+        frog_no_portal_timers: false,
         autofight_stop: 55,
         hp_warning: 35,
         default_manual_training: true,
@@ -62,13 +63,14 @@
     },
     chill: {
       label: 'Chill / Anti-Death',
-      desc: 'Relaxed Zot clock, classic AoO off, conservative 65% autofight stop & 45% HP warning.',
+      desc: 'Relaxed Zot clock, no portal timers, classic AoO off, conservative 65% autofight stop & 45% HP warning.',
       values: {
         frog_world_preset: 'frog_forward',
         frog_aoo_mode: false,
         frog_zot_clock: 'relaxed',
         frog_flavor_mode: 'curated',
         frog_coffee_break: false,
+        frog_no_portal_timers: true,
         autofight_stop: 65,
         hp_warning: 45,
         default_manual_training: false,
@@ -92,6 +94,7 @@
         frog_zot_clock: 'standard',
         frog_flavor_mode: 'curated',
         frog_coffee_break: false,
+        frog_no_portal_timers: false,
         autofight_stop: 60,
         hp_warning: 40,
         default_manual_training: true,
@@ -115,6 +118,7 @@
         frog_zot_clock: 'standard',
         frog_flavor_mode: 'curated',
         frog_coffee_break: false,
+        frog_no_portal_timers: false,
         autofight_stop: 55,
         hp_warning: 35,
         default_manual_training: true,
@@ -140,6 +144,7 @@
     frog_zot_clock: 'standard',
     frog_flavor_mode: 'curated',
     frog_coffee_break: false,
+    frog_no_portal_timers: false,
     autofight_stop: 55,
     hp_warning: 35,
     default_manual_training: true,
@@ -232,6 +237,7 @@
       else if (key === 'frog_zot_clock') next.frog_zot_clock = val.toLowerCase();
       else if (key === 'frog_flavor_mode') next.frog_flavor_mode = val.toLowerCase();
       else if (key === 'frog_coffee_break') next.frog_coffee_break = parseBool(val, false);
+      else if (key === 'frog_no_portal_timers') next.frog_no_portal_timers = parseBool(val, false);
       else if (key === 'autofight_stop') next.autofight_stop = parseIntClamped(val, 0, 90, 55);
       else if (key === 'hp_warning') next.hp_warning = parseIntClamped(val, 0, 90, 35);
       else if (key === 'default_manual_training') next.default_manual_training = parseBool(val, true);
@@ -253,6 +259,7 @@
     out.push('frog_zot_clock = ' + state.frog_zot_clock);
     out.push('frog_flavor_mode = ' + state.frog_flavor_mode);
     out.push('frog_coffee_break = ' + (state.frog_coffee_break ? 'true' : 'false'));
+    out.push('frog_no_portal_timers = ' + (state.frog_no_portal_timers ? 'true' : 'false'));
     out.push('autofight_stop = ' + state.autofight_stop);
     out.push('hp_warning = ' + state.hp_warning);
     out.push('default_manual_training = ' + (state.default_manual_training ? 'true' : 'false'));
@@ -471,6 +478,8 @@
       'When on, adjacent monsters get a free melee swing when you walk away. Turn off for classic DCSS retreats.');
     addCheck('frog_coffee_break', 'Coffee-Break Mode — 1.5x XP (frog_coffee_break)',
       'Faster sessions with 1.5x XP gain and shorter, condensed branch depths (still High-Score eligible).');
+    addCheck('frog_no_portal_timers', 'Disable Portal Timers (frog_no_portal_timers)',
+      'Prevents timed portals (Sewer, Ossuary, Ice Cave, WizLab, Frog portals) from expiring so every portal stays open (High-Score eligible).');
     addCheck('default_manual_training', 'Manual Skill Training (default_manual_training)',
       'Start runs with manual skill control so you choose exactly which skills receive XP.');
     addCheck('show_more', 'Pause on --More-- Prompts (show_more)',
