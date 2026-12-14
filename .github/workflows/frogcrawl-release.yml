@@ -18,6 +18,14 @@ on:
         description: Push WebTiles image to GHCR on workflow_dispatch (false = local build/smoke only)
         type: boolean
         default: false
+      macos_runner:
+        description: macOS hosted runner for Universal build (fallback if one pool is congested)
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-14
+          - macos-15-intel
 
 permissions: {}
 
@@ -339,7 +347,7 @@ jobs:
   package-macos:
     name: Package macOS Universal (arm64 + x86_64 Tiles .app & Console)
     needs: [preflight]
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.macos_runner || 'macos-15' }}
     permissions:
       contents: read
     env:
