@@ -306,6 +306,7 @@
       '.fc-rc-field select,.fc-rc-field input[type="range"]{width:100%;}',
       '.fc-rc-field select{background:#0e0d12;color:#f2eadc;border:1px solid #353844;border-radius:5px;padding:5px 7px;font-size:13px;}',
       '.fc-rc-check{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#f2eadc;}',
+      '.fc-rc-help{margin-top:6px;font-size:11px;line-height:1.4;color:#a8a095;}',
       '#fc-rc-raw{width:100%;min-height:330px;background:#0b0a0e;color:#e7e0d2;border:1px solid #2e343c;',
       '  border-radius:6px;padding:10px;font:13px/1.45 "Liberation Mono",monospace;resize:vertical;box-sizing:border-box;}',
       '.fc-rc-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;',
@@ -365,7 +366,7 @@
     // Structured Field Grid
     const grid = el('div', 'fc-rc-grid');
 
-    function addSelect(key, title, options) {
+    function addSelect(key, title, options, help) {
       const box = el('div', 'fc-rc-field');
       box.appendChild(el('label', '', title));
       const sel = document.createElement('select');
@@ -376,15 +377,25 @@
         if (String(state[key]) === String(v)) opt.selected = true;
         sel.appendChild(opt);
       });
+      const helpEl = help ? el('div', 'fc-rc-help', '') : null;
+      function updateHelp() {
+        if (!helpEl) return;
+        helpEl.textContent = typeof help === 'function' ? help(sel.value) : help;
+      }
       sel.addEventListener('change', () => {
         state[key] = sel.value;
+        updateHelp();
         syncVisualToRaw();
       });
       box.appendChild(sel);
+      if (helpEl) {
+        updateHelp();
+        box.appendChild(helpEl);
+      }
       grid.appendChild(box);
     }
 
-    function addCheck(key, title) {
+    function addCheck(key, title, help) {
       const box = el('div', 'fc-rc-field');
       const lbl = el('label', 'fc-rc-check');
       const cb = document.createElement('input');
@@ -397,10 +408,11 @@
       lbl.appendChild(cb);
       lbl.appendChild(document.createTextNode(title));
       box.appendChild(lbl);
+      if (help) box.appendChild(el('div', 'fc-rc-help', help));
       grid.appendChild(box);
     }
 
-    function addRange(key, title, min, max, unit) {
+    function addRange(key, title, min, max, unit, help) {
       const box = el('div', 'fc-rc-field');
       const lbl = el('label');
       lbl.appendChild(el('span', '', title));
@@ -418,32 +430,55 @@
       });
       box.appendChild(lbl);
       box.appendChild(inp);
+      if (help) box.appendChild(el('div', 'fc-rc-help', help));
       grid.appendChild(box);
     }
 
     addSelect('frog_world_preset', 'World Branch Preset (frog_world_preset)', [
       ['curated',      'Curated Rotation (Balanced, Default)'],
       ['frog_forward', 'Frog-Forward (Guaranteed Frog S-Branches)'],
-      ['grand_atlas',  'Grand Atlas (All Frog Branches Open)']
-    ]);
+      ['grand_atlas',  'Grand Atlas (All Branches Open)']
+    ], (v) => {
+      if (v === 'grand_atlas')
+        return 'Spawns ALL vanilla and FrogCrawl branches simultaneously in one huge run (High-Score eligible).';
+      if (v === 'frog_forward')
+        return 'Guarantees every FrogCrawl branch spawns, keeping 1 vanilla Lair branch so the world stays tight.';
+      return 'Default balanced rotation: mixes classic DCSS branches with a curated subset of FrogCrawl branches.';
+    });
     addSelect('frog_personality', 'Default Personality (frog_personality)',
-      PERSONALITIES.map((p) => [p.val, p.label])
+      PERSONALITIES.map((p) => [p.val, p.label]),
+      'Pre-selects your starting FrogCrawl personality trait (modifies HP/MP, aptitudes, or loot).'
     );
     addSelect('frog_zot_clock', 'Zot Clock (frog_zot_clock)', [
       ['standard', 'Standard (0.35 Default)'],
       ['relaxed',  'Relaxed (2x Generous)'],
       ['off',      'Off (No Zot Clock)']
-    ]);
+    ], (v) => {
+      if (v === 'off')
+        return 'Disables the anti-stalling Zot timer completely so you can explore every floor at your own pace.';
+      if (v === 'relaxed')
+        return 'Doubles the time allowed per floor before Zot warnings trigger (still High-Score eligible).';
+      return 'Standard DCSS 0.35 anti-stalling timer that punishes lingering indefinitely on one floor.';
+    });
     addSelect('frog_flavor_mode', 'Flavor / Humor (frog_flavor_mode)', [
       ['curated', 'Curated Fantasy (Default)'],
       ['parody',  'Classic Frog Parody & Humor']
-    ]);
-    addCheck('frog_aoo_mode', 'Attacks of Opportunity (frog_aoo_mode)');
-    addCheck('frog_coffee_break', 'Coffee-Break Mode — 1.5x XP (frog_coffee_break)');
-    addCheck('default_manual_training', 'Manual Skill Training (default_manual_training)');
-    addCheck('show_more', 'Pause on --More-- Prompts (show_more)');
-    addRange('autofight_stop', 'Auto-Fight Stop HP% (autofight_stop)', 0, 90, '%');
-    addRange('hp_warning', 'Low-HP Warning Threshold (hp_warning)', 0, 90, '%');
+    ], (v) => v === 'parody'
+      ? 'Enables classic comedic FrogCrawl flavor text and joke/parody portals.'
+      : 'Keeps a serious dark-fantasy tone and hides parody/joke portals.'
+    );
+    addCheck('frog_aoo_mode', 'Attacks of Opportunity (frog_aoo_mode)',
+      'When on, adjacent monsters get a free melee swing when you walk away. Turn off for classic DCSS retreats.');
+    addCheck('frog_coffee_break', 'Coffee-Break Mode — 1.5x XP (frog_coffee_break)',
+      'Faster sessions with 1.5x XP gain and shorter, condensed branch depths (still High-Score eligible).');
+    addCheck('default_manual_training', 'Manual Skill Training (default_manual_training)',
+      'Start runs with manual skill control so you choose exactly which skills receive XP.');
+    addCheck('show_more', 'Pause on --More-- Prompts (show_more)',
+      'Pause gameplay on important combat/event messages before continuing.');
+    addRange('autofight_stop', 'Auto-Fight Stop HP% (autofight_stop)', 0, 90, '%',
+      'Stops Tab auto-fighting automatically when your HP drops below this percentage.');
+    addRange('hp_warning', 'Low-HP Warning Threshold (hp_warning)', 0, 90, '%',
+      'Flashes a low-HP warning and interrupts auto-explore when HP falls below this threshold.');
 
     visualHost.appendChild(grid);
   }

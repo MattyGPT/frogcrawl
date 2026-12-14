@@ -669,7 +669,7 @@ void set_frog_no_doom(bool enabled)
 }
 
 // ============================================================================
-// QoL Toggles (Always Ladder-Legal)
+// QoL Toggles (Always Scored / High-Score Eligible)
 // ============================================================================
 
 bool frog_show_equip_diff()
@@ -791,11 +791,32 @@ string frog_tier_name(frog_mod_tier_type tier)
 {
     switch (tier)
     {
-    case FROG_TIER_STANDARD:    return "STANDARD (Ladder-Legal)";
-    case FROG_TIER_CHALLENGE:   return "CHALLENGE (Ladder-Legal)";
-    case FROG_TIER_OVERPOWERED: return "MODIFIED / UNSCORED";
-    case FROG_TIER_SANDBOX:     return "SANDBOX / UNSCORED";
-    default:                    return "STANDARD (Ladder-Legal)";
+    case FROG_TIER_STANDARD:    return "STANDARD (Scored)";
+    case FROG_TIER_CHALLENGE:   return "CHALLENGE (Scored)";
+    case FROG_TIER_OVERPOWERED: return "MODIFIED (Unscored)";
+    case FROG_TIER_SANDBOX:     return "SANDBOX (Unscored)";
+    default:                    return "STANDARD (Scored)";
+    }
+}
+
+string frog_tier_description(frog_mod_tier_type tier, bool in_game)
+{
+    switch (tier)
+    {
+    case FROG_TIER_STANDARD:
+        return "Standard - counts toward High Scores & Hall of Fame.";
+    case FROG_TIER_CHALLENGE:
+        return "Challenge - harder rules; still counts for High Scores.";
+    case FROG_TIER_OVERPOWERED:
+        return in_game
+            ? "Modified - excluded from High Scores (*MOD*, stays this run)."
+            : "Modified - easier/power mods; excluded from High Scores (*MOD*).";
+    case FROG_TIER_SANDBOX:
+        return in_game
+            ? "Sandbox - Explore/Wizard active; excluded from High Scores."
+            : "Sandbox - Explore/Wizard mode; excluded from High Scores.";
+    default:
+        return "Standard - counts toward High Scores & Hall of Fame.";
     }
 }
 
@@ -928,10 +949,16 @@ struct SettingMenuEntry : public MenuEntry
 {
     frog_setting_action action;
     bool locked;
+    string label;
+    string value;
+    string badge;
 
     SettingMenuEntry(const string &txt, MenuEntryLevel lev, int hotkey,
-                     frog_setting_action act, bool is_locked = false)
-        : MenuEntry(txt, lev, 1, hotkey), action(act), locked(is_locked)
+                     frog_setting_action act, bool is_locked = false,
+                     const string &lbl = "", const string &val = "",
+                     const string &bdg = "")
+        : MenuEntry(txt, lev, 1, hotkey), action(act), locked(is_locked),
+          label(lbl), value(val), badge(bdg)
     {
     }
 };
@@ -984,6 +1011,231 @@ static string _badge_str(const char *tag, bool locked_birth)
     return "<lightred>[SANDBOX - Unscored]</lightred>";
 }
 
+static string _badge_explain_str(const string &tag, bool locked_birth)
+{
+    if (locked_birth)
+        return "<darkgrey>(Locked once a run starts)</darkgrey>";
+    if (tag == "OFFLINE")
+        return "<darkgrey>(Desktop only - off on WebTiles)</darkgrey>";
+    if (tag == "STANDARD")
+        return "<lightgreen>(Standard - High-Score Eligible)</lightgreen>";
+    if (tag == "QoL")
+        return "<cyan>(Quality of Life - Always Scored)</cyan>";
+    if (tag == "CHALLENGE")
+        return "<yellow>(Challenge - Harder; Still Scored)</yellow>";
+    if (tag == "OP")
+        return "<lightmagenta>(Power Mod - Unscored)</lightmagenta>";
+    if (tag == "RESET")
+        return "<lightgreen>(Restores default rules)</lightgreen>";
+    return "<lightred>(Sandbox - Unscored)</lightred>";
+}
+
+static void _setting_explainer_lines(frog_setting_action act, bool in_game,
+                                     string &line1, string &line2)
+{
+    switch (act)
+    {
+    // --- Tab 1: World & Pacing ---
+    case ACT_WORLD_PRESET:
+    {
+        const auto wp = in_game ? frog_world_preset()
+                                : str_to_frog_world_preset(Options.frog_world_preset);
+        if (wp == FROG_WORLD_GRAND_ATLAS)
+        {
+            line1 = "Grand Atlas: Opens ALL vanilla and FrogCrawl branches in one giant run.";
+            line2 = "Others: Curated Rotation (balanced mix) | Frog-Forward (all Frog + 1 Lair).";
+        }
+        else if (wp == FROG_WORLD_FROG_FORWARD)
+        {
+            line1 = "Frog-Forward: Guarantees ALL FrogCrawl branches, keeping 1 vanilla Lair.";
+            line2 = "Others: Curated Rotation (balanced mix) | Grand Atlas (every branch open).";
+        }
+        else
+        {
+            line1 = "Curated Rotation (Default): Balanced mix of vanilla and FrogCrawl branches.";
+            line2 = "Others: Frog-Forward (all Frog + 1 Lair) | Grand Atlas (every branch open).";
+        }
+        return;
+    }
+    case ACT_COFFEE_BREAK:
+        line1 = "Faster-paced runs with 1.5x XP gain and shorter, condensed branch depths.";
+        line2 = "Built for quicker sessions while still keeping standard scoring rules.";
+        return;
+    case ACT_FLAVOR_MODE:
+    {
+        const auto fl = in_game ? frog_flavor_mode()
+                                : str_to_frog_flavor_mode(Options.frog_flavor_mode);
+        if (fl == FROG_FLAVOR_PARODY)
+        {
+            line1 = "Classic Parody: Enables comedic FrogCrawl flavor text & parody portals.";
+            line2 = "Curated Fantasy: Serious fantasy tone that hides parody/joke portals.";
+        }
+        else
+        {
+            line1 = "Curated Fantasy (Default): Serious fantasy tone; hides parody portals.";
+            line2 = "Classic Parody: Enables classic comedic FrogCrawl flavor & joke portals.";
+        }
+        return;
+    }
+    case ACT_ZOT_RUNES:
+        line1 = "How many Runes of Zot are required to enter the Realm of Zot (default 3).";
+        line2 = "Above 3 = Challenge (still scored). Below 3 = Modified (unscored).";
+        return;
+    case ACT_ZOT_CLOCK:
+    {
+        const auto zc = in_game ? frog_zot_clock()
+                                : str_to_frog_zot_clock(Options.frog_zot_clock);
+        if (zc == FROG_ZOT_RELAXED)
+        {
+            line1 = "Anti-stalling timer that triggers lethal Zot power if you linger too long.";
+            line2 = "Relaxed (2x): Twice as much time per floor before the clock catches up.";
+        }
+        else if (zc == FROG_ZOT_OFF)
+        {
+            line1 = "Anti-stalling timer that triggers lethal Zot power if you linger too long.";
+            line2 = "Off: Completely disables the Zot clock so you can explore at your own pace.";
+        }
+        else
+        {
+            line1 = "Anti-stalling timer that triggers lethal Zot power if you linger too long.";
+            line2 = "Standard: Normal DCSS 0.35 timer. Other options: Relaxed (2x) or Off.";
+        }
+        return;
+    }
+
+    // --- Tab 2: Difficulty & Rules ---
+    case ACT_AOO_MODE:
+    {
+        const bool aoo = in_game ? frog_aoo_enabled() : Options.frog_aoo_mode;
+        line1 = "Whether adjacent monsters get a free strike when you walk away in melee.";
+        line2 = aoo
+            ? "On (DCSS 0.35): Standard modern rule. Off: Classic DCSS (free retreats)."
+            : "Off (Classic): Adjacent monsters never get free attacks when you retreat.";
+        return;
+    }
+    case ACT_XP_MULT:
+        line1 = "Scales all experience earned for leveling up and training skills.";
+        line2 = "Below 100% = Challenge (scored). Above 100% = Modified (unscored).";
+        return;
+    case ACT_MON_HP_MULT:
+        line1 = "Scales maximum hit points of newly generated monsters (default 100%).";
+        line2 = "Above 100% = Challenge (scored). Below 100% = Modified (unscored).";
+        return;
+    case ACT_MON_DMG_MULT:
+        line1 = "Scales incoming melee and spell damage dealt by monsters (default 100%).";
+        line2 = "Above 100% = Challenge (scored). Below 100% = Modified (unscored).";
+        return;
+    case ACT_PIETY_MULT:
+        line1 = "Scales how quickly you earn divine favor (piety) with your god.";
+        line2 = "Below 100% = Challenge (scored). Above 100% = Modified (unscored).";
+        return;
+    case ACT_GOLD_MULT:
+        line1 = "Scales how much gold you receive whenever you pick up coins.";
+        line2 = "Below 100% = Challenge (scored). Above 100% = Modified (unscored).";
+        return;
+    case ACT_NO_MALMUT:
+        line1 = "Blocks hostile malmutation attacks (e.g. orbs of fire & neqoxecs) so";
+        line2 = "enemies cannot inflict bad mutations on you. Marks run Unscored when On.";
+        return;
+    case ACT_NO_DOOM:
+        line1 = "Prevents enemies and hazards from building up the Doom status effect";
+        line2 = "(which reduces max HP and eventually kills you). Unscored when On.";
+        return;
+    case ACT_ATHEIST_VOW:
+        line1 = "Challenge vow: forbids worshipping any god for the entire run (altars";
+        line2 = "refuse conversion). Counts as a scored Challenge run.";
+        return;
+    case ACT_IRONMAN_BIRTH:
+        line1 = "Challenge rule: locks character creation to a fully random species,";
+        line2 = "background, and personality. Counts as a scored Challenge run.";
+        return;
+
+    // --- Tab 3: Equipment & Power ---
+    case ACT_EXTRA_RINGS:
+        line1 = "Adds up to +6 bonus ring slots over your species base (cap 12 total).";
+        line2 = "Changeable mid-run (unequip extra rings to lower). Unscored above +0.";
+        return;
+    case ACT_EXTRA_AMULETS:
+        line1 = "Adds up to +2 bonus amulet slots over your species base (cap 4 total).";
+        line2 = "Changeable mid-run (unequip extra amulets to lower). Unscored above +0.";
+        return;
+    case ACT_ALL_DUAL_WIELD:
+        line1 = "Lets any species with grasping hands wield a second weapon in its offhand";
+        line2 = "instead of a shield (even species that normally cannot). Unscored if On.";
+        return;
+    case ACT_OFFHAND_DELAY:
+    {
+        const auto ohd = in_game ? frog_offhand_delay_setting()
+                                 : static_cast<frog_offhand_delay_mode>(Options.frog_offhand_delay);
+        line1 = "Controls the attack-speed penalty when dual-wielding two weapons.";
+        if (ohd == FROG_OFFHAND_HALF)
+            line2 = "Half Penalty: Cuts the dual-wield swing delay penalty in half (Unscored).";
+        else if (ohd == FROG_OFFHAND_ZERO)
+            line2 = "Zero Penalty: Removes all dual-wield attack speed penalties (Unscored).";
+        else
+            line2 = "Standard: Normal offhand penalty. Also: Half Penalty | Zero Penalty.";
+        return;
+    }
+    case ACT_PLAYER_DMG_MULT:
+        line1 = "Scales outgoing weapon, unarmed, and spell damage you deal (default 100%).";
+        line2 = "Below 100% = Challenge (scored). Above 100% = Modified (unscored).";
+        return;
+    case ACT_REGEN_MULT:
+        line1 = "Scales your natural health and magic regeneration rate (default 100%).";
+        line2 = "Below 100% = Challenge (scored). Above 100% = Modified (unscored).";
+        return;
+    case ACT_LOOT_QUALITY:
+    {
+        const auto loot = in_game ? frog_loot_quality()
+                                  : static_cast<frog_loot_quality_mode>(Options.frog_loot_quality);
+        line1 = "Boosts item enchantment levels and random artefact drop quality.";
+        if (loot == FROG_LOOT_GENEROUS)
+            line2 = "Generous: Drops roll as if 6 floors deeper for stronger gear (Unscored).";
+        else if (loot == FROG_LOOT_BONANZA)
+            line2 = "Bonanza: Drops roll +14 floors deeper with guaranteed good-item rolls.";
+        else
+            line2 = "Standard: Normal drops. Also: Generous (+6 lvl) | Bonanza (+14, Good).";
+        return;
+    }
+    case ACT_START_GOLD:
+        line1 = "Starts a new character with extra gold coins to spend in early shops.";
+        line2 = "Set before starting a run. Any bonus above 0 marks the run Unscored.";
+        return;
+
+    // --- Tab 4: Sandbox & Debug ---
+    case ACT_EXPLORE_MODE:
+        line1 = "Survive lethal hits and keep exploring to practice branches and bosses.";
+        line2 = "Activated mid-run only. Permanently marks the run Sandbox (Unscored).";
+        return;
+    case ACT_WIZARD_MODE:
+        line1 = "Unlocks full debug commands (& key) to spawn items, test builds, or warp.";
+        line2 = "Offline Desktop only (disabled on public WebTiles). Permanently Unscored.";
+        return;
+
+    // --- Tab 5: QoL & Help ---
+    case ACT_SHOW_EQUIP_DIFF:
+        line1 = "Shows a live AC/EV/SH and resistance preview before equipping new gear.";
+        line2 = "Pure interface helper - never affects High-Score eligibility.";
+        return;
+    case ACT_BRANCH_WARNINGS:
+        line1 = "Warns you before entering dangerous branches if your level or resistances";
+        line2 = "look low (Anti-YASD safety prompt). Never affects High-Score eligibility.";
+        return;
+    case ACT_OPEN_GUIDE:
+        line1 = "Opens the in-game FrogCrawl manual covering new species, backgrounds,";
+        line2 = "gods, dungeon branches, spells, and mechanics.";
+        return;
+    case ACT_RESET_STANDARD:
+        line1 = "Restores all settings on every tab back to default Standard values.";
+        line2 = "Mid-run: resets live sliders (Unscored status stays if already tainted).";
+        return;
+    default:
+        line1 = "Use Up/Down arrows or mouse hover to inspect what each setting does.";
+        line2 = "Press Enter or a setting's letter to cycle its value.";
+        return;
+    }
+}
+
 static string _fmt_row(const string &label, const string &value,
                        const char *badge, bool locked_birth)
 {
@@ -1014,11 +1266,124 @@ public:
             const auto *e = dynamic_cast<const SettingMenuEntry *>(&item);
             if (!e)
                 return true;
-            _handle_action(e->action, e->locked);
+            const frog_setting_action act = e->action;
+            const bool was_locked = e->locked;
+            _handle_action(act, was_locked);
             fill_entries();
+            last_hovered = _find_action_index(act);
             update_menu(true);
+            _refresh_explainer();
             return true;
         };
+    }
+
+    int _first_item_index() const
+    {
+        for (int i = 0; i < static_cast<int>(items.size()); ++i)
+            if (items[i] && items[i]->level == MEL_ITEM)
+                return i;
+        return -1;
+    }
+
+    int _find_action_index(frog_setting_action act) const
+    {
+        if (act != ACT_NONE)
+        {
+            for (int i = 0; i < static_cast<int>(items.size()); ++i)
+            {
+                const auto *e = dynamic_cast<const SettingMenuEntry *>(items[i]);
+                if (e && e->level == MEL_ITEM && e->action == act)
+                    return i;
+            }
+        }
+        return _first_item_index();
+    }
+
+    frog_setting_action _hovered_action() const
+    {
+        if (last_hovered >= 0 && last_hovered < static_cast<int>(items.size()))
+        {
+            const auto *e = dynamic_cast<const SettingMenuEntry *>(items[last_hovered]);
+            if (e && e->level == MEL_ITEM)
+                return e->action;
+        }
+        return ACT_NONE;
+    }
+
+    void _add_setting_row(int hotkey, frog_setting_action act,
+                          const string &label, const string &value,
+                          const char *badge, bool locked_birth = false)
+    {
+        add_entry(new SettingMenuEntry(
+            _fmt_row(label, value, badge, locked_birth),
+            MEL_ITEM, hotkey, act, locked_birth, label, value, badge));
+    }
+
+    void _refresh_explainer()
+    {
+        int idx = last_hovered;
+        const SettingMenuEntry *cur = nullptr;
+        if (idx >= 0 && idx < static_cast<int>(items.size()))
+        {
+            const auto *cand = dynamic_cast<const SettingMenuEntry *>(items[idx]);
+            if (cand && cand->level == MEL_ITEM)
+                cur = cand;
+        }
+        if (!cur)
+        {
+            const int first = _first_item_index();
+            if (first >= 0)
+                cur = dynamic_cast<const SettingMenuEntry *>(items[first]);
+        }
+
+        string header_line;
+        string desc1, desc2;
+        if (cur)
+        {
+            _setting_explainer_lines(cur->action, in_game, desc1, desc2);
+            if (!cur->value.empty())
+            {
+                header_line = make_stringf("<cyan>%s</cyan>: <w>%s</w>  %s",
+                    cur->label.c_str(), cur->value.c_str(),
+                    _badge_explain_str(cur->badge, cur->locked).c_str());
+            }
+            else
+            {
+                header_line = make_stringf("<cyan>%s</cyan>  %s",
+                    cur->label.c_str(),
+                    _badge_explain_str(cur->badge, cur->locked).c_str());
+            }
+        }
+        else
+        {
+            _setting_explainer_lines(ACT_NONE, in_game, desc1, desc2);
+            header_line = "<cyan>Setting Details</cyan>";
+        }
+
+        const frog_mod_tier_type tier = in_game ? frog_mod_tier()
+                                                : frog_compute_current_tier(false);
+        const char *tier_col = (tier == FROG_TIER_STANDARD)    ? "lightgreen"
+                             : (tier == FROG_TIER_CHALLENGE)   ? "yellow"
+                             : (tier == FROG_TIER_OVERPOWERED) ? "lightmagenta"
+                                                               : "lightred";
+
+        string footer;
+        footer += "<darkgrey>----------------------------------------------------------------------------</darkgrey>\n";
+        footer += header_line + "\n";
+        footer += "<lightgrey>" + desc1 + "</lightgrey>\n";
+        footer += "<lightgrey>" + desc2 + "</lightgrey>\n";
+        footer += make_stringf("<%s>Run Status:</%s> <lightgrey>%s</lightgrey>\n",
+                               tier_col, tier_col,
+                               frog_tier_description(tier, in_game).c_str());
+        footer += "<darkgrey>[Enter/letter] Change  [Up/Down] Inspect  [1-5/Tab] Tab  [R] Reset  [Esc]</darkgrey>";
+
+        set_more(formatted_string::parse_string(footer));
+    }
+
+    void set_hovered(int index, bool force = false) override
+    {
+        Menu::set_hovered(index, force);
+        _refresh_explainer();
     }
 
     bool process_key(int keyin) override
@@ -1028,7 +1393,9 @@ public:
             active_tab = (active_tab + 1) % NUM_TABS;
             status_note.clear();
             fill_entries();
+            last_hovered = _first_item_index();
             update_menu(true);
+            _refresh_explainer();
             return true;
         }
         if (keyin == CK_LEFT)
@@ -1036,7 +1403,9 @@ public:
             active_tab = (active_tab + NUM_TABS - 1) % NUM_TABS;
             status_note.clear();
             fill_entries();
+            last_hovered = _first_item_index();
             update_menu(true);
+            _refresh_explainer();
             return true;
         }
         if (keyin >= '1' && keyin <= '5')
@@ -1044,14 +1413,19 @@ public:
             active_tab = keyin - '1';
             status_note.clear();
             fill_entries();
+            last_hovered = _first_item_index();
             update_menu(true);
+            _refresh_explainer();
             return true;
         }
         if (keyin == 'R')
         {
+            const frog_setting_action prev_act = _hovered_action();
             _handle_action(ACT_RESET_STANDARD, false);
             fill_entries();
+            last_hovered = _find_action_index(prev_act);
             update_menu(true);
+            _refresh_explainer();
             return true;
         }
         return Menu::process_key(keyin);
@@ -1369,7 +1743,7 @@ public:
             else if (in_game && frog_run_is_unscored())
                 status_note = "<yellow>Live modifiers reset to Standard (note: Unscored taint remains permanent for this run).</yellow>";
             else
-                status_note = "<lightgreen>All settings reset to Standard (Ladder-Legal).</lightgreen>";
+                status_note = "<lightgreen>All settings reset to Standard (High-Score Eligible).</lightgreen>";
             break;
         }
         default:
@@ -1421,23 +1795,18 @@ public:
             const auto zc = in_game ? frog_zot_clock()
                                     : str_to_frog_zot_clock(Options.frog_zot_clock);
 
-            add_entry(new SettingMenuEntry(
-                _fmt_row("World Preset", frog_world_preset_name(wp), "STANDARD", in_game),
-                MEL_ITEM, 'a', ACT_WORLD_PRESET, in_game));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Coffee-Break Mode", cb ? "On (1.5x XP, Condensed)" : "Off", "STANDARD", in_game),
-                MEL_ITEM, 'b', ACT_COFFEE_BREAK, in_game));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Flavor Mode", frog_flavor_mode_name(fl), "STANDARD", in_game),
-                MEL_ITEM, 'c', ACT_FLAVOR_MODE, in_game));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Runes Required for Zot", make_stringf("%d", rn),
-                         rn == 3 ? "STANDARD" : (rn > 3 ? "CHALLENGE" : "OP"), in_game),
-                MEL_ITEM, 'd', ACT_ZOT_RUNES, in_game));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Zot Clock", frog_zot_clock_name(zc),
-                         zc == FROG_ZOT_STANDARD ? "STANDARD" : "QoL", false),
-                MEL_ITEM, 'e', ACT_ZOT_CLOCK, false));
+            _add_setting_row('a', ACT_WORLD_PRESET,
+                "World Preset", frog_world_preset_name(wp), "STANDARD", in_game);
+            _add_setting_row('b', ACT_COFFEE_BREAK,
+                "Coffee-Break Mode", cb ? "On (1.5x XP, Condensed)" : "Off", "STANDARD", in_game);
+            _add_setting_row('c', ACT_FLAVOR_MODE,
+                "Flavor Mode", frog_flavor_mode_name(fl), "STANDARD", in_game);
+            _add_setting_row('d', ACT_ZOT_RUNES,
+                "Runes Required for Zot", make_stringf("%d", rn),
+                rn == 3 ? "STANDARD" : (rn > 3 ? "CHALLENGE" : "OP"), in_game);
+            _add_setting_row('e', ACT_ZOT_CLOCK,
+                "Zot Clock", frog_zot_clock_name(zc),
+                zc == FROG_ZOT_STANDARD ? "STANDARD" : "QoL", false);
         }
         else if (active_tab == TAB_DIFFICULTY)
         {
@@ -1452,46 +1821,36 @@ public:
             const bool ath  = in_game ? frog_atheist_vow() : Options.frog_atheist_vow;
             const bool iron = in_game ? frog_ironman_birth() : Options.frog_ironman_birth;
 
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Attacks of Opportunity", aoo ? "On (DCSS 0.35)" : "Off (Classic)",
-                         aoo ? "STANDARD" : "QoL", false),
-                MEL_ITEM, 'a', ACT_AOO_MODE));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("XP & Skill Multiplier", make_stringf("%d%%", xp),
-                         xp == 100 ? "STANDARD" : (xp < 100 ? "CHALLENGE" : "OP"), false),
-                MEL_ITEM, 'b', ACT_XP_MULT));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Monster HP Scaling", make_stringf("%d%%", mhp),
-                         mhp == 100 ? "STANDARD" : (mhp > 100 ? "CHALLENGE" : "OP"), false),
-                MEL_ITEM, 'c', ACT_MON_HP_MULT));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Monster Damage Dealt", make_stringf("%d%%", mdmg),
-                         mdmg == 100 ? "STANDARD" : (mdmg > 100 ? "CHALLENGE" : "OP"), false),
-                MEL_ITEM, 'd', ACT_MON_DMG_MULT));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Piety Gain Multiplier", make_stringf("%d%%", piety),
-                         piety == 100 ? "STANDARD" : (piety < 100 ? "CHALLENGE" : "OP"), false),
-                MEL_ITEM, 'e', ACT_PIETY_MULT));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Gold Pickup Multiplier", make_stringf("%d%%", gold),
-                         gold == 100 ? "STANDARD" : (gold < 100 ? "CHALLENGE" : "OP"), false),
-                MEL_ITEM, 'f', ACT_GOLD_MULT));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Malmutate Immunity", nomm ? "On (No Bad Muts)" : "Off",
-                         nomm ? "OP" : "STANDARD", false),
-                MEL_ITEM, 'g', ACT_NO_MALMUT));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("No Doom Buildup", nodm ? "On (Immune)" : "Off",
-                         nodm ? "OP" : "STANDARD", false),
-                MEL_ITEM, 'h', ACT_NO_DOOM));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Atheist / Godless Vow", ath ? "On (No Gods)" : "Off",
-                         ath ? "CHALLENGE" : "STANDARD", in_game),
-                MEL_ITEM, 'i', ACT_ATHEIST_VOW, in_game));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Forced Random / Ironman", iron ? "On (Random Build)" : "Off",
-                         iron ? "CHALLENGE" : "STANDARD", in_game),
-                MEL_ITEM, 'j', ACT_IRONMAN_BIRTH, in_game));
+            _add_setting_row('a', ACT_AOO_MODE,
+                "Attacks of Opportunity", aoo ? "On (DCSS 0.35)" : "Off (Classic)",
+                aoo ? "STANDARD" : "QoL", false);
+            _add_setting_row('b', ACT_XP_MULT,
+                "XP & Skill Multiplier", make_stringf("%d%%", xp),
+                xp == 100 ? "STANDARD" : (xp < 100 ? "CHALLENGE" : "OP"), false);
+            _add_setting_row('c', ACT_MON_HP_MULT,
+                "Monster HP Scaling", make_stringf("%d%%", mhp),
+                mhp == 100 ? "STANDARD" : (mhp > 100 ? "CHALLENGE" : "OP"), false);
+            _add_setting_row('d', ACT_MON_DMG_MULT,
+                "Monster Damage Dealt", make_stringf("%d%%", mdmg),
+                mdmg == 100 ? "STANDARD" : (mdmg > 100 ? "CHALLENGE" : "OP"), false);
+            _add_setting_row('e', ACT_PIETY_MULT,
+                "Piety Gain Multiplier", make_stringf("%d%%", piety),
+                piety == 100 ? "STANDARD" : (piety < 100 ? "CHALLENGE" : "OP"), false);
+            _add_setting_row('f', ACT_GOLD_MULT,
+                "Gold Pickup Multiplier", make_stringf("%d%%", gold),
+                gold == 100 ? "STANDARD" : (gold < 100 ? "CHALLENGE" : "OP"), false);
+            _add_setting_row('g', ACT_NO_MALMUT,
+                "Malmutate Immunity", nomm ? "On (No Bad Muts)" : "Off",
+                nomm ? "OP" : "STANDARD", false);
+            _add_setting_row('h', ACT_NO_DOOM,
+                "No Doom Buildup", nodm ? "On (Immune)" : "Off",
+                nodm ? "OP" : "STANDARD", false);
+            _add_setting_row('i', ACT_ATHEIST_VOW,
+                "Atheist / Godless Vow", ath ? "On (No Gods)" : "Off",
+                ath ? "CHALLENGE" : "STANDARD", in_game);
+            _add_setting_row('j', ACT_IRONMAN_BIRTH,
+                "Forced Random / Ironman", iron ? "On (Random Build)" : "Off",
+                iron ? "CHALLENGE" : "STANDARD", in_game);
         }
         else if (active_tab == TAB_EQUIPMENT)
         {
@@ -1506,81 +1865,70 @@ public:
                                       : static_cast<frog_loot_quality_mode>(Options.frog_loot_quality);
             const int sgold = in_game ? frog_starting_gold_bonus() : Options.frog_start_gold;
 
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Extra Ring Slots", make_stringf("+%d (cap %d)", rings, FROG_TOTAL_RINGS_CAP),
-                         rings > 0 ? "OP" : "STANDARD", false),
-                MEL_ITEM, 'a', ACT_EXTRA_RINGS));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Extra Amulet Slots", make_stringf("+%d (cap %d)", amus, FROG_TOTAL_AMULETS_CAP),
-                         amus > 0 ? "OP" : "STANDARD", false),
-                MEL_ITEM, 'b', ACT_EXTRA_AMULETS));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Universal Dual-Wield", dw ? "On (Any Grasping)" : "Off",
-                         dw ? "OP" : "STANDARD", false),
-                MEL_ITEM, 'c', ACT_ALL_DUAL_WIELD));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Dual-Wield Offhand Delay", _offhand_delay_label(ohd),
-                         ohd != FROG_OFFHAND_STANDARD ? "OP" : "STANDARD", false),
-                MEL_ITEM, 'd', ACT_OFFHAND_DELAY));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Player Damage Dealt", make_stringf("%d%%", pdmg),
-                         pdmg == 100 ? "STANDARD" : (pdmg < 100 ? "CHALLENGE" : "OP"), false),
-                MEL_ITEM, 'e', ACT_PLAYER_DMG_MULT));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("HP / MP Regen Scaling", make_stringf("%d%%", reg),
-                         reg == 100 ? "STANDARD" : (reg < 100 ? "CHALLENGE" : "OP"), false),
-                MEL_ITEM, 'f', ACT_REGEN_MULT));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Loot & Randart Quality", _loot_quality_label(loot),
-                         loot != FROG_LOOT_STANDARD ? "OP" : "STANDARD", false),
-                MEL_ITEM, 'g', ACT_LOOT_QUALITY));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Starting Gold Bonus", make_stringf("+%d gp", sgold),
-                         sgold > 0 ? "OP" : "STANDARD", in_game),
-                MEL_ITEM, 'h', ACT_START_GOLD, in_game));
+            _add_setting_row('a', ACT_EXTRA_RINGS,
+                "Extra Ring Slots", make_stringf("+%d (cap %d)", rings, FROG_TOTAL_RINGS_CAP),
+                rings > 0 ? "OP" : "STANDARD", false);
+            _add_setting_row('b', ACT_EXTRA_AMULETS,
+                "Extra Amulet Slots", make_stringf("+%d (cap %d)", amus, FROG_TOTAL_AMULETS_CAP),
+                amus > 0 ? "OP" : "STANDARD", false);
+            _add_setting_row('c', ACT_ALL_DUAL_WIELD,
+                "Universal Dual-Wield", dw ? "On (Any Grasping)" : "Off",
+                dw ? "OP" : "STANDARD", false);
+            _add_setting_row('d', ACT_OFFHAND_DELAY,
+                "Dual-Wield Offhand Delay", _offhand_delay_label(ohd),
+                ohd != FROG_OFFHAND_STANDARD ? "OP" : "STANDARD", false);
+            _add_setting_row('e', ACT_PLAYER_DMG_MULT,
+                "Player Damage Dealt", make_stringf("%d%%", pdmg),
+                pdmg == 100 ? "STANDARD" : (pdmg < 100 ? "CHALLENGE" : "OP"), false);
+            _add_setting_row('f', ACT_REGEN_MULT,
+                "HP / MP Regen Scaling", make_stringf("%d%%", reg),
+                reg == 100 ? "STANDARD" : (reg < 100 ? "CHALLENGE" : "OP"), false);
+            _add_setting_row('g', ACT_LOOT_QUALITY,
+                "Loot & Randart Quality", _loot_quality_label(loot),
+                loot != FROG_LOOT_STANDARD ? "OP" : "STANDARD", false);
+            _add_setting_row('h', ACT_START_GOLD,
+                "Starting Gold Bonus", make_stringf("+%d gp", sgold),
+                sgold > 0 ? "OP" : "STANDARD", in_game);
         }
         else if (active_tab == TAB_SANDBOX)
         {
             const string exp_val = (in_game && you.explore) ? "ACTIVE" : "Off";
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Explore Mode (No Permadeath)", exp_val, "SANDBOX", false),
-                MEL_ITEM, 'a', ACT_EXPLORE_MODE));
+            _add_setting_row('a', ACT_EXPLORE_MODE,
+                "Explore Mode (No Permadeath)", exp_val, "SANDBOX", false);
 
             const bool wiz_ok = frog_wizard_setting_allowed();
             const string wiz_val = !wiz_ok
                 ? "Offline Desktop only"
                 : ((in_game && you.wizard) ? "ACTIVE (&)" : "Off");
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Wizard Mode (& Debug)", wiz_val,
-                         wiz_ok ? "SANDBOX" : "OFFLINE", false),
-                MEL_ITEM, 'b', ACT_WIZARD_MODE, false));
+            _add_setting_row('b', ACT_WIZARD_MODE,
+                "Wizard Mode (& Debug)", wiz_val,
+                wiz_ok ? "SANDBOX" : "OFFLINE", false);
         }
         else
         {
             const bool ediff = in_game ? frog_show_equip_diff() : Options.frog_show_equip_diff;
             const bool bwarn = in_game ? frog_branch_warnings_enabled() : Options.frog_branch_warnings;
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Live equip_sim_diff", ediff ? "On" : "Off", "QoL", false),
-                MEL_ITEM, 'a', ACT_SHOW_EQUIP_DIFF));
-            add_entry(new SettingMenuEntry(
-                _fmt_row("Branch Entry Warnings", bwarn ? "On" : "Off", "QoL", false),
-                MEL_ITEM, 'b', ACT_BRANCH_WARNINGS));
+            _add_setting_row('a', ACT_SHOW_EQUIP_DIFF,
+                "Live Equip Comparison", ediff ? "On" : "Off", "QoL", false);
+            _add_setting_row('b', ACT_BRANCH_WARNINGS,
+                "Branch Entry Warnings", bwarn ? "On" : "Off", "QoL", false);
             add_entry(new SettingMenuEntry(
                 "<w>Open \"What's New in FrogCrawl\" Guide</w>               <cyan>[QoL]</cyan>",
-                MEL_ITEM, 'w', ACT_OPEN_GUIDE));
+                MEL_ITEM, 'w', ACT_OPEN_GUIDE, false,
+                "What's New in FrogCrawl Guide", "", "QoL"));
             add_entry(new SettingMenuEntry(
-                "<lightgreen>Reset All Settings to Standard (Ladder-Legal)</lightgreen>",
-                MEL_ITEM, 'R', ACT_RESET_STANDARD));
+                "<lightgreen>Reset All Settings to Standard (Scored)</lightgreen>",
+                MEL_ITEM, 'R', ACT_RESET_STANDARD, false,
+                "Reset All Settings to Standard", "", "RESET"));
         }
 
-        set_more(formatted_string::parse_string(
-            "<lightgrey>[Enter/letter] Cycle  [1-5/Tab/Arrows] Switch Tab  "
-            "[R] Reset Standard  [Esc] Close</lightgrey>"));
+        _refresh_explainer();
     }
 
     vector<MenuEntry *> show(bool reuse_selections = false) override
     {
         fill_entries();
+        set_hovered(_first_item_index());
         return Menu::show(reuse_selections);
     }
 };
