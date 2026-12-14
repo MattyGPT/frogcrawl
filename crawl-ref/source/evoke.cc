@@ -228,6 +228,9 @@ void zap_wand(int slot, dist *_target)
         finalize_mp_cost();
     }
 
+    if (!wand.is_identified())
+        identify_item(wand);
+
     // Take off a charge (unless gadgeteer procs)
     if ((you.wearing_ego(OBJ_GIZMOS, SPGIZMO_GADGETEER)
         || you.unrand_equipped(UNRAND_GADGETEER))

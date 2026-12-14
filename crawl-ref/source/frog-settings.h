@@ -36,6 +36,14 @@ enum frog_loot_quality_mode
     NUM_FROG_LOOT_MODES,
 };
 
+enum frog_id_mode_type
+{
+    FROG_ID_STANDARD = 0, // DCSS 0.35 default: gear/wands auto-ID, consumables manual
+    FROG_ID_AUTO_ALL = 1, // Auto-identify everything (incl. potions & scrolls)
+    FROG_ID_CLASSIC  = 2, // Classic roguelike: all gear & consumables need use-ID or ID scroll
+    NUM_FROG_ID_MODES,
+};
+
 // Player props keys (stored in you.props; TAG_MAJOR_VERSION stays 34).
 #define FROG_ZOT_RUNES_KEY      "frog_zot_runes"
 #define FROG_START_GOLD_KEY     "frog_start_gold"
@@ -58,6 +66,7 @@ enum frog_loot_quality_mode
 #define FROG_SHOW_EQUIP_DIFF_KEY "frog_show_equip_diff"
 #define FROG_BRANCH_WARN_KEY     "frog_branch_warnings"
 #define FROG_NO_PORTAL_TIMERS_KEY "frog_no_portal_timers"
+#define FROG_ID_MODE_KEY          "frog_id_mode"
 #define FROG_MOD_TIER_KEY       "frog_mod_tier"
 #define FROG_MOD_HISTORY_KEY    "frog_mod_history"
 
@@ -144,6 +153,13 @@ void set_frog_branch_warnings_enabled(bool enabled);
 
 bool frog_no_portal_timers();
 void set_frog_no_portal_timers(bool enabled);
+
+// --- Item Identification mode (Standard / Auto-ID All / Classic Manual ID) ---
+frog_id_mode_type str_to_frog_id_mode(const string &str);
+string            frog_id_mode_name(frog_id_mode_type mode);
+frog_id_mode_type frog_id_mode();
+void              set_frog_id_mode(frog_id_mode_type mode);
+void              frog_auto_identify_all_known();
 
 // --- Sticky taint & ladder legality helpers ---
 frog_mod_tier_type frog_compute_current_tier(bool in_game);

@@ -10,9 +10,12 @@
 #include <algorithm>
 #include <vector>
 
+#include "env.h"
 #include "files.h"
 #include "frog-systems.h"
 #include "hiscores.h"
+#include "item-name.h"
+#include "items.h"
 #include "libutil.h"
 #include "menu.h"
 #include "message.h"
@@ -121,6 +124,10 @@ static void _record_active_mod_tags()
         _append_history_tag("NoMalmut");
     if (frog_no_doom())
         _append_history_tag("NoDoom");
+    if (frog_id_mode() == FROG_ID_AUTO_ALL)
+        _append_history_tag("ID=AutoAll");
+    else if (frog_id_mode() == FROG_ID_CLASSIC)
+        _append_history_tag("ID=Classic");
     if (you.wizard || you.suppress_wizard)
         _append_history_tag("Wizard");
     else if (you.explore)
@@ -155,9 +162,13 @@ void frog_init_run_settings(const newgame_def &ng)
     you.props[FROG_SHOW_EQUIP_DIFF_KEY]  = Options.frog_show_equip_diff;
     you.props[FROG_BRANCH_WARN_KEY]      = Options.frog_branch_warnings;
     you.props[FROG_NO_PORTAL_TIMERS_KEY] = Options.frog_no_portal_timers;
+    const auto idm = str_to_frog_id_mode(Options.frog_id_mode);
+    you.props[FROG_ID_MODE_KEY]          = static_cast<int>(idm);
 
     you.props[FROG_MOD_TIER_KEY]    = static_cast<int>(FROG_TIER_STANDARD);
     you.props[FROG_MOD_HISTORY_KEY] = string("");
+    if (idm == FROG_ID_AUTO_ALL)
+        frog_auto_identify_all_known();
     frog_update_mod_taint();
 }
 
@@ -191,6 +202,7 @@ string frog_reset_settings_to_standard(bool in_game)
         Options.frog_show_equip_diff  = true;
         Options.frog_branch_warnings  = true;
         Options.frog_no_portal_timers = false;
+        Options.frog_id_mode          = "standard";
         return "";
     }
 
@@ -212,6 +224,7 @@ string frog_reset_settings_to_standard(bool in_game)
     set_frog_show_equip_diff(true);
     set_frog_branch_warnings_enabled(true);
     set_frog_no_portal_timers(false);
+    set_frog_id_mode(FROG_ID_STANDARD);
 
     // Non-destructive slot resets: surface any worn-item blocks cleanly.
     vector<string> blocked;
@@ -721,6 +734,78 @@ void set_frog_no_portal_timers(bool enabled)
     you.props[FROG_NO_PORTAL_TIMERS_KEY] = enabled;
 }
 
+frog_id_mode_type str_to_frog_id_mode(const string &str)
+{
+    const string norm = lowercase_string(trimmed_string(str));
+    if (norm == "auto_all" || norm == "auto-all" || norm == "auto"
+        || norm == "all")
+    {
+        return FROG_ID_AUTO_ALL;
+    }
+    if (norm == "classic" || norm == "manual" || norm == "old")
+        return FROG_ID_CLASSIC;
+    return FROG_ID_STANDARD;
+}
+
+string frog_id_mode_name(frog_id_mode_type mode)
+{
+    switch (mode)
+    {
+    case FROG_ID_AUTO_ALL: return "Auto-ID All";
+    case FROG_ID_CLASSIC:  return "Classic (Manual ID)";
+    case FROG_ID_STANDARD:
+    default:               return "Standard";
+    }
+}
+
+frog_id_mode_type frog_id_mode()
+{
+    if (you.props.exists(FROG_ID_MODE_KEY))
+    {
+        return static_cast<frog_id_mode_type>(
+            _clamp_int(you.props[FROG_ID_MODE_KEY].get_int(),
+                       0, NUM_FROG_ID_MODES - 1));
+    }
+    return str_to_frog_id_mode(Options.frog_id_mode);
+}
+
+void frog_auto_identify_all_known()
+{
+    static const object_class_type id_classes[] = {
+        OBJ_POTIONS, OBJ_SCROLLS, OBJ_WANDS, OBJ_JEWELLERY, OBJ_STAVES
+    };
+    for (object_class_type cls : id_classes)
+        for (int sub : all_item_subtypes(cls))
+            identify_item_type(cls, sub);
+
+    for (item_def &it : you.inv)
+        if (it.defined() && !it.is_identified())
+            identify_item(it);
+
+    for (item_def &it : env.item)
+        if (it.defined() && !it.is_identified())
+            identify_item(it);
+}
+
+void set_frog_id_mode(frog_id_mode_type mode)
+{
+    const int val = _clamp_int(static_cast<int>(mode), 0, NUM_FROG_ID_MODES - 1);
+    const auto clamped = static_cast<frog_id_mode_type>(val);
+    if (!_in_active_game())
+    {
+        Options.frog_id_mode = (clamped == FROG_ID_AUTO_ALL) ? "auto_all"
+                             : (clamped == FROG_ID_CLASSIC)  ? "classic"
+                                                             : "standard";
+        return;
+    }
+    you.props[FROG_ID_MODE_KEY] = val;
+    if (clamped == FROG_ID_AUTO_ALL)
+        frog_auto_identify_all_known();
+    else if (clamped == FROG_ID_CLASSIC)
+        check_if_everything_is_identified();
+    frog_update_mod_taint();
+}
+
 // ============================================================================
 // Sticky One-Way Taint Latch & Ladder Legality
 // ============================================================================
@@ -750,18 +835,22 @@ frog_mod_tier_type frog_compute_current_tier(bool in_game)
     const int gmult = in_game ? frog_gold_mult_pct() : Options.frog_gold_mult;
     const bool nomm = in_game ? frog_no_malmutate() : Options.frog_no_malmut;
     const bool nodm = in_game ? frog_no_doom() : Options.frog_no_doom;
+    const auto idm  = in_game ? frog_id_mode()
+                              : str_to_frog_id_mode(Options.frog_id_mode);
 
     // Any easier / overpowered modifier immediately classifies as OVERPOWERED.
     if (runes < 3 || sgold > 0 || rings > 0 || amus > 0 || dw || ohd > 0
         || xp > 100 || mhp < 100 || mdmg < 100 || pdmg > 100 || regen > 100
-        || loot > 0 || piety > 100 || gmult > 100 || nomm || nodm)
+        || loot > 0 || piety > 100 || gmult > 100 || nomm || nodm
+        || idm == FROG_ID_AUTO_ALL)
     {
         return FROG_TIER_OVERPOWERED;
     }
 
-    // Strictly harder modifiers classify as CHALLENGE (still ladder-legal!).
+    // Strictly harder modifiers classify as CHALLENGE (still scored!).
     if (runes > 3 || ath || iron || xp < 100 || mhp > 100 || mdmg > 100
-        || pdmg < 100 || regen < 100 || piety < 100 || gmult < 100)
+        || pdmg < 100 || regen < 100 || piety < 100 || gmult < 100
+        || idm == FROG_ID_CLASSIC)
     {
         return FROG_TIER_CHALLENGE;
     }
@@ -935,6 +1024,7 @@ enum frog_setting_action
     ACT_ZOT_RUNES,
     ACT_ZOT_CLOCK,
     ACT_NO_PORTAL_TIMERS,
+    ACT_ID_MODE,
     // Tab 2: Difficulty & Rules
     ACT_AOO_MODE,
     ACT_XP_MULT,
@@ -1135,6 +1225,27 @@ static void _setting_explainer_lines(frog_setting_action act, bool in_game,
         {
             line1 = "Timed portals (Sewer, Ossuary, Ice Cave, WizLab, Frog) expire over time.";
             line2 = "Standard: Portals vanish if too slow. Off: Portals stay open indefinitely.";
+        }
+        return;
+    }
+    case ACT_ID_MODE:
+    {
+        const auto idm = in_game ? frog_id_mode()
+                                 : str_to_frog_id_mode(Options.frog_id_mode);
+        if (idm == FROG_ID_AUTO_ALL)
+        {
+            line1 = "Auto-ID All: Automatically identifies EVERY item on sight/pickup, including";
+            line2 = "potions, scrolls, wands, jewellery, gear, and artefacts (Unscored).";
+        }
+        else if (idm == FROG_ID_CLASSIC)
+        {
+            line1 = "Classic (Manual ID): Old-school rules - NO auto-ID on floor or pickup!";
+            line2 = "Try items (equip/zap/drink/read) or use Scroll of Identify (Challenge).";
+        }
+        else
+        {
+            line1 = "Standard (Default): Gear & wands auto-ID on pickup; potions & scrolls stay";
+            line2 = "unknown until used or ID'd. Also: Auto-ID All | Classic (Manual ID).";
         }
         return;
     }
@@ -1539,6 +1650,20 @@ public:
             set_frog_no_portal_timers(!(in_game ? frog_no_portal_timers()
                                                 : Options.frog_no_portal_timers));
             break;
+        case ACT_ID_MODE:
+        {
+            const auto cur = in_game ? frog_id_mode()
+                                     : str_to_frog_id_mode(Options.frog_id_mode);
+            const auto nxt = static_cast<frog_id_mode_type>(
+                (static_cast<int>(cur) + 1) % NUM_FROG_ID_MODES);
+            if (nxt == FROG_ID_AUTO_ALL
+                && !_confirm_unscored_taint("Item Identification (Auto-ID All)"))
+            {
+                return;
+            }
+            set_frog_id_mode(nxt);
+            break;
+        }
 
         // --- Tab 2: Difficulty & Rules ---
         case ACT_AOO_MODE:
@@ -1836,6 +1961,8 @@ public:
                                     : str_to_frog_zot_clock(Options.frog_zot_clock);
             const bool npt = in_game ? frog_no_portal_timers()
                                      : Options.frog_no_portal_timers;
+            const auto idm = in_game ? frog_id_mode()
+                                     : str_to_frog_id_mode(Options.frog_id_mode);
 
             _add_setting_row('a', ACT_WORLD_PRESET,
                 "World Preset", frog_world_preset_name(wp), "STANDARD", in_game);
@@ -1852,6 +1979,10 @@ public:
             _add_setting_row('f', ACT_NO_PORTAL_TIMERS,
                 "Portal Timers", npt ? "Off (No Expiry)" : "Standard",
                 npt ? "QoL" : "STANDARD", false);
+            _add_setting_row('g', ACT_ID_MODE,
+                "Item Identification", frog_id_mode_name(idm),
+                idm == FROG_ID_STANDARD ? "STANDARD"
+                    : (idm == FROG_ID_CLASSIC ? "CHALLENGE" : "OP"), false);
         }
         else if (active_tab == TAB_DIFFICULTY)
         {

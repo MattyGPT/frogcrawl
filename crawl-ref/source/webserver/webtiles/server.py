@@ -270,6 +270,10 @@ def bind_server(nonsecure_sockets, secure_sockets):
         "static_path": config.get('static_path'),
         "template_loader": util.DynamicTemplateLoader.get(config.get('template_path')),
         "debug": bool(config.get('development_mode', False)),
+        # Keep WebSockets alive through Cloudflare / reverse-proxy idle timeouts
+        # (Cloudflare drops silent WebSockets after ~100s).
+        "websocket_ping_interval": 25,
+        "websocket_ping_timeout": 90,
         }
 
     if config.get('no_cache', False):

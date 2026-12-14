@@ -618,6 +618,7 @@ public:
     bool        frog_show_equip_diff; // QoL: live equip_sim_diff
     bool        frog_branch_warnings; // QoL: Anti-YASD branch entry warnings
     bool        frog_no_portal_timers; // QoL: disable timed portal expiry clocks
+    string      frog_id_mode;          // "standard" | "auto_all" | "classic"
 
 #ifdef USE_TILE_WEB
     vector<object_class_type> action_panel;   // types of items to show on the panel

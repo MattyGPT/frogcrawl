@@ -48,6 +48,7 @@
         frog_flavor_mode: 'curated',
         frog_coffee_break: false,
         frog_no_portal_timers: false,
+        frog_id_mode: 'standard',
         autofight_stop: 55,
         hp_warning: 35,
         default_manual_training: true,
@@ -71,6 +72,7 @@
         frog_flavor_mode: 'curated',
         frog_coffee_break: false,
         frog_no_portal_timers: true,
+        frog_id_mode: 'standard',
         autofight_stop: 65,
         hp_warning: 45,
         default_manual_training: false,
@@ -95,6 +97,7 @@
         frog_flavor_mode: 'curated',
         frog_coffee_break: false,
         frog_no_portal_timers: false,
+        frog_id_mode: 'standard',
         autofight_stop: 60,
         hp_warning: 40,
         default_manual_training: true,
@@ -119,6 +122,7 @@
         frog_flavor_mode: 'curated',
         frog_coffee_break: false,
         frog_no_portal_timers: false,
+        frog_id_mode: 'standard',
         autofight_stop: 55,
         hp_warning: 35,
         default_manual_training: true,
@@ -145,6 +149,7 @@
     frog_flavor_mode: 'curated',
     frog_coffee_break: false,
     frog_no_portal_timers: false,
+    frog_id_mode: 'standard',
     autofight_stop: 55,
     hp_warning: 35,
     default_manual_training: true,
@@ -238,6 +243,7 @@
       else if (key === 'frog_flavor_mode') next.frog_flavor_mode = val.toLowerCase();
       else if (key === 'frog_coffee_break') next.frog_coffee_break = parseBool(val, false);
       else if (key === 'frog_no_portal_timers') next.frog_no_portal_timers = parseBool(val, false);
+      else if (key === 'frog_id_mode') next.frog_id_mode = val.toLowerCase();
       else if (key === 'autofight_stop') next.autofight_stop = parseIntClamped(val, 0, 90, 55);
       else if (key === 'hp_warning') next.hp_warning = parseIntClamped(val, 0, 90, 35);
       else if (key === 'default_manual_training') next.default_manual_training = parseBool(val, true);
@@ -260,6 +266,7 @@
     out.push('frog_flavor_mode = ' + state.frog_flavor_mode);
     out.push('frog_coffee_break = ' + (state.frog_coffee_break ? 'true' : 'false'));
     out.push('frog_no_portal_timers = ' + (state.frog_no_portal_timers ? 'true' : 'false'));
+    out.push('frog_id_mode = ' + state.frog_id_mode);
     out.push('autofight_stop = ' + state.autofight_stop);
     out.push('hp_warning = ' + state.hp_warning);
     out.push('default_manual_training = ' + (state.default_manual_training ? 'true' : 'false'));
@@ -474,6 +481,17 @@
       ? 'Enables classic comedic FrogCrawl flavor text and joke/parody portals.'
       : 'Keeps a serious dark-fantasy tone and hides parody/joke portals.'
     );
+    addSelect('frog_id_mode', 'Item Identification (frog_id_mode)', [
+      ['standard', 'Standard (DCSS 0.35 Default)'],
+      ['auto_all', 'Auto-ID All (Potions, Scrolls & Gear — Unscored)'],
+      ['classic',  'Classic Manual ID (Try or Scroll of Identify — Challenge)']
+    ], (v) => {
+      if (v === 'auto_all')
+        return 'Automatically identifies every item on sight/pickup (including potions, scrolls, wands, rings, gear, and artefacts). Marks run Modified (Unscored).';
+      if (v === 'classic')
+        return 'Old-school roguelike rules: no floor/pickup auto-ID. Equip, zap, drink, read, or use a Scroll of Identify to learn what items are (Scored Challenge).';
+      return 'Default DCSS 0.35 rules: equipment & wands auto-identify on pickup; potions & scrolls stay unknown until tried or identified.';
+    });
     addCheck('frog_aoo_mode', 'Attacks of Opportunity (frog_aoo_mode)',
       'When on, adjacent monsters get a free melee swing when you walk away. Turn off for classic DCSS retreats.');
     addCheck('frog_coffee_break', 'Coffee-Break Mode — 1.5x XP (frog_coffee_break)',

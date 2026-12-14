@@ -20,6 +20,7 @@
 #include "arena.h"
 #include "artefact.h"
 #include "art-enum.h"
+#include "frog-settings.h"
 #include "frogcrawl.h"
 #include "beam.h"
 #include "bitary.h"
@@ -1003,6 +1004,18 @@ void identify_item(item_def& item)
 // Returns true if the player learned something.
 static bool _id_floor_item(item_def &item)
 {
+    const auto idm = frog_id_mode();
+    if (idm == FROG_ID_CLASSIC)
+        return false;
+
+    if (idm == FROG_ID_AUTO_ALL)
+    {
+        if (item.is_identified())
+            return false;
+        identify_item(item);
+        return true;
+    }
+
     if (item.base_type == OBJ_WANDS)
     {
         if (!type_is_identified(item))
@@ -2470,9 +2483,14 @@ static bool _merge_items_into_inv(item_def &it, int quant_got,
         return true;
     }
 
-    // FrogCrawl: Goblin XL 7 Scavenger's Eye auto-identifies potions & scrolls.
-    if (you.species == SP_GOBLIN && you.experience_level >= 7
-        && (it.base_type == OBJ_POTIONS || it.base_type == OBJ_SCROLLS))
+    const auto idm = frog_id_mode();
+    if (idm == FROG_ID_AUTO_ALL)
+        identify_item(it);
+    // FrogCrawl: Goblin XL 7 Scavenger's Eye auto-identifies potions & scrolls
+    // (suppressed in Classic manual-ID challenge mode).
+    else if (idm != FROG_ID_CLASSIC
+             && you.species == SP_GOBLIN && you.experience_level >= 7
+             && (it.base_type == OBJ_POTIONS || it.base_type == OBJ_SCROLLS))
     {
         identify_item(it);
     }
