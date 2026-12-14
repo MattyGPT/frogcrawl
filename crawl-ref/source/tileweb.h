@@ -265,6 +265,7 @@ protected:
         enum { MENU, CRT, UI, } type;
         Menu* menu;
         string crt_tag;
+        string ui_type;
         vector<string> ui_json;
         bool centred;
     };
