@@ -103,6 +103,7 @@ enum MenuOptions
     M_VIABLE_CHAR = -7,
     M_RANDOM_CHAR = -8,
     M_DEFAULT_CHOICE = -9,
+    M_FROG_SETTINGS = -10,
 };
 
 enum MenuChoices
@@ -543,6 +544,8 @@ static void _choose_char(newgame_def& ng, newgame_def& choice,
 
         if (_choose_weapon(ng, choice, defaults))
         {
+            ng.world_preset = str_to_frog_world_preset(Options.frog_world_preset);
+            choice.world_preset = ng.world_preset;
             // We're done!
             return;
         }
@@ -1211,7 +1214,7 @@ public:
         else
             _construct_species_menu(m_ng, m_defaults, this);
 
-        m_sub_items = make_shared<OuterMenu>(false, 2, 4);
+        m_sub_items = make_shared<OuterMenu>(false, 2, 5);
         m_sub_items->menu_id = m_choice_type == C_JOB ?
             "background-sub" : "species-sub";
         m_sub_items->descriptions = descriptions;
@@ -1401,6 +1404,11 @@ protected:
                 "? - Help", '?', M_HELP,
                 "Opens the help screen.");
 
+        _add_choice_menu_option(0, 4,
+                "= - FrogCrawl Settings", '=', M_FROG_SETTINGS,
+                "Configure World Preset (Curated/Frog-Forward/Grand Atlas), "
+                "Portal Timers, Zot Clock, difficulty, and modifiers before birth.");
+
         _add_choice_menu_option(1, 0,
                 "    * - Random " + choice_name, '*', M_RANDOM,
                 "Picks a random " + choice_name + ".");
@@ -1501,6 +1509,17 @@ void UINewGameMenu::menu_item_activated(int id)
         return;
     case M_APTITUDES:
         show_help('%', _highlight_pattern(m_ng));
+        return;
+    case M_FROG_SETTINGS:
+        show_frogcrawl_settings_menu(false);
+        if (Options.frog_ironman_birth)
+        {
+            m_ng_choice.species = SP_RANDOM;
+            m_ng_choice.job = JOB_RANDOM;
+            m_ng_choice.personality = PERS_RANDOM;
+            m_ng_choice.weapon = WPN_RANDOM;
+            done = true;
+        }
         return;
     case M_VIABLE:
         if (m_choice_type == C_JOB)
@@ -1792,6 +1811,9 @@ static void _construct_weapon_menu(const newgame_def& ng,
             M_APTITUDES);
     _add_menu_sub_item(sub_items, 0, 2, "? - Help",
             "Opens the help screen", '?', M_HELP);
+    _add_menu_sub_item(sub_items, 0, 3, "= - FrogCrawl Settings",
+            "Configure World Preset, Portal Timers, Zot Clock, and modifiers",
+            '=', M_FROG_SETTINGS);
     _add_menu_sub_item(sub_items, 1, 0, "* - Random weapon",
             "Picks a random weapon", '*', WPN_RANDOM);
     _add_menu_sub_item(sub_items, 1, 1, "Bksp - Return to character menu",
@@ -1848,7 +1870,7 @@ static bool _prompt_weapon(const newgame_def& ng, newgame_def& ng_choice,
     main_items->set_margin_for_crt(1, 0);
     vbox->add_child(main_items);
 
-    auto sub_items = make_shared<OuterMenu>(false, 2, 3);
+    auto sub_items = make_shared<OuterMenu>(false, 2, 4);
     sub_items->menu_id = "weapon-sub";
     vbox->add_child(sub_items);
 
@@ -1872,6 +1894,9 @@ static bool _prompt_weapon(const newgame_def& ng, newgame_def& ng_choice,
                 return true;
             case M_HELP:
                 show_help('?');
+                return true;
+            case M_FROG_SETTINGS:
+                show_frogcrawl_settings_menu(false);
                 return true;
             case M_DEFAULT_CHOICE:
                 if (defweapon != WPN_UNKNOWN)
@@ -2117,6 +2142,9 @@ static bool _prompt_personality(const newgame_def& ng, newgame_def& ng_choice,
                        "Select previous or default personality", '\t', M_DEFAULT_CHOICE);
     _add_menu_sub_item(sub_items, 1, 0, "Esc - Back to species/background",
                        "Return to character selection", ESCAPE, M_ABORT);
+    _add_menu_sub_item(sub_items, 1, 1, " = - FrogCrawl Settings",
+                       "Configure World Preset, Portal Timers, Zot Clock, and modifiers",
+                       '=', M_FROG_SETTINGS);
 
     bool done = false, ret = false;
 
@@ -2128,6 +2156,9 @@ static bool _prompt_personality(const newgame_def& ng, newgame_def& ng_choice,
             case M_ABORT:
                 ret = false;
                 return done = true;
+            case M_FROG_SETTINGS:
+                show_frogcrawl_settings_menu(false);
+                return true;
             case M_DEFAULT_CHOICE:
                 ng_choice.personality = defpers;
                 break;
