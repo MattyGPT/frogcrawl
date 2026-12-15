@@ -18,14 +18,6 @@ on:
         description: Push WebTiles image to GHCR on workflow_dispatch (false = local build/smoke only)
         type: boolean
         default: false
-      macos_runner:
-        description: macOS hosted runner for Universal build (fallback if one pool is congested)
-        type: choice
-        default: macos-15
-        options:
-          - macos-15
-          - macos-14
-          - macos-15-intel
 
 permissions: {}
 
@@ -344,146 +336,6 @@ jobs:
           name: frogcrawl-arch-x86_64-${{ needs.preflight.outputs.release_tag }}
           path: dist/*.pkg.tar.zst
 
-  package-macos:
-    name: Package macOS Universal (arm64 + x86_64 Tiles .app & Console)
-    needs: [preflight]
-    runs-on: ${{ inputs.macos_runner || 'macos-15' }}
-    permissions:
-      contents: read
-    env:
-      RELEASE_TAG: ${{ needs.preflight.outputs.release_tag }}
-      VERSION: ${{ needs.preflight.outputs.version }}
-      FROGCRAWL_RELEASE_VER: ${{ needs.preflight.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Restore annotated release tag if present
-        run: git fetch --force --tags origin "+refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}" || true
-
-      - name: Initialize official DCSS contrib submodules (static universal libs)
-        shell: bash
-        run: |
-          git submodule sync --recursive
-          git -c protocol.version=2 submodule update --init --force --recursive --depth=1
-
-      - name: Ensure host pkg-config & libpng for rltiles/tilegen + PyYAML (upstream DCSS 0.35 recipe)
-        run: |
-          find /usr/local/bin -type l -exec sh -c 'readlink -f "$1" | grep -q ^/Library/Frameworks/Python.framework/Versions/' _ {} \; -exec rm -v {} \; || true
-          brew list pkg-config >/dev/null 2>&1 || brew install pkg-config
-          brew list libpng >/dev/null 2>&1 || brew install libpng
-          pip3 install --break-system-packages --user pyyaml
-
-      - name: Build Universal (arm64 + x86_64) Tiles FrogCrawl.app & Console tarball
-        run: |
-          echo "${VERSION}" > crawl-ref/source/util/release_ver
-          NCPU="$(sysctl -n hw.ncpu)"
-
-          # 1. Build universal Tiles binary statically linked against contrib/
-          make -C crawl-ref/source -j"${NCPU}" \
-            crawl-universal TILES=y SAVEDIR='~/.frogcrawl'
-
-          rm -rf dist
-          mkdir -p dist
-
-          # Assemble branded FrogCrawl.app (Tiles)
-          app_stage="dist/macos-tiles"
-          app="${app_stage}/FrogCrawl.app"
-          mkdir -p "${app}/Contents/MacOS/contrib" "${app}/Contents/Resources"
-          cp crawl-ref/source/crawl-universal "${app}/Contents/MacOS/FrogCrawl"
-          chmod +x "${app}/Contents/MacOS/FrogCrawl"
-          cp -R crawl-ref/source/contrib/fonts "${app}/Contents/MacOS/contrib/"
-          cp crawl-ref/source/dat/tiles/stone_soup_icon.icns "${app}/Contents/Resources/FrogCrawl.icns"
-          cp -R crawl-ref/settings "${app}/Contents/Resources/settings"
-          cp -R crawl-ref/source/dat "${app}/Contents/Resources/dat"
-          cp -R crawl-ref/docs "${app}/Contents/Resources/docs"
-          cp LICENSE "${app}/Contents/Resources/LICENSE.txt"
-          cp crawl-ref/CREDITS.txt "${app}/Contents/Resources/CREDITS.txt"
-          cp README.md "${app}/Contents/Resources/README.md"
-          rm -rf "${app}/Contents/Resources/docs/obsolete" "${app}/Contents/Resources/docs/template"
-          rm -f "${app}/Contents/Resources/docs/"*.html "${app}/Contents/Resources/docs/"*.pdf "${app}/Contents/Resources/docs/"*.rst
-
-          cat > "${app}/Contents/Info.plist" << EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>NSPrincipalClass</key><string>NSApplication</string>
-            <key>NSHighResolutionCapable</key><true/>
-            <key>CFBundleDevelopmentRegion</key><string>English</string>
-            <key>CFBundleName</key><string>FrogCrawl</string>
-            <key>CFBundleDisplayName</key><string>FrogCrawl</string>
-            <key>CFBundleIdentifier</key><string>org.crawlband.frogcrawl</string>
-            <key>CFBundleVersion</key><string>${VERSION}</string>
-            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
-            <key>CFBundleExecutable</key><string>FrogCrawl</string>
-            <key>CFBundleIconFile</key><string>FrogCrawl</string>
-            <key>CFBundlePackageType</key><string>APPL</string>
-            <key>LSMinimumSystemVersion</key><string>11.0</string>
-            <key>LSMultipleInstancesProhibited</key><true/>
-          </dict>
-          </plist>
-          EOF
-
-          # Verify universal architectures, zero Homebrew dylib leakage, ad-hoc sign, and smoke test
-          lipo -info "${app}/Contents/MacOS/FrogCrawl"
-          lipo -info "${app}/Contents/MacOS/FrogCrawl" | grep -q "arm64"
-          lipo -info "${app}/Contents/MacOS/FrogCrawl" | grep -q "x86_64"
-          otool -L "${app}/Contents/MacOS/FrogCrawl"
-          if otool -L "${app}/Contents/MacOS/FrogCrawl" | grep -Eq "/opt/homebrew|/usr/local"; then
-            echo "::error::External Homebrew/local dylib detected in universal macOS binary!"
-            exit 1
-          fi
-          codesign --force --deep --sign - "${app}"
-          codesign --verify --strict --verbose=2 "${app}"
-          SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "${app}/Contents/MacOS/FrogCrawl" -version | tee /tmp/fc-mac-tiles.txt
-          grep -qF "${VERSION}" /tmp/fc-mac-tiles.txt
-
-          (cd "${app_stage}" && zip -9rq "${GITHUB_WORKSPACE}/dist/frogcrawl-${RELEASE_TAG}-macos-universal-tiles.zip" "FrogCrawl.app")
-
-          # 2. Build universal Console binary (contrib/ stays compiled!)
-          make -C crawl-ref/source clean
-          make -C crawl-ref/source -j"${NCPU}" \
-            crawl-universal SAVEDIR='~/.frogcrawl'
-
-          console_pkg="frogcrawl-${RELEASE_TAG}-macos-universal-console"
-          console_stage="dist/${console_pkg}"
-          mkdir -p "${console_stage}"
-          cp crawl-ref/source/crawl-universal "${console_stage}/frogcrawl"
-          chmod +x "${console_stage}/frogcrawl"
-          cp -R crawl-ref/source/dat "${console_stage}/dat"
-          cp -R crawl-ref/settings "${console_stage}/settings"
-          cp -R crawl-ref/docs "${console_stage}/docs"
-          cp LICENSE README.md crawl-ref/CREDITS.txt "${console_stage}/"
-          cat > "${console_stage}/play-frogcrawl-console.command" << 'EOF'
-          #!/usr/bin/env bash
-          set -euo pipefail
-          cd "$(dirname "$0")"
-          exec ./frogcrawl -dir "${HOME}/.frogcrawl" "$@"
-          EOF
-          chmod +x "${console_stage}/play-frogcrawl-console.command"
-
-          lipo -info "${console_stage}/frogcrawl" | grep -q "arm64"
-          lipo -info "${console_stage}/frogcrawl" | grep -q "x86_64"
-          if otool -L "${console_stage}/frogcrawl" | grep -Eq "/opt/homebrew|/usr/local"; then
-            echo "::error::External Homebrew/local dylib detected in macOS console binary!"
-            exit 1
-          fi
-          codesign --force --sign - "${console_stage}/frogcrawl"
-          TERM=dumb "${console_stage}/frogcrawl" -version | tee /tmp/fc-mac-con.txt
-          grep -qF "${VERSION}" /tmp/fc-mac-con.txt
-
-          COPYFILE_DISABLE=1 tar -C dist -czf "dist/${console_pkg}.tar.gz" "${console_pkg}"
-          ls -lh dist/frogcrawl-*.zip dist/frogcrawl-*.tar.gz
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: frogcrawl-macos-universal-${{ needs.preflight.outputs.release_tag }}
-          path: |
-            dist/frogcrawl-*-macos-universal-tiles.zip
-            dist/frogcrawl-*-macos-universal-console.tar.gz
-
   package-windows:
     name: Package Windows x86_64 Portable Zip (Tiles + Console)
     needs: [preflight]
@@ -660,11 +512,14 @@ jobs:
 
   publish-release:
     name: Assemble SHA256SUMS, releases.json & Publish GitHub Release
-    needs: [preflight, package-linux, package-arch, package-macos, package-windows, publish-ghcr]
+    # macOS builds run independently in frogcrawl-macos.yml so hosted macOS
+    # runner congestion never blocks Linux, Arch, Windows, or GHCR releases.
+    needs: [preflight, package-linux, package-arch, package-windows, publish-ghcr]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       RELEASE_TAG: ${{ needs.preflight.outputs.release_tag }}
       VERSION: ${{ needs.preflight.outputs.version }}
       FROGCRAWL_RELEASE_VER: ${{ needs.preflight.outputs.version }}
@@ -678,6 +533,13 @@ jobs:
           pattern: frogcrawl-*
           path: dist/release
           merge-multiple: true
+
+      - name: Preserve any existing macOS release archives for manifest & checksums
+        run: |
+          if gh release view "${RELEASE_TAG}" --repo "${REPO}" >/dev/null 2>&1; then
+            gh release download "${RELEASE_TAG}" --repo "${REPO}" \
+              --pattern 'frogcrawl-*-macos-*' --dir dist/release --clobber || true
+          fi
 
       - name: Verify archives, generate SHA256SUMS.txt & emit releases.json
         run: |
@@ -734,7 +596,7 @@ jobs:
                   "install_cmd": cmd,
               })
 
-          expected_platforms = {"linux", "arch", "macos", "windows"}
+          expected_platforms = {"linux", "arch", "windows"}
           found_platforms = {a["platform"] for a in assets}
           missing = expected_platforms - found_platforms
           if missing:
