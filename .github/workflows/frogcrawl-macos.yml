@@ -15,14 +15,15 @@ on:
         type: boolean
         default: true
       macos_runner:
-        description: macOS hosted runner pool (macos-14 is default; switch if congested)
+        description: macOS hosted runner pool (macos-latest = macOS 26 Apple Silicon)
         type: choice
-        default: macos-14
+        default: macos-latest
         options:
-          - macos-14
-          - macos-15
-          - macos-15-intel
           - macos-latest
+          - macos-26
+          - macos-15
+          - macos-26-intel
+          - macos-15-intel
 
 permissions: {}
 
@@ -33,7 +34,7 @@ concurrency:
 jobs:
   package-macos:
     name: Package macOS Universal (arm64 + x86_64 Tiles .app & Console)
-    runs-on: ${{ inputs.macos_runner || 'macos-14' }}
+    runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
     permissions:
       contents: write
     steps:
@@ -59,7 +60,7 @@ jobs:
           echo "release_tag=${TAG}" >> "${GITHUB_OUTPUT}"
           echo "version=${VER}" >> "${GITHUB_OUTPUT}"
           echo "should_publish=${SHOULD_PUBLISH}" >> "${GITHUB_OUTPUT}"
-          echo "Staged macOS release: tag=${TAG} version=${VER} publish=${SHOULD_PUBLISH} runner=${{ inputs.macos_runner || 'macos-14' }}"
+          echo "Staged macOS release: tag=${TAG} version=${VER} publish=${SHOULD_PUBLISH} runner=${{ inputs.macos_runner || 'macos-latest' }}"
 
       - name: Restore annotated release tag if present
         env:
