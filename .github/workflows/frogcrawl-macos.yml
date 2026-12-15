@@ -15,15 +15,15 @@ on:
         type: boolean
         default: true
       macos_runner:
-        description: macOS hosted runner pool (macos-latest = macOS 26 Apple Silicon)
+        description: macOS runner pool (WarpBuild M-series 6x default; GitHub-hosted fallback available)
         type: choice
-        default: macos-latest
+        default: warp-macos-15-arm64-6x
         options:
+          - warp-macos-15-arm64-6x
+          - warp-macos-26-arm64-6x
+          - warp-macos-15-arm64-12x
           - macos-latest
-          - macos-26
           - macos-15
-          - macos-26-intel
-          - macos-15-intel
 
 permissions: {}
 
@@ -34,7 +34,7 @@ concurrency:
 jobs:
   package-macos:
     name: Package macOS Universal (arm64 + x86_64 Tiles .app & Console)
-    runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
+    runs-on: ${{ inputs.macos_runner || 'warp-macos-15-arm64-6x' }}
     permissions:
       contents: write
     steps:
@@ -60,7 +60,7 @@ jobs:
           echo "release_tag=${TAG}" >> "${GITHUB_OUTPUT}"
           echo "version=${VER}" >> "${GITHUB_OUTPUT}"
           echo "should_publish=${SHOULD_PUBLISH}" >> "${GITHUB_OUTPUT}"
-          echo "Staged macOS release: tag=${TAG} version=${VER} publish=${SHOULD_PUBLISH} runner=${{ inputs.macos_runner || 'macos-latest' }}"
+          echo "Staged macOS release: tag=${TAG} version=${VER} publish=${SHOULD_PUBLISH} runner=${{ inputs.macos_runner || 'warp-macos-15-arm64-6x' }}"
 
       - name: Restore annotated release tag if present
         env:
