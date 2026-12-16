@@ -28,6 +28,8 @@
 #include "state.h"
 #include "stringutil.h"
 #ifdef USE_TILE_LOCAL
+#include "frog-audio-sdl.h"
+#include "frog-fx-sdl.h"
 #include "tilesdl.h"
 #endif
 #include "version.h"
@@ -1051,6 +1053,10 @@ enum frog_setting_action
     // Tab 5: QoL & Help
     ACT_SHOW_EQUIP_DIFF,
     ACT_BRANCH_WARNINGS,
+    ACT_COMBAT_JUICE,
+    ACT_SCREEN_SHAKE,
+    ACT_SFX_TOGGLE,
+    ACT_SFX_VOLUME,
     ACT_OPEN_GUIDE,
     ACT_RESET_STANDARD,
 };
@@ -1367,6 +1373,22 @@ static void _setting_explainer_lines(frog_setting_action act, bool in_game,
     case ACT_BRANCH_WARNINGS:
         line1 = "Warns you before entering dangerous branches if your level or resistances";
         line2 = "look low (Anti-YASD safety prompt). Never affects High-Score eligibility.";
+        return;
+    case ACT_COMBAT_JUICE:
+        line1 = "Floating damage popups, elemental sparks, hit-flashes, wind-up rings & low-HP";
+        line2 = "radial vignette (Alt+J / Option+J). Never affects High-Score eligibility.";
+        return;
+    case ACT_SCREEN_SHAKE:
+        line1 = "Subtle damped micro-camera shake on crits, heavy hits, and altar smashes.";
+        line2 = "Only shakes the dungeon pane (HUD stays steady). Never affects scoring.";
+        return;
+    case ACT_SFX_TOGGLE:
+        line1 = "Zero-asset CC0 stereo procedural SFX synth (Alt+A / Option+A, off by default).";
+        line2 = "Spatialized hits, spells, crits, runes & level-ups. Never affects scoring.";
+        return;
+    case ACT_SFX_VOLUME:
+        line1 = "Master volume for procedural desktop SFX (0% to 100%, saved automatically).";
+        line2 = "Press Enter or f to cycle volume levels and hear a quick preview chime.";
         return;
     case ACT_OPEN_GUIDE:
         line1 = "Opens the in-game FrogCrawl manual covering new species, backgrounds,";
@@ -1897,6 +1919,42 @@ public:
             set_frog_branch_warnings_enabled(!(in_game ? frog_branch_warnings_enabled()
                                                        : Options.frog_branch_warnings));
             break;
+#ifdef USE_TILE_LOCAL
+        case ACT_COMBAT_JUICE:
+            Options.frog_combat_juice = !Options.frog_combat_juice;
+            if (!Options.frog_combat_juice)
+                frog_fx_sdl_clear();
+            frog_ui_prefs_save();
+            break;
+        case ACT_SCREEN_SHAKE:
+            Options.frog_screen_shake = !Options.frog_screen_shake;
+            frog_ui_prefs_save();
+            break;
+        case ACT_SFX_TOGGLE:
+            Options.frog_sfx = !Options.frog_sfx;
+            frog_ui_prefs_save();
+            if (Options.frog_sfx)
+                frog_audio_sdl_play("reforge", you.pos(), 0, nullptr, true);
+            break;
+        case ACT_SFX_VOLUME:
+        {
+            static const int vols[] = { 15, 25, 35, 50, 75, 100 };
+            int next_v = vols[0];
+            for (int v : vols)
+            {
+                if (v > Options.frog_sfx_volume)
+                {
+                    next_v = v;
+                    break;
+                }
+            }
+            Options.frog_sfx_volume = next_v;
+            frog_ui_prefs_save();
+            if (Options.frog_sfx)
+                frog_audio_sdl_play("reforge", you.pos(), 0, nullptr, true);
+            break;
+        }
+#endif
         case ACT_OPEN_GUIDE:
             show_frogcrawl_guide();
             break;
@@ -2088,6 +2146,20 @@ public:
                 "Live Equip Comparison", ediff ? "On" : "Off", "QoL", false);
             _add_setting_row('b', ACT_BRANCH_WARNINGS,
                 "Branch Entry Warnings", bwarn ? "On" : "Off", "QoL", false);
+#ifdef USE_TILE_LOCAL
+            _add_setting_row('c', ACT_COMBAT_JUICE,
+                "Combat Juice & VFX", Options.frog_combat_juice ? "On (Alt+J)" : "Off (Alt+J)",
+                "QoL", false);
+            _add_setting_row('d', ACT_SCREEN_SHAKE,
+                "Screen Shake", Options.frog_screen_shake ? "On" : "Off",
+                "QoL", false);
+            _add_setting_row('e', ACT_SFX_TOGGLE,
+                "Procedural SFX", Options.frog_sfx ? "On (Alt+A)" : "Off (Alt+A)",
+                "QoL", false);
+            _add_setting_row('f', ACT_SFX_VOLUME,
+                "SFX Volume", make_stringf("%d%%", Options.frog_sfx_volume),
+                "QoL", false);
+#endif
             add_entry(new SettingMenuEntry(
                 "<w>Open \"What's New in FrogCrawl\" Guide</w>               <cyan>[QoL]</cyan>",
                 MEL_ITEM, 'w', ACT_OPEN_GUIDE, false,

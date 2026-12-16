@@ -11,6 +11,8 @@
 #include "coord.h"
 #include "env.h"
 #include "files.h"
+#include "frog-audio-sdl.h"
+#include "frog-fx-sdl.h"
 #include "glwrapper.h"
 #include "libutil.h"
 #include "map-knowledge.h"
@@ -232,6 +234,9 @@ void TilesFramework::shutdown()
 
     delete m_image;
 
+    frog_fx_sdl_shutdown();
+    frog_audio_sdl_shutdown();
+
     GLStateManager::shutdown();
     WindowManager::shutdown();
 
@@ -431,6 +436,8 @@ bool TilesFramework::initialise()
 
     cgotoxy(1, 1, GOTO_CRT);
 
+    frog_ui_prefs_load();
+
     resize();
 
     return true;
@@ -623,7 +630,10 @@ int TilesFramework::getch_ck()
 
         unsigned int ticks = 0;
 
-        if (wm->wait_event(&event, INT_MAX))
+        const bool fx_anim = frog_fx_sdl_needs_animation();
+        const int wait_ms = fx_anim ? 16 : INT_MAX;
+
+        if (wm->wait_event(&event, wait_ms))
         {
             ticks = wm->get_ticks();
             if (!mouse_target_mode && event.type != WME_CUSTOMEVENT)
@@ -651,6 +661,34 @@ int TilesFramework::getch_ck()
                 break;
             case WME_KEYDOWN:
                 key        = event.key.keysym.sym;
+                if (m_active_layer == LAYER_NORMAL
+                    && mouse_control::current_mode() == MOUSE_MODE_COMMAND)
+                {
+                    if (key == ('a' + CK_ALT_BASE) || key == ('A' + CK_ALT_BASE))
+                    {
+                        Options.frog_sfx = !Options.frog_sfx;
+                        frog_ui_prefs_save();
+                        if (Options.frog_sfx)
+                            frog_audio_sdl_play("reforge", you.pos(), 0, nullptr, true);
+                        mprf(MSGCH_PROMPT, "FrogCrawl SFX: %s (Alt+A)",
+                             Options.frog_sfx ? "ON" : "OFF");
+                        key = 0;
+                        set_need_redraw();
+                        break;
+                    }
+                    if (key == ('j' + CK_ALT_BASE) || key == ('J' + CK_ALT_BASE))
+                    {
+                        Options.frog_combat_juice = !Options.frog_combat_juice;
+                        if (!Options.frog_combat_juice)
+                            frog_fx_sdl_clear();
+                        frog_ui_prefs_save();
+                        mprf(MSGCH_PROMPT, "FrogCrawl Combat Juice: %s (Alt+J)",
+                             Options.frog_combat_juice ? "ON" : "OFF");
+                        key = 0;
+                        set_need_redraw();
+                        break;
+                    }
+                }
                 m_region_tile->place_cursor(CURSOR_MOUSE, NO_CURSOR);
 
                 // If you hit a key, disable tooltips until the mouse
@@ -749,6 +787,11 @@ int TilesFramework::getch_ck()
                 break;
             }
         }
+        else if (fx_anim)
+        {
+            ticks = wm->get_ticks();
+            set_need_redraw();
+        }
 
         if (!mouse_target_mode)
         {
@@ -785,6 +828,8 @@ int TilesFramework::getch_ck()
                 redraw();
             }
         }
+        else if (fx_anim && need_redraw())
+            redraw();
     }
 
     // We got some input, so we'll probably have to redraw something.
@@ -1343,6 +1388,8 @@ void TilesFramework::redraw()
     m_need_redraw = false;
     if (in_headless_mode())
         return;
+
+    frog_fx_sdl_sync_player_hp();
 
     glmanager->reset_view_for_redraw();
 

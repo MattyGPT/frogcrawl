@@ -283,6 +283,8 @@ tilepick-p.o \
 tilecell.o
 
 GLTILES_OBJECTS = \
+frog-audio-sdl.o \
+frog-fx-sdl.o \
 glwrapper.o \
 libgui.o \
 tilebuf.o \

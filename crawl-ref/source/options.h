@@ -619,6 +619,10 @@ public:
     bool        frog_branch_warnings; // QoL: Anti-YASD branch entry warnings
     bool        frog_no_portal_timers; // QoL: disable timed portal expiry clocks
     string      frog_id_mode;          // "standard" | "auto_all" | "classic"
+    bool        frog_sfx;              // Desktop SDL2 procedural SFX (off by default)
+    int         frog_sfx_volume;       // Desktop SDL2 SFX volume (0..100)
+    bool        frog_combat_juice;     // Desktop SDL2 OpenGL combat VFX/popups/vignette
+    bool        frog_screen_shake;     // Desktop SDL2 subtle damped micro-shake
 
 #ifdef USE_TILE_WEB
     vector<object_class_type> action_panel;   // types of items to show on the panel

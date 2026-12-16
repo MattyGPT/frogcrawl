@@ -15,6 +15,7 @@
 #include "dgn-height.h"
 #include "dungeon.h"
 #include "env.h"
+#include "frog-fx-sdl.h"
 #include "tile-env.h"
 #include "invent.h"
 #include "item-prop.h"
@@ -242,7 +243,18 @@ void DungeonRegion::render()
         m_dirty = false;
     }
 
-    set_transform();
+    float shake_x = 0.0f;
+    float shake_y = 0.0f;
+    frog_fx_sdl_get_shake_offset(&shake_x, &shake_y);
+
+    auto apply_dgn_transform = [&]()
+    {
+        GLW_3VF trans(sx + ox + shake_x, sy + oy + shake_y, 0);
+        GLW_3VF scale(dx, dy, 1);
+        glmanager->set_transform(trans, scale);
+    };
+
+    apply_dgn_transform();
     glmanager->set_scissor(0, 0, tile_iw, tile_ih);
     if (Options.tile_display_mode == "tiles")
         m_buf_dngn.draw_tiles();
@@ -250,7 +262,7 @@ void DungeonRegion::render()
     {
         glmanager->reset_transform();
         m_buf_dngn.draw_glyphs();
-        set_transform();
+        apply_dgn_transform();
     }
 
     // even glyph mode needs the icon layer: it is used for cursors.
@@ -290,6 +302,8 @@ void DungeonRegion::render()
         if (tag_coords.size())
             break;
     }
+
+    frog_fx_sdl_render_dungeon(*this, shake_x, shake_y);
 }
 
 /**

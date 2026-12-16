@@ -196,6 +196,18 @@
         tone(ctx, 'sine', 110, 82, 0, 0.095, 0.6);
         tone(ctx, 'sine', 110, 76, 0.14, 0.10, 0.5);
         break;
+      case 'player_hurt': {
+        const isHeavy = String(detail || '').toLowerCase() === 'heavy';
+        if (isHeavy) {
+          tone(ctx, 'sawtooth', 150, 46, 0, 0.16, 1.0);
+          tone(ctx, 'triangle', 95, 40, 0.01, 0.18, 0.82);
+          noiseBurst(ctx, 'lowpass', 580, 0, 0.12, 0.78);
+        } else {
+          tone(ctx, 'triangle', 145, 58, 0, 0.095, 0.8);
+          noiseBurst(ctx, 'lowpass', 720, 0, 0.065, 0.55);
+        }
+        break;
+      }
       default:
         tone(ctx, 'sine', 440, 330, 0, 0.055, 0.3);
         break;
@@ -232,6 +244,7 @@
       '.fc-fx-pop.is-rune{color:#c9b0ff;font-size:16px;}',
       '.fc-fx-pop.is-altar_smash{color:#ff6e6e;font-size:15px;}',
       '.fc-fx-pop.is-reforge{color:#f5ce7a;font-size:15px;}',
+      '.fc-fx-pop.is-player_hurt{color:#ff5454;font-size:14px;}',
       '@keyframes fc-fx-float{0%{opacity:0;transform:translate(-50%,-20%) scale(.88);}',
       '  18%{opacity:1;transform:translate(-50%,-55%) scale(1.06);}',
       '  100%{opacity:0;transform:translate(-50%,-155%) scale(.98);}}',
@@ -239,6 +252,7 @@
       '#fc-fx-flash.is-crit{background:radial-gradient(circle,transparent 55%,rgba(255,95,95,.24) 100%);opacity:1;}',
       '#fc-fx-flash.is-rune{background:radial-gradient(circle,transparent 50%,rgba(155,123,232,.28) 100%);opacity:1;}',
       '#fc-fx-flash.is-altar_smash{background:radial-gradient(circle,transparent 48%,rgba(235,112,68,.26) 100%);opacity:1;}',
+      '#fc-fx-flash.is-player_hurt{background:radial-gradient(circle,transparent 52%,rgba(235,38,48,.28) 100%);opacity:1;}',
       '#fc-fx-vignette{position:fixed;inset:40px 0 0 0;pointer-events:none;z-index:870;opacity:0;',
       '  box-shadow:inset 0 0 72px rgba(205,34,46,.52);transition:opacity 160ms ease;}',
       '#fc-fx-vignette.is-low{opacity:1;}'
@@ -336,6 +350,7 @@
       case 'rune': return detail ? detail.toUpperCase() : 'RUNE!';
       case 'altar_smash': return detail || 'ALTAR SMASHED!';
       case 'reforge': return detail || 'REFORGED!';
+      case 'player_hurt': return val > 0 ? (detail === 'heavy' ? 'OUCH -' + val + '!' : '-' + val) : '';
       default: return detail || '';
     }
   }
@@ -348,7 +363,7 @@
     playFxAudio(kind, data.detail, false);
     const label = formatPopupLabel(data);
     if (label) spawnPopup(kind, label, data.x, data.y);
-    if (kind === 'crit' || kind === 'rune' || kind === 'altar_smash') {
+    if (kind === 'crit' || kind === 'rune' || kind === 'altar_smash' || kind === 'player_hurt') {
       triggerEdgeFlash(kind);
     }
   }
