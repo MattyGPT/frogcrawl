@@ -1,4 +1,4 @@
-name: FrogCrawl macOS Universal Release
+name: FrogCrawl macOS Universal Release (WarpBuild Trigger)
 
 on:
   push:
@@ -10,279 +10,82 @@ on:
         description: Release tag to build & attach macOS Universal archives to (e.g. v1.4.0)
         required: true
         default: v1.4.0
+      ref:
+        description: Branch or tag in MattyGPT/frogcrawl to build (defaults to release_tag on tag push, main on dispatch)
+        required: false
+        default: main
       publish_release:
         description: Upload macOS archives & refresh checksums on GitHub Release
         type: boolean
         default: true
       macos_runner:
-        description: macOS hosted runner pool (macos-latest = macOS 26 Apple Silicon)
+        description: WarpBuild macOS runner shape in crawlband-ci/macos-builder
         type: choice
-        default: macos-latest
+        default: warp-macos-26-arm64-6x
         options:
-          - macos-latest
-          - macos-26
-          - macos-15
-          - macos-26-intel
-          - macos-15-intel
+          - warp-macos-26-arm64-6x
+          - warp-macos-26-arm64-12x
+          - warp-macos-15-arm64-6x
 
 permissions: {}
 
 concurrency:
-  group: frogcrawl-macos-${{ github.ref }}
+  group: frogcrawl-macos-dispatch-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  package-macos:
-    name: Package macOS Universal (arm64 + x86_64 Tiles .app & Console)
-    runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
-    permissions:
-      contents: write
+  dispatch-warpbuild-macos:
+    name: Trigger WarpBuild macOS Universal Build
+    if: github.repository_owner == 'MattyGPT'
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Compute release metadata
-        id: meta
+      - name: Dispatch build-frogcrawl-macos.yml on crawlband-ci/macos-builder
+        env:
+          MACOS_BUILDER_TOKEN: ${{ secrets.MACOS_BUILDER_TOKEN }}
         run: |
+          if [ -z "${MACOS_BUILDER_TOKEN}" ]; then
+            echo "::error::MACOS_BUILDER_TOKEN secret is not configured. Add a fine-grained PAT for crawlband-ci/macos-builder (Actions: Read and write) in repository secrets."
+            exit 1
+          fi
+
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TAG="${{ inputs.release_tag }}"
+            REF="${{ inputs.ref || inputs.release_tag }}"
             SHOULD_PUBLISH="${{ inputs.publish_release }}"
+            RUNNER="${{ inputs.macos_runner || 'warp-macos-26-arm64-6x' }}"
           else
             TAG="${GITHUB_REF_NAME}"
+            REF="${GITHUB_REF_NAME}"
             SHOULD_PUBLISH="true"
+            RUNNER="warp-macos-26-arm64-6x"
           fi
+
           if ! [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][A-Za-z0-9.]+)?$ ]]; then
             echo "::error::Release tag '${TAG}' must match vX.Y.Z."
             exit 1
           fi
-          VER="${TAG#v}"
-          echo "release_tag=${TAG}" >> "${GITHUB_OUTPUT}"
-          echo "version=${VER}" >> "${GITHUB_OUTPUT}"
-          echo "should_publish=${SHOULD_PUBLISH}" >> "${GITHUB_OUTPUT}"
-          echo "Staged macOS release: tag=${TAG} version=${VER} publish=${SHOULD_PUBLISH} runner=${{ inputs.macos_runner || 'macos-latest' }}"
 
-      - name: Restore annotated release tag if present
-        env:
-          RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
-        run: git fetch --force --tags origin "+refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}" || true
+          echo "Dispatching WarpBuild macOS Universal build: ref=${REF} tag=${TAG} publish=${SHOULD_PUBLISH} runner=${RUNNER}"
+          payload="$(jq -n \
+            --arg ref "${REF}" \
+            --arg tag "${TAG}" \
+            --arg pub "${SHOULD_PUBLISH}" \
+            --arg runner "${RUNNER}" \
+            '{ref: "main", inputs: {ref: $ref, release_tag: $tag, publish_release: $pub, macos_runner: $runner}}')"
 
-      - name: Initialize official DCSS contrib submodules (static universal libs)
-        shell: bash
-        run: |
-          git submodule sync --recursive
-          git -c protocol.version=2 submodule update --init --force --recursive --depth=1
+          http_code="$(curl -sS -o /tmp/dispatch-resp.txt -w "%{http_code}" \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${MACOS_BUILDER_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/crawlband-ci/macos-builder/actions/workflows/build-frogcrawl-macos.yml/dispatches" \
+            -d "${payload}")"
 
-      - name: Ensure host pkg-config & libpng for rltiles/tilegen + PyYAML (upstream DCSS 0.35 recipe)
-        run: |
-          find /usr/local/bin -type l -exec sh -c 'readlink -f "$1" | grep -q ^/Library/Frameworks/Python.framework/Versions/' _ {} \; -exec rm -v {} \; || true
-          brew list pkg-config >/dev/null 2>&1 || brew install pkg-config
-          brew list libpng >/dev/null 2>&1 || brew install libpng
-          pip3 install --break-system-packages --user pyyaml
-
-      - name: Build Universal (arm64 + x86_64) Tiles FrogCrawl.app & Console tarball
-        env:
-          RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
-          VERSION: ${{ steps.meta.outputs.version }}
-          FROGCRAWL_RELEASE_VER: ${{ steps.meta.outputs.version }}
-        run: |
-          echo "${VERSION}" > crawl-ref/source/util/release_ver
-          NCPU="$(sysctl -n hw.ncpu)"
-
-          # 1. Build universal Tiles binary statically linked against contrib/
-          make -C crawl-ref/source -j"${NCPU}" \
-            crawl-universal TILES=y SAVEDIR='~/.frogcrawl'
-
-          rm -rf dist
-          mkdir -p dist
-
-          # Assemble branded FrogCrawl.app (Tiles)
-          app_stage="dist/macos-tiles"
-          app="${app_stage}/FrogCrawl.app"
-          mkdir -p "${app}/Contents/MacOS/contrib" "${app}/Contents/Resources"
-          cp crawl-ref/source/crawl-universal "${app}/Contents/MacOS/FrogCrawl"
-          chmod +x "${app}/Contents/MacOS/FrogCrawl"
-          cp -R crawl-ref/source/contrib/fonts "${app}/Contents/MacOS/contrib/"
-          cp crawl-ref/source/dat/tiles/stone_soup_icon.icns "${app}/Contents/Resources/FrogCrawl.icns"
-          cp -R crawl-ref/settings "${app}/Contents/Resources/settings"
-          cp -R crawl-ref/source/dat "${app}/Contents/Resources/dat"
-          cp -R crawl-ref/docs "${app}/Contents/Resources/docs"
-          cp LICENSE "${app}/Contents/Resources/LICENSE.txt"
-          cp crawl-ref/CREDITS.txt "${app}/Contents/Resources/CREDITS.txt"
-          cp README.md "${app}/Contents/Resources/README.md"
-          rm -rf "${app}/Contents/Resources/docs/obsolete" "${app}/Contents/Resources/docs/template"
-          rm -f "${app}/Contents/Resources/docs/"*.html "${app}/Contents/Resources/docs/"*.pdf "${app}/Contents/Resources/docs/"*.rst
-
-          cat > "${app}/Contents/Info.plist" << EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>NSPrincipalClass</key><string>NSApplication</string>
-            <key>NSHighResolutionCapable</key><true/>
-            <key>CFBundleDevelopmentRegion</key><string>English</string>
-            <key>CFBundleName</key><string>FrogCrawl</string>
-            <key>CFBundleDisplayName</key><string>FrogCrawl</string>
-            <key>CFBundleIdentifier</key><string>org.crawlband.frogcrawl</string>
-            <key>CFBundleVersion</key><string>${VERSION}</string>
-            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
-            <key>CFBundleExecutable</key><string>FrogCrawl</string>
-            <key>CFBundleIconFile</key><string>FrogCrawl</string>
-            <key>CFBundlePackageType</key><string>APPL</string>
-            <key>LSMinimumSystemVersion</key><string>11.0</string>
-            <key>LSMultipleInstancesProhibited</key><true/>
-          </dict>
-          </plist>
-          EOF
-
-          # Verify universal architectures, zero Homebrew dylib leakage, ad-hoc sign, and smoke test
-          lipo -info "${app}/Contents/MacOS/FrogCrawl"
-          lipo -info "${app}/Contents/MacOS/FrogCrawl" | grep -q "arm64"
-          lipo -info "${app}/Contents/MacOS/FrogCrawl" | grep -q "x86_64"
-          otool -L "${app}/Contents/MacOS/FrogCrawl"
-          if otool -L "${app}/Contents/MacOS/FrogCrawl" | grep -Eq "/opt/homebrew|/usr/local"; then
-            echo "::error::External Homebrew/local dylib detected in universal macOS binary!"
+          if [ "${http_code}" != "204" ]; then
+            echo "::error::GitHub workflow_dispatch failed with HTTP ${http_code}:"
+            cat /tmp/dispatch-resp.txt
             exit 1
           fi
-          codesign --force --deep --sign - "${app}"
-          codesign --verify --strict --verbose=2 "${app}"
-          SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "${app}/Contents/MacOS/FrogCrawl" -version | tee /tmp/fc-mac-tiles.txt
-          grep -qF "${VERSION}" /tmp/fc-mac-tiles.txt
 
-          (cd "${app_stage}" && zip -9rq "${GITHUB_WORKSPACE}/dist/frogcrawl-${RELEASE_TAG}-macos-universal-tiles.zip" "FrogCrawl.app")
-
-          # 2. Build universal Console binary (contrib/ stays compiled!)
-          make -C crawl-ref/source clean
-          make -C crawl-ref/source -j"${NCPU}" \
-            crawl-universal SAVEDIR='~/.frogcrawl'
-
-          console_pkg="frogcrawl-${RELEASE_TAG}-macos-universal-console"
-          console_stage="dist/${console_pkg}"
-          mkdir -p "${console_stage}"
-          cp crawl-ref/source/crawl-universal "${console_stage}/frogcrawl"
-          chmod +x "${console_stage}/frogcrawl"
-          cp -R crawl-ref/source/dat "${console_stage}/dat"
-          cp -R crawl-ref/settings "${console_stage}/settings"
-          cp -R crawl-ref/docs "${console_stage}/docs"
-          cp LICENSE README.md crawl-ref/CREDITS.txt "${console_stage}/"
-          cat > "${console_stage}/play-frogcrawl-console.command" << 'EOF'
-          #!/usr/bin/env bash
-          set -euo pipefail
-          cd "$(dirname "$0")"
-          exec ./frogcrawl -dir "${HOME}/.frogcrawl" "$@"
-          EOF
-          chmod +x "${console_stage}/play-frogcrawl-console.command"
-
-          lipo -info "${console_stage}/frogcrawl" | grep -q "arm64"
-          lipo -info "${console_stage}/frogcrawl" | grep -q "x86_64"
-          if otool -L "${console_stage}/frogcrawl" | grep -Eq "/opt/homebrew|/usr/local"; then
-            echo "::error::External Homebrew/local dylib detected in macOS console binary!"
-            exit 1
-          fi
-          codesign --force --sign - "${console_stage}/frogcrawl"
-          TERM=dumb "${console_stage}/frogcrawl" -version | tee /tmp/fc-mac-con.txt
-          grep -qF "${VERSION}" /tmp/fc-mac-con.txt
-
-          COPYFILE_DISABLE=1 tar -C dist -czf "dist/${console_pkg}.tar.gz" "${console_pkg}"
-          ls -lh dist/frogcrawl-*.zip dist/frogcrawl-*.tar.gz
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: frogcrawl-macos-universal-${{ steps.meta.outputs.release_tag }}
-          path: |
-            dist/frogcrawl-*-macos-universal-tiles.zip
-            dist/frogcrawl-*-macos-universal-console.tar.gz
-
-      - name: Attach macOS Universal archives to GitHub Release & refresh SHA256SUMS + releases.json
-        if: steps.meta.outputs.should_publish == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
-          VERSION: ${{ steps.meta.outputs.version }}
-          REPO: ${{ github.repository }}
-        run: |
-          # Ensure the GitHub Release exists (creates it if macOS finishes before Linux/Windows)
-          if ! gh release view "${RELEASE_TAG}" --repo "${REPO}" >/dev/null 2>&1; then
-            gh release create "${RELEASE_TAG}" --repo "${REPO}" \
-              --title "FrogCrawl ${RELEASE_TAG}" --generate-notes
-          fi
-
-          gh release upload "${RELEASE_TAG}" --repo "${REPO}" --clobber \
-            "dist/frogcrawl-${RELEASE_TAG}-macos-universal-tiles.zip" \
-            "dist/frogcrawl-${RELEASE_TAG}-macos-universal-console.tar.gz"
-
-          # Download all current release archives so SHA256SUMS.txt & releases.json reflect every platform
-          mkdir -p dist/all-assets
-          gh release download "${RELEASE_TAG}" --repo "${REPO}" \
-            --pattern 'frogcrawl-*' --dir dist/all-assets --clobber || true
-
-          cd dist/all-assets
-          shasum -a 256 frogcrawl-* | sort -k2 > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-
-          python3 - << 'PY'
-          import datetime
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-
-          tag = os.environ["RELEASE_TAG"]
-          version = os.environ["VERSION"]
-          repo = os.environ["REPO"]
-          base_dl = f"https://github.com/{repo}/releases/download/{tag}"
-
-          def classify(name: str):
-              if name.endswith("-linux-x86_64.tar.xz"):
-                  return ("linux", "x86_64", "tiles+console", "Linux x86_64 Portable (Tiles + Console)",
-                          f"tar -xf {name} && cd {name[:-7]} && ./play-frogcrawl.sh")
-              if name.endswith(".pkg.tar.zst"):
-                  return ("arch", "x86_64", "tiles+console", "Arch / Omarchy Package (.pkg.tar.zst)",
-                          f"sudo pacman -U {name}")
-              if name.endswith("-macos-universal-tiles.zip"):
-                  return ("macos", "universal", "tiles", "macOS Universal .app (Apple Silicon + Intel, Tiles)",
-                          "Unzip and drag FrogCrawl.app to /Applications")
-              if name.endswith("-macos-universal-console.tar.gz"):
-                  return ("macos", "universal", "console", "macOS Universal Terminal (Apple Silicon + Intel, Console)",
-                          f"tar -xzf {name} && cd {name[:-7]} && ./play-frogcrawl-console.command")
-              if name.endswith("-windows-x86_64.zip"):
-                  return ("windows", "x86_64", "tiles+console", "Windows x64 Portable Zip (Tiles + Console)",
-                          "Extract zip and launch frogcrawl-tiles.exe (or frogcrawl-console.exe)")
-              return ("other", "any", "bundle", name, "")
-
-          assets = []
-          for p in sorted(Path(".").iterdir()):
-              if not p.is_file() or p.name in ("SHA256SUMS.txt", "releases.json"):
-                  continue
-              h = hashlib.sha256(p.read_bytes()).hexdigest()
-              plat, arch, variant, label, cmd = classify(p.name)
-              assets.append({
-                  "platform": plat,
-                  "arch": arch,
-                  "variant": variant,
-                  "label": label,
-                  "filename": p.name,
-                  "bytes": p.stat().st_size,
-                  "sha256": h,
-                  "url": f"{base_dl}/{p.name}",
-                  "install_cmd": cmd,
-              })
-
-          payload = {
-              "game": "frogcrawl",
-              "version": version,
-              "tag": tag,
-              "dcss_base": "0.35.0",
-              "published_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "release_url": f"https://github.com/{repo}/releases/tag/{tag}",
-              "checksums_url": f"{base_dl}/SHA256SUMS.txt",
-              "webtiles_url": "https://frogcrawl.crawlband.org/",
-              "ghcr_image": f"ghcr.io/mattygpt/frogcrawl-webtiles:{tag}",
-              "assets": assets,
-          }
-          Path("releases.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-          print(json.dumps(payload, indent=2))
-          PY
-
-          gh release upload "${RELEASE_TAG}" --repo "${REPO}" --clobber \
-            SHA256SUMS.txt releases.json
+          echo "Triggered WarpBuild macOS Universal build successfully!"
+          echo "Track progress: https://github.com/crawlband-ci/macos-builder/actions/workflows/build-frogcrawl-macos.yml"
