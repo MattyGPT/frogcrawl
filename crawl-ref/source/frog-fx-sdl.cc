@@ -662,9 +662,7 @@ void frog_fx_sdl_sync_player_hp()
         tiles.set_need_redraw();
     }
     else if (!is_low && g_fx.low_hp_active)
-    {
         tiles.set_need_redraw();
-    }
     g_fx.low_hp_active = is_low;
 }
 

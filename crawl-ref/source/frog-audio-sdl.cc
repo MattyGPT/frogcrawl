@@ -560,9 +560,7 @@ void frog_audio_sdl_play(const char *kind, const coord_def &pos,
         _push_tone_locked(WAVE_SINE, 110.0f, 76.0f, 0.14f, 0.11f, 0.52f, 0.0f);
     }
     else
-    {
         _push_tone_locked(WAVE_SINE, 440.0f, 330.0f, 0.0f, 0.06f, 0.30f, pan);
-    }
 
     SDL_UnlockAudioDevice(g_audio.dev);
 }

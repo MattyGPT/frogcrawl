@@ -23,6 +23,7 @@
 #include "los.h"
 #include "mgen-data.h"
 #include "mon-death.h"
+#include "mon-pick.h"
 #include "mon-place.h"
 #include "mon-util.h"
 #include "monster.h"
@@ -1575,4 +1576,25 @@ TEST_CASE("FrogCrawl desktop SFX & Combat Juice option defaults", "[single-file]
     frog_emit_web_fx("crit", coord_def(20, 20), 42);
     frog_emit_web_fx("player_hurt", coord_def(20, 20), 18, "heavy");
     frog_emit_web_fx("rune", coord_def(20, 20), 1, "serpentine rune");
+}
+
+TEST_CASE("Icky Cave Tier 1 monster balance guardrails", "[single-file]")
+{
+    // Icky Cave is a Tier 1 branch (D:5-8, XL 7-9): must not spawn merging
+    // slime creatures or Slime:5 acid blobs.
+    for (int depth = 1; depth <= 2; ++depth)
+    {
+        const level_id lid(BRANCH_ICKY_CAVE, depth);
+        REQUIRE(monster_probability(lid, MONS_SLIME_CREATURE) <= 0);
+        REQUIRE(monster_probability(lid, MONS_ACID_BLOB) <= 0);
+        REQUIRE(monster_probability(lid, MONS_JELLY) > 0);
+        REQUIRE(monster_probability(lid, MONS_ENDOPLASM) > 0);
+    }
+
+    // Acid dragons are Floor 2 apex threats only.
+    REQUIRE(monster_probability(level_id(BRANCH_ICKY_CAVE, 1), MONS_ACID_DRAGON) <= 0);
+    REQUIRE(monster_probability(level_id(BRANCH_ICKY_CAVE, 2), MONS_ACID_DRAGON) > 0);
+
+    // The Icky Queen should be tuned for Tier 1 (HD <= 8).
+    REQUIRE(mons_class_hit_dice(MONS_ICKY_QUEEN) <= 8);
 }

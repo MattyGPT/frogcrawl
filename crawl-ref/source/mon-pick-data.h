@@ -1233,11 +1233,13 @@ POP_DEPTHS,
   {  2,  3,  240, RISE, MONS_ETHEREAL_DRAGON },
 },
 
-{ // Icky Cave
-  {  1,  2,  520, FLAT, MONS_JELLY },
-  {  1,  2,  440, FLAT, MONS_SLIME_CREATURE },
-  {  1,  2,  320, RISE, MONS_ACID_BLOB },
-  {  1,  2,  280, FLAT, MONS_ENDOPLASM },
+{ // Icky Cave (Tier 1, D:5-8, XL 7-9: oozes, cave vermin & young acid threats)
+  {  1,  2,  540, FLAT, MONS_JELLY },
+  {  1,  2,  360, FLAT, MONS_ENDOPLASM },
+  {  1,  2,  300, FLAT, MONS_SLEEPCAP },
+  {  1,  2,  260, FLAT, MONS_RIBBON_WORM },
+  {  1,  2,  220, FLAT, MONS_BULLFROG },
+  {  2,  2,  140, FLAT, MONS_ACID_DRAGON },
 },
 
 { // Tidal Cave

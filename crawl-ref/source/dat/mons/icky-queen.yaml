@@ -3,17 +3,17 @@ enum: icky_queen
 glyph: {char: "J", colour: lightgreen}
 flags: [amorphous, acid_splash, see_invis, unblindable, no_skeleton, unique, female]
 resists: {poison: 1, corr: 3, fire: -1}
-exp: 680
+exp: 360
 genus: jelly
-will: 80
+will: 40
 attacks:
- - {type: hit, flavour: acid, damage: 18}
- - {type: hit, flavour: poison, damage: 14}
-hd: 10
-hp_10x: 920
-ac: 4
+ - {type: hit, flavour: acid, damage: 12}
+ - {type: hit, flavour: poison, damage: 8}
+hd: 7
+hp_10x: 580
+ac: 3
 ev: 6
-spells: acid_spit
+spells: acid_dragon
 intelligence: animal
 size: large
 shape: blob

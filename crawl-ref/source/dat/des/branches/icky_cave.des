@@ -42,7 +42,7 @@ ENDMAP
 
 NAME:   icky_cave_entry_ooze_pit
 TAGS:   icky_cave_entry patrolling no_monster_gen transparent
-MONS:   jelly / slime creature w:5 / endoplasm
+MONS:   jelly / endoplasm
 KFEAT:  O = enter_icky_cave
 KFEAT:  W = shallow_water
 : icky_cave_theme(_G)
@@ -64,7 +64,7 @@ NAME:   icky_cave_arrival_sludge
 TAGS:   uniq_icky_cave_entry patrolling no_monster_gen
 PLACE:  IckyCave:1
 ORIENT: float
-MONS:   jelly / endoplasm, slime creature
+MONS:   jelly / endoplasm, ribbon worm / sleepcap
 KFEAT:  W = shallow_water
 : icky_cave_theme(_G)
 MAP
@@ -87,7 +87,7 @@ default-depth: IckyCave
 NAME:   icky_cave_acid_vats
 TAGS:   patrolling no_monster_gen
 WEIGHT: 15
-MONS:   slime creature, jelly, endoplasm
+MONS:   jelly, endoplasm, ribbon worm / bullfrog
 KFEAT:  W = shallow_water
 : icky_cave_theme(_G)
 MAP
@@ -111,7 +111,7 @@ TAGS:   no_monster_gen no_item_gen no_trap_gen no_pool_fixup
 PLACE:  IckyCave:$
 ORIENT: float
 WEIGHT: 20
-MONS:   jelly, slime creature, endoplasm, acid blob w:3 / slime creature w:7
+MONS:   jelly, endoplasm, ribbon worm / sleepcap, acid dragon w:3 / jelly w:7
 KMONS:  Q = The Icky Queen
 KFEAT:  W = shallow_water
 : icky_cave_theme(_G)
