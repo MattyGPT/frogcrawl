@@ -144,10 +144,14 @@ static int _apply_alt(int key, int mod)
 {
     // TODO: alt handling remains fairly broken
 #ifdef TARGET_OS_MACOSX
-    // mac: there's also a textinput event, suppress the keysym handling.
+    // mac: there's also a textinput event, suppress the keysym handling,
+    // except Option+A (SFX) and Option+J (Combat Juice) hotkeys.
     // TODO: something better?
-    if ((mod == TILES_MOD_ALT) && key >= 0 && key < 128)
+    if ((mod == TILES_MOD_ALT) && key >= 0 && key < 128
+        && key != 'a' && key != 'j')
+    {
         return 0;
+    }
 #endif
     // don't mess with SDL internal special keycodes
     if (key > 0 && !!(key & (1<<30)))
@@ -914,6 +918,13 @@ int SDLWrapper::send_textinput(wm_event *event)
         bool nontext_modifier_held = wm->get_mod_state() & TILES_MOD_CTRL;
 
         bool should_suppress = prev_keycode && _key_suppresses_textinput(prev_keycode) == wc;
+#ifdef TARGET_OS_MACOSX
+        if ((wm->get_mod_state() & TILES_MOD_ALT)
+            && (prev_keycode == SDLK_a || prev_keycode == SDLK_j))
+        {
+            should_suppress = true;
+        }
+#endif
         if (nontext_modifier_held || should_suppress)
         {
             prev_keycode = 0;

@@ -251,13 +251,13 @@ def strip_c_comments(text: str) -> str:
 
 
 def detect_version(source_dir: Path) -> str:
-    """Read FrogCrawl version tag from util/release_ver or default to 1.4.0."""
+    """Read FrogCrawl version tag from util/release_ver or default to 1.4.1."""
     for candidate in [source_dir / "util" / "release_ver", source_dir.parent.parent / "VERSION"]:
         if candidate.is_file():
             val = candidate.read_text(encoding="utf-8", errors="replace").strip()
             if val:
                 return val
-    return "1.4.0"
+    return "1.4.1"
 
 
 def parse_branches(source_dir: Path) -> list[dict]:

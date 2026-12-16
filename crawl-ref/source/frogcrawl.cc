@@ -23,6 +23,8 @@
 #include "version.h"
 #ifdef USE_TILE_WEB
 #include "tileweb.h"
+#elif defined(USE_TILE_LOCAL)
+#include "frog-fx-sdl.h"
 #endif
 
 static const frog_personality_def personality_defs[NUM_FROG_PERSONALITIES] =
@@ -686,6 +688,8 @@ void frog_emit_web_fx(const char *kind, const coord_def &pos,
 {
 #ifdef USE_TILE_WEB
     tiles.send_frog_fx(kind, pos, val, detail);
+#elif defined(USE_TILE_LOCAL)
+    frog_fx_sdl_emit(kind, pos, val, detail);
 #else
     UNUSED(kind);
     UNUSED(pos);

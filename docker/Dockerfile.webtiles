@@ -28,7 +28,7 @@ WORKDIR /src
 COPY crawl-ref /src/crawl-ref
 
 # Provide version metadata when building without .git in the Docker context.
-ARG FROGCRAWL_VERSION=1.4.0
+ARG FROGCRAWL_VERSION=1.4.1
 RUN echo "${FROGCRAWL_VERSION}" > /src/crawl-ref/source/util/release_ver \
   && echo "${FROGCRAWL_VERSION}" > /src/crawl-ref/source/webserver/webtiles/version.txt
 

@@ -51,8 +51,11 @@ ecosystem (https://crawlband.org/frogcrawl).
   - Includes all classic Sprints plus FrogCrawl originals: Crucible Draft,
     Apex Evolution, R'lyeh Rising, Forge of Sets (XV), and Ziggurat Blitz
     (XVI).
-  - WebTiles adds structured Combat Juice & opt-in CC0 Procedural SFX
-    (<w>Alt+J</w> / <w>Alt+A</w>), zero-overlap HUD, and a Visual RC Editor.
+  - Both Desktop SDL2 Tiles and WebTiles feature non-blocking Combat Juice
+    (floating damage popups, elemental sparks, damped micro-shake, radial
+    low-HP vignette, wind-up rings) & opt-in CC0 Procedural Stereo SFX
+    (<w>Alt+J</w> / <w>Alt+A</w>, SFX off by default), plus WebTiles'
+    zero-overlap HUD and Visual RC Editor.
   - Customize World Presets, Zot Clock, AoO, Coffee-Break mode, and
     modifiers via <w>init.txt</w> or the <w>FrogCrawl Settings & Modifiers</w>
     screen (Title Screen & Esc Menu).

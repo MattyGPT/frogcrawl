@@ -1533,6 +1533,13 @@ void ouch(int dam, kill_method_type death_type, mid_t source, const char *aux,
 
     if (you.hp > 0 && dam > 0)
     {
+        if (death_type != KILLED_BY_POISON || dam >= 4)
+        {
+            frog_emit_web_fx("player_hurt", you.pos(), dam,
+                             (you.hp_max > 0 && dam * 4 >= you.hp_max)
+                                 ? "heavy" : nullptr);
+        }
+
         if (death_type != KILLED_BY_POISON || poison_is_lethal())
             flush_hp();
 

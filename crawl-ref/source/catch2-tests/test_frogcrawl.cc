@@ -1559,3 +1559,20 @@ TEST_CASE_METHOD(MockPlayerYouTestsFixture,
     crawl_state.game_started = false;
     frog_reset_settings_to_standard(false);
 }
+
+TEST_CASE("FrogCrawl desktop SFX & Combat Juice option defaults", "[single-file]")
+{
+    game_options defaults;
+    defaults.reset_options();
+
+    REQUIRE_FALSE(defaults.frog_sfx);
+    REQUIRE(defaults.frog_sfx_volume == 35);
+    REQUIRE(defaults.frog_combat_juice);
+    REQUIRE(defaults.frog_screen_shake);
+
+    // Emitting FX events (including player_hurt) must be safe in headless tests.
+    frog_emit_web_fx("hit", coord_def(20, 20), 12);
+    frog_emit_web_fx("crit", coord_def(20, 20), 42);
+    frog_emit_web_fx("player_hurt", coord_def(20, 20), 18, "heavy");
+    frog_emit_web_fx("rune", coord_def(20, 20), 1, "serpentine rune");
+}

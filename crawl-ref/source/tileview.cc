@@ -33,6 +33,9 @@
 #include "tilemcache.h"
 #include "tilepick.h"
 #include "tiles-build-specific.h"
+#ifdef USE_TILE_LOCAL
+#include "frog-fx-sdl.h"
+#endif
 #include "traps.h"
 #include "travel.h"
 #include "viewgeom.h"
@@ -41,6 +44,11 @@ void tile_new_level(bool first_time, bool init_unseen)
 {
     if (first_time)
         tile_init_flavour();
+
+#ifdef USE_TILE_LOCAL
+    if (first_time || init_unseen)
+        frog_fx_sdl_clear();
+#endif
 
 #ifdef USE_TILE
     if (init_unseen)
